@@ -7,11 +7,13 @@ import (
 	"github.com/ikawaha/goaaiplugins/mcpinstructions"
 )
 
-// NoteTrait is the attributes that Note and NoteSummary share.
 // markIDs are the marks a note can have, as store.MarkIDs: colors, and
-// symbols that the UIs draw as emoji (star, important, question, done, pin,
-// urgent, idea, wip, hold, dropped, reply, waiting and review).
-var markIDs = []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}
+// symbols that the UIs draw as emoji.
+var markIDs = []any{
+	"red", "orange", "yellow", "green", "blue", "purple", "gray",
+	"star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review",
+	"draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link",
+}
 
 // marksDSL is the list of the marks of a note, one at most for now.
 var marksDSL = func() {
@@ -22,6 +24,7 @@ var marksDSL = func() {
 	Example([]string{"red"})
 }
 
+// NoteTrait is the attributes that Note and NoteSummary share.
 var NoteTrait = func() {
 	RequiredAttribute("id", String, "Note ID: the file name without the extension (notes/<notebook>/<id>.yaml), unique across notebooks", noteIDDSL)
 	RequiredAttribute("notebook", String, "Notebook (directory) the note is in", notebookIDDSL)
@@ -38,6 +41,7 @@ var NoteTrait = func() {
 		Enum("ai")
 	})
 	Attribute("marks", ArrayOf(String), "Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none", marksDSL)
+	Attribute("pinned", Boolean, "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not")
 	Attribute("archived", Boolean, "Whether the note is in the archive, put there on its own or with its notebook: kept, but left out of lists and searches unless they ask for it; absent when it is not")
 	Attribute("zenn", ZennArticle, "The article of Zenn the user wrote the note as; absent when it was not")
 }
@@ -672,7 +676,7 @@ var _ = Service("notes", func() {
 			Param("archived")
 			Response("bad_request", StatusBadRequest)
 		})
-		Tool("list_notes", "List notes, in the notebook's order unless sort is given; in a notebook, the notes with the pin mark come first, above the others and the separators. total is the number of notes; use offset for more. Notes in the archive (kept but no longer in use) are left out unless archived asks for them. Without a notebook, archived=only lists the notes put in the archive on their own; read a notebook in the archive (archived in list_notebooks) by giving it as notebook. q filters the list with a query as search_notes takes it but keeps the list as it is: its order (the order the user gave a notebook by hand, which often tells priority), its pages and its separators, and a notebook without its sub notebooks (list each one by its ID). Use it to narrow a list, as in -tag:name to leave out the notes with a tag and see the rest in the order the user gave them; use search_notes to find notes by relevance anywhere", func() {
+		Tool("list_notes", "List notes, in the notebook's order unless sort is given; in a notebook, the pinned notes come first, above the others and the separators. total is the number of notes; use offset for more. Notes in the archive (kept but no longer in use) are left out unless archived asks for them. Without a notebook, archived=only lists the notes put in the archive on their own; read a notebook in the archive (archived in list_notebooks) by giving it as notebook. q filters the list with a query as search_notes takes it but keeps the list as it is: its order (the order the user gave a notebook by hand, which often tells priority), its pages and its separators, and a notebook without its sub notebooks (list each one by its ID). Use it to narrow a list, as in -tag:name to leave out the notes with a tag and see the rest in the order the user gave them; use search_notes to find notes by relevance anywhere", func() {
 			ReadOnlyHint(true)
 			OpenWorldHint(false)
 		})
@@ -868,7 +872,7 @@ var _ = Service("notes", func() {
 	// move is for people, who arrange notes by hand; it is not an MCP tool.
 	// AI clients reorder the notes of collab notebooks only, with move_ai_note.
 	Method("move", func() {
-		Description("Put a note right after another note or a separator of the same notebook in the manual order (sort order), or first when after is omitted. A pinned note (with the pin mark) moves only among the pinned notes, which come first, and another note only among the others; first is the first of them. Only the moved note is written, with its new order; updated_at is kept, as the content does not change.")
+		Description("Put a note right after another note or a separator of the same notebook in the manual order (sort order), or first when after is omitted. A pinned note moves only among the pinned notes, which come first, and another note only among the others; first is the first of them. Only the moved note is written, with its new order; updated_at is kept, as the content does not change.")
 		Payload(func() {
 			sessionDSL()
 			RequiredAttribute("id", String, noteIDDesc, noteIDDSL)
@@ -1017,6 +1021,28 @@ var _ = Service("notes", func() {
 			PUT("/notes/{id}/marks")
 			Body(func() {
 				Attribute("marks")
+			})
+			Response("not_found", StatusNotFound)
+			Response("bad_request", StatusBadRequest)
+		})
+	})
+
+	// Notes are pinned by people with set_pinned, and by AI clients on notes
+	// of the collab kind with update_ai_note.
+	Method("set_pinned", func() {
+		Description("Pin a note, or unpin it. A pinned note comes first in the lists of its notebook, above the other notes and the separators, in any sort, and moves only among the pinned notes. Like marks, pinning is no change of the content: the update time stays and no earlier version is kept.")
+		Payload(func() {
+			sessionDSL()
+			RequiredAttribute("id", String, noteIDDesc, noteIDDSL)
+			RequiredAttribute("pinned", Boolean, "Whether to pin the note")
+		})
+		Result(Note)
+		Error("not_found", ErrorResult, "The note does not exist")
+		Error("bad_request", ErrorResult, "The note is in the trash")
+		HTTP(func() {
+			PUT("/notes/{id}/pinned")
+			Body(func() {
+				Attribute("pinned")
 			})
 			Response("not_found", StatusNotFound)
 			Response("bad_request", StatusBadRequest)
@@ -1417,6 +1443,7 @@ var _ = Service("notes", func() {
 				MaxLength(100)
 			})
 			Attribute("marks", ArrayOf(String), "Marks of the note, one at most for now; an empty list takes them away. See list_marks for what each means", marksDSL)
+			Attribute("pinned", Boolean, "Pin the note, or unpin it: a pinned note comes first in the lists of its notebook. Like marks, it changes nothing of the content")
 			Attribute("archived", Boolean, "Put the note in the archive, or take it out. "+archiveDescription+". Like marks, it changes nothing of the content. Not for notes in the inbox")
 			Attribute("brief", Boolean, "Leave the body out of the result (it comes back empty), as for a long note: the new version, the update time and the other attributes still come back")
 		})
@@ -1425,7 +1452,7 @@ var _ = Service("notes", func() {
 		Error("bad_request", ErrorResult, "The notebook to move the note to is invalid, body is given with append or edits, or the old text of an edit does not appear exactly once")
 		Error("forbidden", ErrorResult, "The note, or the notebook to move it to, is not of the collab kind")
 		Error("precondition_failed", ErrorResult, "The version does not match the note's current version")
-		Tool("update_ai_note", "Update a note in a notebook shared with AI (kind collab), or set its marks or put it in the archive; pass the version from get_note. To change part of a long body, use edits (each old text exactly once) and append instead of sending the whole body, and brief to leave the body out of the result", func() {
+		Tool("update_ai_note", "Update a note in a notebook shared with AI (kind collab), or set its marks, pin it or put it in the archive; pass the version from get_note. To change part of a long body, use edits (each old text exactly once) and append instead of sending the whole body, and brief to leave the body out of the result", func() {
 			DestructiveHint(true)
 			OpenWorldHint(false)
 		})
@@ -1450,7 +1477,7 @@ var _ = Service("notes", func() {
 
 	Method("move_ai_note", func() {
 		NoSecurity()
-		Description("Put a note of a notebook of the collab kind right after another note or a separator of the same notebook in the manual order (the order sort of list_notes), or first when after is omitted. To put it last, pass the ID of the last note of list_notes with sort order. A note with the pin mark comes first and moves only among the pinned notes, and another note only among the others; first is the first of them. Only the order changes; the content and updated_at are kept, so no version is needed. The result leaves out the body (it comes back empty), as the move does not change it. Notes of other notebooks are ordered by people only.")
+		Description("Put a note of a notebook of the collab kind right after another note or a separator of the same notebook in the manual order (the order sort of list_notes), or first when after is omitted. To put it last, pass the ID of the last note of list_notes with sort order. A pinned note comes first and moves only among the pinned notes, and another note only among the others; first is the first of them. Only the order changes; the content and updated_at are kept, so no version is needed. The result leaves out the body (it comes back empty), as the move does not change it. Notes of other notebooks are ordered by people only.")
 		Payload(func() {
 			RequiredAttribute("id", String, noteIDDesc, noteIDDSL)
 			Attribute("after", String, separatorAfterDesc, noteIDDSL)
@@ -1459,7 +1486,7 @@ var _ = Service("notes", func() {
 		Error("not_found", ErrorResult, "The note does not exist, or is hidden from AI clients")
 		Error("bad_request", ErrorResult, "after is not another note or a separator of the note's notebook, or puts it on the other side of the pinned notes")
 		Error("forbidden", ErrorResult, "The note is not in a notebook of the collab kind")
-		Tool("move_ai_note", "Reorder a note in a notebook shared with AI (kind collab): put it after another note or a separator of the notebook, or first. Pinned notes (with the pin mark) come first and move only among themselves, and the others only among the others. The result leaves out the body", func() {
+		Tool("move_ai_note", "Reorder a note in a notebook shared with AI (kind collab): put it after another note or a separator of the notebook, or first. Pinned notes come first and move only among themselves, and the others only among the others. The result leaves out the body", func() {
 			DestructiveHint(false)
 			IdempotentHint(true)
 			OpenWorldHint(false)

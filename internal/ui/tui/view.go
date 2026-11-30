@@ -258,6 +258,9 @@ func (m *Model) renderPreview(keepOffset bool) {
 	if len(m.note.Tags) > 0 {
 		meta = append([]string{tagList(m.note.Tags)}, meta...)
 	}
+	if notePinned(m.note) {
+		meta = append(meta, pinMark+" "+m.tr.t("preview.pinned"))
+	}
 	if createdByAI(m.note.CreatedBy) {
 		meta = append(meta, aiMark+" AI")
 	}
@@ -552,14 +555,14 @@ func (m Model) renderList(w, h int) string {
 		}
 		hl := lipgloss.NewStyle().Foreground(m.th.badgeFg).Background(m.th.warn)
 		// The mark of the note goes before the title, drawn on the background
-		// of the row; the mark of a note created by AI goes at the end of the
-		// title line, apart from the title, so that a long title is cut
-		// instead.
+		// of the row; the pin goes at the end of the title line, apart from
+		// the title, so that a long title is cut instead. Who made the note
+		// is told in the preview.
 		badge, badgeW := styledMarkBadge(it.Marks, titleSt)
 		titleLine := badge + padHighlight(title, titleHL, titleSt, hl.Bold(true), innerW-1-badgeW)
 		mark := ""
-		if createdByAI(it.CreatedBy) {
-			mark += " " + aiMark
+		if pinned(it) {
+			mark += " " + pinMark
 		}
 		if it.Zenn != nil && m.zenn {
 			mark += " " + zennMark
@@ -986,6 +989,13 @@ func (m Model) renderFooter() string {
 		}
 		if m.note != nil && m.note.Notebook == trashNotebook {
 			hints = append(hints, [2]string{"u", "key.restore"}, [2]string{"m", "key.moveTo"})
+		}
+		if n := m.note; n != nil && n.Notebook != trashNotebook {
+			if notePinned(n) {
+				hints = append(hints, [2]string{"P", "key.unpin"})
+			} else {
+				hints = append(hints, [2]string{"P", "key.pin"})
+			}
 		}
 		if n := m.note; n != nil && n.Notebook != trashNotebook && m.archivedNotebook(n.Notebook) == nil {
 			if n.ArchivedAt != nil {

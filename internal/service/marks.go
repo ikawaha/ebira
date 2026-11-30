@@ -16,7 +16,10 @@ import (
 // kept, as for the manual order.
 
 // symbolMarks are the marks the UIs draw as emoji; the others are colors.
-var symbolMarks = []string{"star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}
+var symbolMarks = []string{
+	"star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review",
+	"draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link",
+}
 
 // SetMarkNames sets the names of the marks, read from the settings of the
 // notes (store.Config.Marks), for the API and for searches by name. Call it
@@ -85,6 +88,36 @@ func (s *Notes) setMarks(ctx context.Context, id string, marks []string) (*genno
 		return s.note(n), nil
 	}
 	n.Marks = marks
+	if err := s.write(ctx, n, true, n.Notebook); err != nil {
+		return nil, err
+	}
+	return s.note(n), nil
+}
+
+// SetPinned pins a note or unpins it, for people.
+func (s *Notes) SetPinned(ctx context.Context, p *gennotes.SetPinnedPayload) (*gennotes.Note, error) {
+	if err := peopleOnly(ctx); err != nil {
+		return nil, err
+	}
+	return s.setPinned(ctx, p.ID, p.Pinned)
+}
+
+// setPinned pins note id or unpins it, keeping its update time, as for the
+// marks.
+func (s *Notes) setPinned(ctx context.Context, id string, pinned bool) (*gennotes.Note, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	n, err := s.load(id, nil)
+	if err != nil {
+		return nil, err
+	}
+	if n.Notebook == store.Trash {
+		return nil, gennotes.MakeBadRequest(fmt.Errorf("notes in the trash cannot be pinned"))
+	}
+	if n.Pinned == pinned {
+		return s.note(n), nil
+	}
+	n.Pinned = pinned
 	if err := s.write(ctx, n, true, n.Notebook); err != nil {
 		return nil, err
 	}

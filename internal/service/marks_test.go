@@ -101,6 +101,12 @@ func TestUpdateAiNoteMarks(t *testing.T) {
 	if err != nil || !slices.Equal(got.Marks, []string{"idea"}) || got.Body != "本文" {
 		t.Errorf("UpdateAiNote(body, marks) = %+v, %v", got, err)
 	}
+	// Pinned, keeping the marks and the update time.
+	before := got
+	got, err = svc.UpdateAiNote(ai, &gennotes.UpdateAiNotePayload{ID: n.ID, Version: got.Version, Pinned: ptr(true)})
+	if err != nil || got.Pinned == nil || !*got.Pinned || !slices.Equal(got.Marks, []string{"idea"}) || got.UpdatedAt != before.UpdatedAt {
+		t.Errorf("UpdateAiNote(pinned) = %+v, %v", got, err)
+	}
 	// A note of people is read-only for AI clients.
 	mine, err := svc.Create(person, &gennotes.CreatePayload{Notebook: ptr("work"), Title: "mine"})
 	if err != nil {

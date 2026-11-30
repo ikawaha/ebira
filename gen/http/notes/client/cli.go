@@ -899,6 +899,47 @@ func BuildSetMarksPayload(notesSetMarksBody *string, notesSetMarksID *string, no
 	return v, nil
 }
 
+// BuildSetPinnedPayload builds the payload for the notes set_pinned endpoint
+// from CLI flags.
+func BuildSetPinnedPayload(notesSetPinnedBody *string, notesSetPinnedID *string, notesSetPinnedSession *string) (*notes.SetPinnedPayload, error) {
+	var err error
+	var body SetPinnedRequestBody
+	{
+		if notesSetPinnedBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*notesSetPinnedBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"pinned\": true\n   }'")
+		}
+	}
+	var id string
+	{
+		if notesSetPinnedID == nil {
+			return nil, fmt.Errorf("missing required flag --id")
+		}
+		id = *notesSetPinnedID
+		err = goa.MergeErrors(err, goa.ValidatePattern("id", id, "^[a-z0-9][a-z0-9_-]{0,63}$"))
+		if err != nil {
+			return nil, err
+		}
+	}
+	var session *string
+	{
+		if notesSetPinnedSession != nil {
+			session = notesSetPinnedSession
+		}
+	}
+	v := &notes.SetPinnedPayload{}
+	if body.Pinned != nil {
+		v.Pinned = *body.Pinned
+	}
+	v.ID = id
+	v.Session = session
+
+	return v, nil
+}
+
 // BuildArchiveNotesPayload builds the payload for the notes archive_notes
 // endpoint from CLI flags.
 func BuildArchiveNotesPayload(notesArchiveNotesBody *string, notesArchiveNotesSession *string) (*notes.ArchiveNotesPayload, error) {
@@ -1037,8 +1078,8 @@ func BuildSaveMarkNamesPayload(notesSaveMarkNamesBody *string, notesSaveMarkName
 			err = goa.MergeErrors(err, goa.MissingFieldError("names", "body"))
 		}
 		for k, v := range body.Names {
-			if !(k == "red" || k == "orange" || k == "yellow" || k == "green" || k == "blue" || k == "purple" || k == "gray" || k == "star" || k == "important" || k == "question" || k == "done" || k == "pin" || k == "urgent" || k == "idea" || k == "wip" || k == "hold" || k == "dropped" || k == "reply" || k == "waiting" || k == "review") {
-				err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.names.key", k, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+			if !(k == "red" || k == "orange" || k == "yellow" || k == "green" || k == "blue" || k == "purple" || k == "gray" || k == "star" || k == "important" || k == "question" || k == "done" || k == "urgent" || k == "idea" || k == "wip" || k == "hold" || k == "dropped" || k == "reply" || k == "waiting" || k == "review" || k == "draft" || k == "bug" || k == "goal" || k == "schedule" || k == "recurring" || k == "release" || k == "experiment" || k == "discuss" || k == "reference" || k == "bookmark" || k == "approved" || k == "celebrate" || k == "link") {
+				err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.names.key", k, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 			}
 			if utf8.RuneCountInString(v) > 40 {
 				err = goa.MergeErrors(err, goa.InvalidLengthError("body.names[key]", v, utf8.RuneCountInString(v), 40, false))

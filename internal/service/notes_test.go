@@ -1058,6 +1058,10 @@ func TestPeopleOnly(t *testing.T) {
 			_, err := svc.SetMarks(ctx, &gennotes.SetMarksPayload{ID: n.ID, Marks: []string{"red"}})
 			return err
 		},
+		"set_pinned": func(ctx context.Context) error {
+			_, err := svc.SetPinned(ctx, &gennotes.SetPinnedPayload{ID: n.ID, Pinned: true})
+			return err
+		},
 		"save_mark_names": func(ctx context.Context) error {
 			_, err := svc.SaveMarkNames(ctx, &gennotes.SaveMarkNamesPayload{Names: map[string]string{"red": "x"}})
 			return err

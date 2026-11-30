@@ -905,7 +905,7 @@ func (m *Model) moveNote(delta int) tea.Cmd {
 
 // pinned reports whether note n has the pin mark, which puts it first in
 // the lists of its notebook.
-func pinned(n *gennotes.NoteSummary) bool { return slices.Contains(n.Marks, "pin") }
+func pinned(n *gennotes.NoteSummary) bool { return n.Pinned != nil && *n.Pinned }
 
 // defaultNotebook is the notebook for a new note: the selected one, or the
 // inbox when all notes or the trash are shown.
@@ -1263,7 +1263,11 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case markedMsg:
 		if msg.err != nil {
-			m.setStatus(statusError, "status.markFailed", "err", m.errText(msg.err))
+			key := "status.markFailed"
+			if msg.pin {
+				key = "status.pinFailed"
+			}
+			m.setStatus(statusError, key, "err", m.errText(msg.err))
 			return m, nil
 		}
 		return m, tea.Batch(m.loadList(), m.loadNote(msg.id))
@@ -1865,6 +1869,11 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "M":
 		if m.focus == focusList || m.focus == focusPreview {
 			m.startMark()
+		}
+		return m, nil
+	case "P":
+		if m.focus == focusList || m.focus == focusPreview {
+			return m, m.togglePin()
 		}
 		return m, nil
 	case "x":

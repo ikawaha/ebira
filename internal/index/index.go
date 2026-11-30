@@ -91,6 +91,7 @@ type Summary struct {
 	// ZennChanged is whether the note changed since it was written to Zenn
 	// last (store.Note.ZennChanged).
 	ZennChanged bool
+	Pinned      bool // see store.Note.Pinned
 	Snippet     string
 	// TitleHighlights and SnippetHighlights are the ranges of Title and
 	// Snippet matched by the query of a search.
@@ -211,7 +212,7 @@ func (ix *Index) Mode() Mode { return ix.mode }
 
 // schemaVersion is stored as the database's user_version. When it differs,
 // all tables are dropped and rebuilt from the YAML files by the next Sync.
-const schemaVersion = 14 // 3: notes.seq, contentless full-text tables; 4: notes.trashed_notebook; 5: notes.sort_key, title_key; 6: notes.created_by; 7: notes.import_hash; 8: notes.marks; 9: times in milliseconds; 10: notes.archived; 11: no archive in the inbox; 12: notes.zenn_slug, zenn_published; 13: notes.zenn_changed; 14: notes.pinned
+const schemaVersion = 15 // 3: notes.seq, contentless full-text tables; 4: notes.trashed_notebook; 5: notes.sort_key, title_key; 6: notes.created_by; 7: notes.import_hash; 8: notes.marks; 9: times in milliseconds; 10: notes.archived; 11: no archive in the inbox; 12: notes.zenn_slug, zenn_published; 13: notes.zenn_changed; 14: notes.pinned; 15: pinned apart from the marks
 
 func (ix *Index) migrate(ctx context.Context) error {
 	var v int
@@ -360,7 +361,7 @@ ON CONFLICT (id) DO UPDATE SET
 	created_at = excluded.created_at, updated_at = excluded.updated_at, sort_key = excluded.sort_key, title_key = excluded.title_key,
 	created_by = excluded.created_by, archived = excluded.archived, import_hash = excluded.import_hash, zenn_slug = excluded.zenn_slug, zenn_published = excluded.zenn_published, zenn_changed = excluded.zenn_changed, pinned = excluded.pinned, file_mtime = excluded.file_mtime, file_size = excluded.file_size
 RETURNING seq`,
-		n.ID, n.Notebook, n.TrashedNotebook, n.Title, string(tags), string(marks), n.Body, formatTime(n.CreatedAt), formatTime(n.UpdatedAt), n.SortKey(), titleKey(n.Title), n.CreatedBy, n.InArchive(), n.ImportHash, zennSlug, zennPublished, zennChanged, n.Pinned(), f.ModTime.UnixNano(), f.Size,
+		n.ID, n.Notebook, n.TrashedNotebook, n.Title, string(tags), string(marks), n.Body, formatTime(n.CreatedAt), formatTime(n.UpdatedAt), n.SortKey(), titleKey(n.Title), n.CreatedBy, n.InArchive(), n.ImportHash, zennSlug, zennPublished, zennChanged, n.Pinned, f.ModTime.UnixNano(), f.Size,
 	).Scan(&seq); err != nil {
 		return err
 	}
@@ -664,7 +665,7 @@ func (ix *Index) Tags(ctx context.Context, notebook string, a Archive, exclude .
 }
 
 // summaryColumns are the columns that query scans.
-const summaryColumns = `n.id, n.notebook, n.trashed_notebook, n.title, n.tags, n.marks, n.created_at, n.updated_at, n.created_by, n.archived, n.zenn_slug, n.zenn_published, n.zenn_changed`
+const summaryColumns = `n.id, n.notebook, n.trashed_notebook, n.title, n.tags, n.marks, n.created_at, n.updated_at, n.created_by, n.archived, n.zenn_slug, n.zenn_published, n.zenn_changed, n.pinned`
 
 // orderBy returns the ORDER BY clause of a list in the order sort (one of
 // store.Sorts; empty for store.SortOrder), with the pinned notes first if pin
@@ -1298,7 +1299,7 @@ func (ix *Index) query(ctx context.Context, q string, args ...any) ([]*Summary, 
 	for rows.Next() {
 		var s Summary
 		var tags, marks, created, updated string
-		if err := rows.Scan(&s.ID, &s.Notebook, &s.TrashedNotebook, &s.Title, &tags, &marks, &created, &updated, &s.CreatedBy, &s.Archived, &s.ZennSlug, &s.ZennPublished, &s.ZennChanged, &s.Snippet); err != nil {
+		if err := rows.Scan(&s.ID, &s.Notebook, &s.TrashedNotebook, &s.Title, &tags, &marks, &created, &updated, &s.CreatedBy, &s.Archived, &s.ZennSlug, &s.ZennPublished, &s.ZennChanged, &s.Pinned, &s.Snippet); err != nil {
 			return nil, err
 		}
 		if s.CreatedAt, err = time.Parse(time.RFC3339, created); err != nil {

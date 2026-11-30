@@ -39,6 +39,7 @@ type Server struct {
 	Tags                  http.Handler
 	Marks                 http.Handler
 	SetMarks              http.Handler
+	SetPinned             http.Handler
 	ArchiveNotes          http.Handler
 	ArchiveCandidates     http.Handler
 	SaveMarkNames         http.Handler
@@ -119,6 +120,7 @@ func New(
 			{"Tags", "GET", "/tags"},
 			{"Marks", "GET", "/marks"},
 			{"SetMarks", "PUT", "/notes/{id}/marks"},
+			{"SetPinned", "PUT", "/notes/{id}/pinned"},
 			{"ArchiveNotes", "POST", "/archive/notes"},
 			{"ArchiveCandidates", "GET", "/archive/candidates"},
 			{"SaveMarkNames", "PUT", "/marks"},
@@ -171,6 +173,7 @@ func New(
 		Tags:                  NewTagsHandler(e.Tags, mux, decoder, encoder, errhandler, formatter),
 		Marks:                 NewMarksHandler(e.Marks, mux, decoder, encoder, errhandler, formatter),
 		SetMarks:              NewSetMarksHandler(e.SetMarks, mux, decoder, encoder, errhandler, formatter),
+		SetPinned:             NewSetPinnedHandler(e.SetPinned, mux, decoder, encoder, errhandler, formatter),
 		ArchiveNotes:          NewArchiveNotesHandler(e.ArchiveNotes, mux, decoder, encoder, errhandler, formatter),
 		ArchiveCandidates:     NewArchiveCandidatesHandler(e.ArchiveCandidates, mux, decoder, encoder, errhandler, formatter),
 		SaveMarkNames:         NewSaveMarkNamesHandler(e.SaveMarkNames, mux, decoder, encoder, errhandler, formatter),
@@ -230,6 +233,7 @@ func (s *Server) Use(m func(http.Handler) http.Handler) {
 	s.Tags = m(s.Tags)
 	s.Marks = m(s.Marks)
 	s.SetMarks = m(s.SetMarks)
+	s.SetPinned = m(s.SetPinned)
 	s.ArchiveNotes = m(s.ArchiveNotes)
 	s.ArchiveCandidates = m(s.ArchiveCandidates)
 	s.SaveMarkNames = m(s.SaveMarkNames)
@@ -288,6 +292,7 @@ func Mount(mux goahttp.Muxer, h *Server) {
 	MountTagsHandler(mux, h.Tags)
 	MountMarksHandler(mux, h.Marks)
 	MountSetMarksHandler(mux, h.SetMarks)
+	MountSetPinnedHandler(mux, h.SetPinned)
 	MountArchiveNotesHandler(mux, h.ArchiveNotes)
 	MountArchiveCandidatesHandler(mux, h.ArchiveCandidates)
 	MountSaveMarkNamesHandler(mux, h.SaveMarkNames)
@@ -1259,6 +1264,59 @@ func NewSetMarksHandler(
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
 		ctx = context.WithValue(ctx, goa.MethodKey, "set_marks")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "notes")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountSetPinnedHandler configures the mux to serve the "notes" service
+// "set_pinned" endpoint.
+func MountSetPinnedHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("PUT", "/notes/{id}/pinned", f)
+}
+
+// NewSetPinnedHandler creates a HTTP handler which loads the HTTP request and
+// calls the "notes" service "set_pinned" endpoint.
+func NewSetPinnedHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeSetPinnedRequest(mux, decoder)
+		encodeResponse = EncodeSetPinnedResponse(encoder)
+		encodeError    = EncodeSetPinnedError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "set_pinned")
 		ctx = context.WithValue(ctx, goa.ServiceKey, "notes")
 		payload, err := decodeRequest(r)
 		if err != nil {

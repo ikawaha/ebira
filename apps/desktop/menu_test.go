@@ -47,6 +47,8 @@ func TestArchiveItems(t *testing.T) {
 	n.add(n.archive, archivable)
 	n.nbArchive = menu.Add(archiveLabel(false))
 	n.add(n.nbArchive, nbArchivable)
+	n.pin = menu.Add(pinLabel(false))
+	n.add(n.pin, pinnable)
 	n.filter = menu.AddCheckbox("Filter the List", false)
 	n.update(pageState{Filter: true})
 	if !n.filter.Checked() {
@@ -72,6 +74,21 @@ func TestArchiveItems(t *testing.T) {
 		}
 		if n.archive.Enabled() != tt.noteOn || n.nbArchive.Enabled() != tt.nbOn {
 			t.Errorf("%s: enabled = %v and %v, want %v and %v", tt.name, n.archive.Enabled(), n.nbArchive.Enabled(), tt.noteOn, tt.nbOn)
+		}
+	}
+	for _, tt := range []struct {
+		p     pageState
+		label string
+		on    bool
+	}{
+		{pageState{}, "Pin to Top", false},
+		{pageState{Note: true, Pinnable: true}, "Pin to Top", true},
+		{pageState{Note: true, Pinnable: true, Pinned: true}, "Unpin", true},
+		{pageState{Note: true, Editing: true, Pinnable: true}, "Pin to Top", false},
+	} {
+		n.update(tt.p)
+		if n.pin.Label() != tt.label || n.pin.Enabled() != tt.on {
+			t.Errorf("%+v: pin item = %q, enabled %v, want %q, %v", tt.p, n.pin.Label(), n.pin.Enabled(), tt.label, tt.on)
 		}
 	}
 	n.reset()

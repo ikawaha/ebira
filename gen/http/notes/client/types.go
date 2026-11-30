@@ -112,6 +112,13 @@ type SetMarksRequestBody struct {
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
 }
 
+// SetPinnedRequestBody is the type of the "notes" service "set_pinned"
+// endpoint HTTP request body.
+type SetPinnedRequestBody struct {
+	// Whether to pin the note
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
+}
+
 // ArchiveNotesRequestBody is the type of the "notes" service "archive_notes"
 // endpoint HTTP request body.
 type ArchiveNotesRequestBody struct {
@@ -286,6 +293,9 @@ type GetResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -331,6 +341,9 @@ type CreateResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -376,6 +389,9 @@ type UpdateResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -440,6 +456,9 @@ type RestoreResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -485,6 +504,9 @@ type MoveResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -584,6 +606,59 @@ type SetMarksResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
+	// Whether the note is in the archive, put there on its own or with its
+	// notebook: kept, but left out of lists and searches unless they ask for it;
+	// absent when it is not
+	Archived *bool `form:"archived,omitempty" json:"archived,omitempty" xml:"archived,omitempty"`
+	// The article of Zenn the user wrote the note as; absent when it was not
+	Zenn *ZennArticleResponseBody `form:"zenn,omitempty" json:"zenn,omitempty" xml:"zenn,omitempty"`
+	// Body in Markdown
+	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
+	// Strong entity tag of the note file. Sent as the ETag header over HTTP
+	Version *string `form:"version,omitempty" json:"version,omitempty" xml:"version,omitempty"`
+	// Notebook the note was in before it was moved to the trash
+	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
+	// When the note was put in the archive on its own; absent when it was not,
+	// though it may be in the archive with its notebook (see archived)
+	ArchivedAt *string `form:"archived_at,omitempty" json:"archived_at,omitempty" xml:"archived_at,omitempty"`
+	// Ranges of the title matched by the query of get, sorted and not overlapping
+	TitleHighlights []*TextRangeResponseBody `form:"title_highlights,omitempty" json:"title_highlights,omitempty" xml:"title_highlights,omitempty"`
+	// Ranges of the body matched by the query of get, sorted and not overlapping
+	BodyHighlights []*TextRangeResponseBody `form:"body_highlights,omitempty" json:"body_highlights,omitempty" xml:"body_highlights,omitempty"`
+}
+
+// SetPinnedResponseBody is the type of the "notes" service "set_pinned"
+// endpoint HTTP response body.
+type SetPinnedResponseBody struct {
+	// Note ID: the file name without the extension (notes/<notebook>/<id>.yaml),
+	// unique across notebooks
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Notebook (directory) the note is in
+	Notebook *string `form:"notebook,omitempty" json:"notebook,omitempty" xml:"notebook,omitempty"`
+	// Title
+	Title *string `form:"title,omitempty" json:"title,omitempty" xml:"title,omitempty"`
+	// Tags
+	Tags []string `form:"tags,omitempty" json:"tags,omitempty" xml:"tags,omitempty"`
+	// Creation time
+	CreatedAt *string `form:"created_at,omitempty" json:"created_at,omitempty" xml:"created_at,omitempty"`
+	// Last update time
+	UpdatedAt *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
+	// For a note of a notebook deleted as a whole: the ID of that notebook, which
+	// is in the trash. notebook is then trash, and restoring the note puts it back
+	// into that notebook
+	TrashedNotebook *string `form:"trashed_notebook,omitempty" json:"trashed_notebook,omitempty" xml:"trashed_notebook,omitempty"`
+	// Who created the note: ai for a note created by an AI client
+	// (create_ai_note); absent for people
+	CreatedBy *string `form:"created_by,omitempty" json:"created_by,omitempty" xml:"created_by,omitempty"`
+	// Marks of the note, to tell it at a glance, one at most for now: a color or a
+	// symbol (see list_marks for what each means to the user); absent for none
+	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -2283,6 +2358,79 @@ type SetMarksUnauthorizedResponseBody struct {
 // "set_marks" endpoint HTTP response body for the "verification_required"
 // error.
 type SetMarksVerificationRequiredResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// SetPinnedNotFoundResponseBody is the type of the "notes" service
+// "set_pinned" endpoint HTTP response body for the "not_found" error.
+type SetPinnedNotFoundResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// SetPinnedBadRequestResponseBody is the type of the "notes" service
+// "set_pinned" endpoint HTTP response body for the "bad_request" error.
+type SetPinnedBadRequestResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// SetPinnedUnauthorizedResponseBody is the type of the "notes" service
+// "set_pinned" endpoint HTTP response body for the "unauthorized" error.
+type SetPinnedUnauthorizedResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// SetPinnedVerificationRequiredResponseBody is the type of the "notes" service
+// "set_pinned" endpoint HTTP response body for the "verification_required"
+// error.
+type SetPinnedVerificationRequiredResponseBody struct {
 	// Name is the name of this class of errors.
 	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
 	// ID is a unique identifier for this particular occurrence of the problem.
@@ -4351,6 +4499,9 @@ type NoteSummaryResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -4519,6 +4670,9 @@ type NoteResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -4875,6 +5029,15 @@ func NewSetMarksRequestBody(p *notes.SetMarksPayload) *SetMarksRequestBody {
 	return body
 }
 
+// NewSetPinnedRequestBody builds the HTTP request body from the payload of the
+// "set_pinned" endpoint of the "notes" service.
+func NewSetPinnedRequestBody(p *notes.SetPinnedPayload) *SetPinnedRequestBody {
+	body := &SetPinnedRequestBody{
+		Pinned: &p.Pinned,
+	}
+	return body
+}
+
 // NewArchiveNotesRequestBody builds the HTTP request body from the payload of
 // the "archive_notes" endpoint of the "notes" service.
 func NewArchiveNotesRequestBody(p *notes.ArchiveNotesPayload) *ArchiveNotesRequestBody {
@@ -5109,6 +5272,7 @@ func NewGetNoteOK(body *GetResponseBody, version string) *notes.Note {
 		UpdatedAt:       *body.UpdatedAt,
 		TrashedNotebook: body.TrashedNotebook,
 		CreatedBy:       body.CreatedBy,
+		Pinned:          body.Pinned,
 		Archived:        body.Archived,
 		Body:            *body.Body,
 		TrashedFrom:     body.TrashedFrom,
@@ -5220,6 +5384,7 @@ func NewCreateNoteCreated(body *CreateResponseBody, version string) *notes.Note 
 		UpdatedAt:       *body.UpdatedAt,
 		TrashedNotebook: body.TrashedNotebook,
 		CreatedBy:       body.CreatedBy,
+		Pinned:          body.Pinned,
 		Archived:        body.Archived,
 		Body:            *body.Body,
 		TrashedFrom:     body.TrashedFrom,
@@ -5333,6 +5498,7 @@ func NewUpdateNoteOK(body *UpdateResponseBody, version string) *notes.Note {
 		UpdatedAt:       *body.UpdatedAt,
 		TrashedNotebook: body.TrashedNotebook,
 		CreatedBy:       body.CreatedBy,
+		Pinned:          body.Pinned,
 		Archived:        body.Archived,
 		Body:            *body.Body,
 		TrashedFrom:     body.TrashedFrom,
@@ -5704,6 +5870,7 @@ func NewRestoreNoteOK(body *RestoreResponseBody, version string) *notes.Note {
 		UpdatedAt:       *body.UpdatedAt,
 		TrashedNotebook: body.TrashedNotebook,
 		CreatedBy:       body.CreatedBy,
+		Pinned:          body.Pinned,
 		Archived:        body.Archived,
 		Body:            *body.Body,
 		TrashedFrom:     body.TrashedFrom,
@@ -5832,6 +5999,7 @@ func NewMoveNoteOK(body *MoveResponseBody, version string) *notes.Note {
 		UpdatedAt:       *body.UpdatedAt,
 		TrashedNotebook: body.TrashedNotebook,
 		CreatedBy:       body.CreatedBy,
+		Pinned:          body.Pinned,
 		Archived:        body.Archived,
 		Body:            *body.Body,
 		TrashedFrom:     body.TrashedFrom,
@@ -6332,6 +6500,7 @@ func NewSetMarksNoteOK(body *SetMarksResponseBody) *notes.Note {
 		UpdatedAt:       *body.UpdatedAt,
 		TrashedNotebook: body.TrashedNotebook,
 		CreatedBy:       body.CreatedBy,
+		Pinned:          body.Pinned,
 		Archived:        body.Archived,
 		Body:            *body.Body,
 		Version:         *body.Version,
@@ -6423,6 +6592,121 @@ func NewSetMarksUnauthorized(body *SetMarksUnauthorizedResponseBody) *goa.Servic
 // NewSetMarksVerificationRequired builds a notes service set_marks endpoint
 // verification_required error.
 func NewSetMarksVerificationRequired(body *SetMarksVerificationRequiredResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewSetPinnedNoteOK builds a "notes" service "set_pinned" endpoint result
+// from a HTTP "OK" response.
+func NewSetPinnedNoteOK(body *SetPinnedResponseBody) *notes.Note {
+	v := &notes.Note{
+		ID:              *body.ID,
+		Notebook:        *body.Notebook,
+		Title:           *body.Title,
+		CreatedAt:       *body.CreatedAt,
+		UpdatedAt:       *body.UpdatedAt,
+		TrashedNotebook: body.TrashedNotebook,
+		CreatedBy:       body.CreatedBy,
+		Pinned:          body.Pinned,
+		Archived:        body.Archived,
+		Body:            *body.Body,
+		Version:         *body.Version,
+		TrashedFrom:     body.TrashedFrom,
+		ArchivedAt:      body.ArchivedAt,
+	}
+	v.Tags = make([]string, len(body.Tags))
+	for i, val := range body.Tags {
+		v.Tags[i] = val
+	}
+	if body.Marks != nil {
+		v.Marks = make([]string, len(body.Marks))
+		for i, val := range body.Marks {
+			v.Marks[i] = val
+		}
+	}
+	if body.Zenn != nil {
+		v.Zenn = unmarshalZennArticleResponseBodyToNotesZennArticle(body.Zenn)
+	}
+	if body.TitleHighlights != nil {
+		v.TitleHighlights = make([]*notes.TextRange, len(body.TitleHighlights))
+		for i, val := range body.TitleHighlights {
+			if val == nil {
+				v.TitleHighlights[i] = nil
+				continue
+			}
+			v.TitleHighlights[i] = unmarshalTextRangeResponseBodyToNotesTextRange(val)
+		}
+	}
+	if body.BodyHighlights != nil {
+		v.BodyHighlights = make([]*notes.TextRange, len(body.BodyHighlights))
+		for i, val := range body.BodyHighlights {
+			if val == nil {
+				v.BodyHighlights[i] = nil
+				continue
+			}
+			v.BodyHighlights[i] = unmarshalTextRangeResponseBodyToNotesTextRange(val)
+		}
+	}
+
+	return v
+}
+
+// NewSetPinnedNotFound builds a notes service set_pinned endpoint not_found
+// error.
+func NewSetPinnedNotFound(body *SetPinnedNotFoundResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewSetPinnedBadRequest builds a notes service set_pinned endpoint
+// bad_request error.
+func NewSetPinnedBadRequest(body *SetPinnedBadRequestResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewSetPinnedUnauthorized builds a notes service set_pinned endpoint
+// unauthorized error.
+func NewSetPinnedUnauthorized(body *SetPinnedUnauthorizedResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewSetPinnedVerificationRequired builds a notes service set_pinned endpoint
+// verification_required error.
+func NewSetPinnedVerificationRequired(body *SetPinnedVerificationRequiredResponseBody) *goa.ServiceError {
 	v := &goa.ServiceError{
 		Name:      *body.Name,
 		ID:        *body.ID,
@@ -8666,8 +8950,8 @@ func ValidateGetResponseBody(body *GetResponseBody) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Zenn != nil {
@@ -8745,8 +9029,8 @@ func ValidateCreateResponseBody(body *CreateResponseBody) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Zenn != nil {
@@ -8824,8 +9108,8 @@ func ValidateUpdateResponseBody(body *UpdateResponseBody) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Zenn != nil {
@@ -8930,8 +9214,8 @@ func ValidateRestoreResponseBody(body *RestoreResponseBody) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Zenn != nil {
@@ -9009,8 +9293,8 @@ func ValidateMoveResponseBody(body *MoveResponseBody) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Zenn != nil {
@@ -9179,8 +9463,91 @@ func ValidateSetMarksResponseBody(body *SetMarksResponseBody) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
+		}
+	}
+	if body.Zenn != nil {
+		if err2 := validateZennArticleResponseBody(body.Zenn, "body.zenn"); err2 != nil {
+			err = goa.MergeErrors(err, err2)
+		}
+	}
+	if body.TrashedFrom != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.trashed_from", *body.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
+	}
+	if body.ArchivedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.archived_at", *body.ArchivedAt, goa.FormatDateTime))
+	}
+	for _, e := range body.TitleHighlights {
+		if e != nil {
+			if err2 := validateTextRangeResponseBody(e, "body.title_highlights[*]"); err2 != nil {
+				err = goa.MergeErrors(err, err2)
+			}
+		}
+	}
+	for _, e := range body.BodyHighlights {
+		if e != nil {
+			if err2 := validateTextRangeResponseBody(e, "body.body_highlights[*]"); err2 != nil {
+				err = goa.MergeErrors(err, err2)
+			}
+		}
+	}
+	return
+}
+
+// ValidateSetPinnedResponseBody runs the validations defined on
+// SetPinnedResponseBody
+func ValidateSetPinnedResponseBody(body *SetPinnedResponseBody) (err error) {
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Notebook == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("notebook", "body"))
+	}
+	if body.Title == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("title", "body"))
+	}
+	if body.Tags == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("tags", "body"))
+	}
+	if body.CreatedAt == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("created_at", "body"))
+	}
+	if body.UpdatedAt == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("updated_at", "body"))
+	}
+	if body.Body == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("body", "body"))
+	}
+	if body.Version == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("version", "body"))
+	}
+	if body.ID != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.id", *body.ID, "^[a-z0-9][a-z0-9_-]{0,63}$"))
+	}
+	if body.Notebook != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.notebook", *body.Notebook, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
+	}
+	if body.CreatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.created_at", *body.CreatedAt, goa.FormatDateTime))
+	}
+	if body.UpdatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.updated_at", *body.UpdatedAt, goa.FormatDateTime))
+	}
+	if body.TrashedNotebook != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.trashed_notebook", *body.TrashedNotebook, "^[a-z0-9][a-z0-9_-]{0,63}(~[a-z0-9][a-z0-9_-]{0,63})?(@[1-9][0-9]{0,8})?(/[a-z0-9][a-z0-9_-]{0,63})?$"))
+	}
+	if body.CreatedBy != nil {
+		if !(*body.CreatedBy == "ai") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.created_by", *body.CreatedBy, []any{"ai"}))
+		}
+	}
+	if len(body.Marks) > 1 {
+		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", body.Marks, len(body.Marks), 1, false))
+	}
+	for _, e := range body.Marks {
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Zenn != nil {
@@ -11425,6 +11792,102 @@ func ValidateSetMarksUnauthorizedResponseBody(body *SetMarksUnauthorizedResponse
 // ValidateSetMarksVerificationRequiredResponseBody runs the validations
 // defined on SetMarksVerificationRequiredResponseBody
 func ValidateSetMarksVerificationRequiredResponseBody(body *SetMarksVerificationRequiredResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateSetPinnedNotFoundResponseBody runs the validations defined on
+// SetPinnedNotFoundResponseBody
+func ValidateSetPinnedNotFoundResponseBody(body *SetPinnedNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateSetPinnedBadRequestResponseBody runs the validations defined on
+// SetPinnedBadRequestResponseBody
+func ValidateSetPinnedBadRequestResponseBody(body *SetPinnedBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateSetPinnedUnauthorizedResponseBody runs the validations defined on
+// SetPinnedUnauthorizedResponseBody
+func ValidateSetPinnedUnauthorizedResponseBody(body *SetPinnedUnauthorizedResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateSetPinnedVerificationRequiredResponseBody runs the validations
+// defined on SetPinnedVerificationRequiredResponseBody
+func ValidateSetPinnedVerificationRequiredResponseBody(body *SetPinnedVerificationRequiredResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
 	}
@@ -14154,8 +14617,8 @@ func ValidateNoteSummaryResponseBody(body *NoteSummaryResponseBody) (err error) 
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Zenn != nil {
@@ -14225,8 +14688,8 @@ func validateNoteSummaryResponseBody(body *NoteSummaryResponseBody, path string)
 		err = goa.MergeErrors(err, goa.InvalidLengthError(path+".marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError(path+".marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError(path+".marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Zenn != nil {
@@ -14509,8 +14972,8 @@ func ValidateMarkInfoResponse(body *MarkInfoResponse) (err error) {
 		err = goa.MergeErrors(err, goa.MissingFieldError("kind", "body"))
 	}
 	if body.ID != nil {
-		if !(*body.ID == "red" || *body.ID == "orange" || *body.ID == "yellow" || *body.ID == "green" || *body.ID == "blue" || *body.ID == "purple" || *body.ID == "gray" || *body.ID == "star" || *body.ID == "important" || *body.ID == "question" || *body.ID == "done" || *body.ID == "pin" || *body.ID == "urgent" || *body.ID == "idea" || *body.ID == "wip" || *body.ID == "hold" || *body.ID == "dropped" || *body.ID == "reply" || *body.ID == "waiting" || *body.ID == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.id", *body.ID, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(*body.ID == "red" || *body.ID == "orange" || *body.ID == "yellow" || *body.ID == "green" || *body.ID == "blue" || *body.ID == "purple" || *body.ID == "gray" || *body.ID == "star" || *body.ID == "important" || *body.ID == "question" || *body.ID == "done" || *body.ID == "urgent" || *body.ID == "idea" || *body.ID == "wip" || *body.ID == "hold" || *body.ID == "dropped" || *body.ID == "reply" || *body.ID == "waiting" || *body.ID == "review" || *body.ID == "draft" || *body.ID == "bug" || *body.ID == "goal" || *body.ID == "schedule" || *body.ID == "recurring" || *body.ID == "release" || *body.ID == "experiment" || *body.ID == "discuss" || *body.ID == "reference" || *body.ID == "bookmark" || *body.ID == "approved" || *body.ID == "celebrate" || *body.ID == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.id", *body.ID, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Kind != nil {
@@ -14531,8 +14994,8 @@ func validateMarkInfoResponse(body *MarkInfoResponse, path string) (err error) {
 		err = goa.MergeErrors(err, goa.MissingFieldError("kind", path))
 	}
 	if body.ID != nil {
-		if !(*body.ID == "red" || *body.ID == "orange" || *body.ID == "yellow" || *body.ID == "green" || *body.ID == "blue" || *body.ID == "purple" || *body.ID == "gray" || *body.ID == "star" || *body.ID == "important" || *body.ID == "question" || *body.ID == "done" || *body.ID == "pin" || *body.ID == "urgent" || *body.ID == "idea" || *body.ID == "wip" || *body.ID == "hold" || *body.ID == "dropped" || *body.ID == "reply" || *body.ID == "waiting" || *body.ID == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError(path+".id", *body.ID, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(*body.ID == "red" || *body.ID == "orange" || *body.ID == "yellow" || *body.ID == "green" || *body.ID == "blue" || *body.ID == "purple" || *body.ID == "gray" || *body.ID == "star" || *body.ID == "important" || *body.ID == "question" || *body.ID == "done" || *body.ID == "urgent" || *body.ID == "idea" || *body.ID == "wip" || *body.ID == "hold" || *body.ID == "dropped" || *body.ID == "reply" || *body.ID == "waiting" || *body.ID == "review" || *body.ID == "draft" || *body.ID == "bug" || *body.ID == "goal" || *body.ID == "schedule" || *body.ID == "recurring" || *body.ID == "release" || *body.ID == "experiment" || *body.ID == "discuss" || *body.ID == "reference" || *body.ID == "bookmark" || *body.ID == "approved" || *body.ID == "celebrate" || *body.ID == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError(path+".id", *body.ID, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Kind != nil {
@@ -14651,8 +15114,8 @@ func ValidateNoteResponseBody(body *NoteResponseBody) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Zenn != nil {
@@ -14734,8 +15197,8 @@ func validateNoteResponseBody(body *NoteResponseBody, path string) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError(path+".marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError(path+".marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError(path+".marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Zenn != nil {

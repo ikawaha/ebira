@@ -346,12 +346,22 @@ function listItems(notes, separators, total) {
   return items;
 }
 
-// Pinned notes, those with the pin mark, come first in the lists of their
-// notebook, as the server orders them, above the other notes and the
-// separators. They move only among themselves, and the others only among
-// the others, so that a move never pins or unpins a note.
-const PIN = "pin";
-const isPinned = (n) => !!n?.marks?.includes(PIN);
+// Pinned notes come first in the lists of their notebook, as the server
+// orders them, above the other notes and the separators. They move only among
+// themselves, and the others only among the others, so that a move never pins
+// or unpins a note. A note is pinned apart from its marks, from the menu of
+// the marks or with P (setPinned).
+const PIN_EMOJI = "📌";
+const isPinned = (n) => !!n?.pinned;
+
+// pinMark returns the mark at the end of the row of a pinned note.
+function pinMark() {
+  const m = el("span", "pin-mark", PIN_EMOJI);
+  m.title = t("pinnedNote");
+  m.setAttribute("role", "img");
+  m.setAttribute("aria-label", t("pinnedNote"));
+  return m;
+}
 
 // crossesPins reports whether row id of items, the rows of a list in the
 // manual order, put right after row after (null for first) would go to the
@@ -2534,8 +2544,8 @@ function noteRow(n, sort, reorder, list, cls) {
   li.dataset.id = n.id;
   enableDrag(li, reorder && n.notebook !== "trash", list); // a note in the trash can be moved to a notebook
   const head = el("div", "title-row", ...noteMarks(n), el("div", "title", highlighted(n.title || t("untitled"), n.title_highlights)));
-  const mark = aiMark(n);
-  if (mark) head.append(mark);
+  // Who made the note is told in the preview; the row tells the pin.
+  if (isPinned(n)) head.append(pinMark());
   const zm = zennMark(n);
   if (zm) head.append(zm);
   if (n.archived && showsArchived()) {
@@ -2979,6 +2989,7 @@ async function loadNote() {
     el("span", "", t("updatedAt", { time: formatTime(n.updated_at) })),
     ...tagList(n.tags, true));
   if (n.archived) meta.append(el("span", "archived", kindSVG("archive"), t(n.archived_at ? "archivedAt" : "archivedWithNotebook", { time: n.archived_at ? formatTime(n.archived_at) : "" })));
+  if (isPinned(n)) meta.append(el("span", "pinned", PIN_EMOJI + " " + t("pinnedNote")));
   const mark = aiMark(n, t("createdByAI"));
   if (mark) meta.append(mark);
   const za = zennArticle(n);
@@ -3050,9 +3061,13 @@ async function loadNote() {
 // drawn as an emoji, to tell it at a glance. Their names, which say what they
 // mean, are in the settings of the notes (PUT /marks), so that every machine
 // shows the same. Set with the flag of the preview, a right click on a note in
-// the list, or M.
+// the list, or M. The emoji are drawn as such without a variation selector,
+// so that they take two columns in every terminal of the TUI too.
 
-const MARK_EMOJI = { star: "⭐", important: "❗", question: "❓", done: "✅", pin: "📌", urgent: "🔥", idea: "💡", wip: "🚧", hold: "⏳", dropped: "❌", reply: "📩", waiting: "🕒", review: "👀" };
+const MARK_EMOJI = {
+  star: "⭐", important: "❗", question: "❓", done: "✅", urgent: "🔥", idea: "💡", wip: "🚧", hold: "⏳", dropped: "❌", reply: "📩", waiting: "🕒", review: "👀",
+  draft: "📝", bug: "🐛", goal: "🎯", schedule: "📅", recurring: "🔁", release: "🚀", experiment: "🧪", discuss: "💬", reference: "📚", bookmark: "🔖", approved: "👍", celebrate: "🎉", link: "🔗",
+};
 
 // markLabel returns what mark id is called: its name, else what it looks like.
 function markLabel(id) {
@@ -3113,6 +3128,13 @@ function openMarkMenu(n, at, e) {
     m.append(b);
   };
   const sep = () => m.append(Object.assign(el("div", "menu-sep"), { role: "separator" }));
+  // Pinning is apart from the marks: on all the notes, or off when all of
+  // them are pinned.
+  if (notes.every((x) => x.notebook !== "trash")) {
+    const on = notes.every(isPinned);
+    sep();
+    item(PIN_EMOJI + " " + t(on ? "unpin" : "pin"), () => setPinned(notes, !on));
+  }
   // From the list in the manual order, a separator can go above the note.
   // Separators go below the pinned notes.
   if (inList && notes.length === 1 && findListed(n.id) && listOf(n.id).reorder && !isPinned(n)) {
@@ -3179,6 +3201,25 @@ async function setMarks(notes, marks) {
   }
   await loadNotes();
   if (notes.some((n) => n.id === state.selected) && !state.editing) loadNote();
+}
+
+// setPinned pins the notes or unpins them, keeping their update times.
+async function setPinned(notes, pinned) {
+  try {
+    for (const n of notes) await api(`${noteURL(n.id)}/pinned`, { method: "PUT", body: { pinned } });
+  } catch (e) {
+    alert(t("pinFailed", { error: e.message }));
+    await loadNotes();
+    return;
+  }
+  await loadNotes();
+  if (notes.some((n) => n.id === state.selected) && !state.editing) loadNote();
+}
+
+// canPin reports whether the note shown can be pinned or unpinned: not in the
+// trash, nor while it is edited.
+function canPin() {
+  return !!state.note && !state.editing && state.note.notebook !== "trash";
 }
 
 // openMarkNames opens the dialog to name the marks, which says what they mean;
@@ -5965,6 +6006,8 @@ window.ebira = {
   trash: () => { if (state.note && !state.editing) deleteNote(); },
   restore: () => { if (!state.editing) restoreNote(); },
   mark: () => { if (state.note && !state.editing && $("mark-open")) openMarkMenu(state.note, $("mark-open")); },
+  // pin pins the note shown or unpins it, as P.
+  pin: () => { if (canPin()) setPinned([state.note], !isPinned(state.note)); },
   history: () => { if (state.note && !state.editing) openHistory(); },
   copy: () => { if (state.note && !state.editing) copyNote(); },
   copyLink: (markdown) => { if (state.note && !state.editing) copyLink(markdown); },
@@ -6309,14 +6352,16 @@ let toldState = "";
 // tellState tells the app what its menus can do now: whether a note is shown,
 // whether it is in the trash, whether it is being edited, whether the notebook
 // shown can be renamed, whether the trash has notes, whether the notes are in
-// git, and whether the note and the notebook shown can be put in the archive
-// or taken out, and which.
+// git, whether the note and the notebook shown can be put in the archive or
+// taken out, and which, and whether the note can be pinned or unpinned, and
+// which.
 function tellState() {
   const nb = archivableNotebook();
   const s = JSON.stringify({
     note: !!state.note, trash: state.note?.notebook === "trash", editing: !!state.editing,
     notebook: canRenameNotebook(), trashFull: trashFull(), git: !$("git-sync-open").hidden,
     archivable: canArchiveNote(), archived: !!state.note?.archived_at,
+    pinnable: canPin(), pinned: isPinned(state.note),
     notebookArchivable: !!nb && !state.editing, notebookArchived: !!nb?.archived_at,
     filter: state.filter,
   });
@@ -7109,6 +7154,7 @@ document.addEventListener("keydown", (e) => {
     case "f": if (state.note && !state.editing) { e.preventDefault(); openFind(); } break;
     case "Y": if (state.note && !state.editing && $("link-open")) { e.preventDefault(); openLinkMenu($("link-open")); } break;
     case "M": if (state.note && state.note.notebook !== "trash" && !state.editing && $("mark-open")) { e.preventDefault(); openMarkMenu(state.note, $("mark-open")); } break;
+    case "P": if (canPin()) { e.preventDefault(); setPinned([state.note], !isPinned(state.note)); } break;
     case "J": e.preventDefault(); moveSelected(1); break;
     case "K": e.preventDefault(); moveSelected(-1); break;
     case "s": e.preventDefault(); if (!searching()) cycleSort(); break;

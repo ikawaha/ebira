@@ -2681,7 +2681,7 @@ paths:
             tags:
                 - notes
             summary: move notes
-            description: Put a note right after another note or a separator of the same notebook in the manual order (sort order), or first when after is omitted. A pinned note (with the pin mark) moves only among the pinned notes, which come first, and another note only among the others; first is the first of them. Only the moved note is written, with its new order; updated_at is kept, as the content does not change.
+            description: Put a note right after another note or a separator of the same notebook in the manual order (sort order), or first when after is omitted. A pinned note moves only among the pinned notes, which come first, and another note only among the others; first is the first of them. Only the moved note is written, with its new order; updated_at is kept, as the content does not change.
             operationId: notes#move
             parameters:
                 - name: id
@@ -2752,6 +2752,91 @@ paths:
                     description: 'not_found: The note does not exist'
                     schema:
                         $ref: '#/definitions/NotesMoveNotFoundResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: not_found
+                            temporary: false
+                            timeout: false
+            schemes:
+                - http
+            security:
+                - session_cookie_ebira_session: []
+    /notes/{id}/pinned:
+        put:
+            tags:
+                - notes
+            summary: set_pinned notes
+            description: 'Pin a note, or unpin it. A pinned note comes first in the lists of its notebook, above the other notes and the separators, in any sort, and moves only among the pinned notes. Like marks, pinning is no change of the content: the update time stays and no earlier version is kept.'
+            operationId: notes#set_pinned
+            parameters:
+                - name: id
+                  in: path
+                  description: 'Note ID. A link to a note in the web UI, such as http://localhost:13579/#note/be4c1193735ee1, names the note by the ID after #note/'
+                  required: true
+                  type: string
+                  pattern: ^[a-z0-9][a-z0-9_-]{0,63}$
+                - name: set_pinned_request_body
+                  in: body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/NotesSetPinnedRequestBody'
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/Note2'
+                        required:
+                            - id
+                            - notebook
+                            - title
+                            - tags
+                            - created_at
+                            - updated_at
+                            - body
+                            - version
+                "400":
+                    description: 'bad_request: The note is in the trash'
+                    schema:
+                        $ref: '#/definitions/NotesSetPinnedBadRequestResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: bad_request
+                            temporary: false
+                            timeout: false
+                "401":
+                    description: 'unauthorized: The session is invalid or expired: sign in with a passkey again'
+                    schema:
+                        $ref: '#/definitions/NotesSetPinnedUnauthorizedResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: unauthorized
+                            temporary: false
+                            timeout: false
+                "403":
+                    description: 'verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again'
+                    schema:
+                        $ref: '#/definitions/NotesSetPinnedVerificationRequiredResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: verification_required
+                            temporary: false
+                            timeout: false
+                "404":
+                    description: 'not_found: The note does not exist'
+                    schema:
+                        $ref: '#/definitions/NotesSetPinnedNotFoundResponseBody'
                     examples:
                         application/vnd.goa.error:
                             fault: false
@@ -5563,6 +5648,7 @@ definitions:
                 marks:
                     - red
                 notebook: inbox
+                pinned: false
                 tags:
                     - DB
                     - postgres
@@ -5716,7 +5802,6 @@ definitions:
                     - important
                     - question
                     - done
-                    - pin
                     - urgent
                     - idea
                     - wip
@@ -5725,6 +5810,19 @@ definitions:
                     - reply
                     - waiting
                     - review
+                    - draft
+                    - bug
+                    - goal
+                    - schedule
+                    - recurring
+                    - release
+                    - experiment
+                    - discuss
+                    - reference
+                    - bookmark
+                    - approved
+                    - celebrate
+                    - link
             kind:
                 type: string
                 description: color, or symbol for a mark drawn as an emoji
@@ -5794,7 +5892,7 @@ definitions:
                 type: array
                 items:
                     type: string
-                    example: yellow
+                    example: gray
                     enum:
                         - red
                         - orange
@@ -5807,7 +5905,6 @@ definitions:
                         - important
                         - question
                         - done
-                        - pin
                         - urgent
                         - idea
                         - wip
@@ -5816,6 +5913,19 @@ definitions:
                         - reply
                         - waiting
                         - review
+                        - draft
+                        - bug
+                        - goal
+                        - schedule
+                        - recurring
+                        - release
+                        - experiment
+                        - discuss
+                        - reference
+                        - bookmark
+                        - approved
+                        - celebrate
+                        - link
                 description: 'Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none'
                 example:
                     - red
@@ -5825,6 +5935,10 @@ definitions:
                 description: Notebook (directory) the note is in
                 example: inbox
                 pattern: ^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$
+            pinned:
+                type: boolean
+                description: 'Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not'
+                example: true
             tags:
                 type: array
                 items:
@@ -5888,6 +6002,7 @@ definitions:
             marks:
                 - red
             notebook: inbox
+            pinned: true
             tags:
                 - DB
                 - postgres
@@ -5970,7 +6085,7 @@ definitions:
                 type: array
                 items:
                     type: string
-                    example: blue
+                    example: release
                     enum:
                         - red
                         - orange
@@ -5983,7 +6098,6 @@ definitions:
                         - important
                         - question
                         - done
-                        - pin
                         - urgent
                         - idea
                         - wip
@@ -5992,6 +6106,19 @@ definitions:
                         - reply
                         - waiting
                         - review
+                        - draft
+                        - bug
+                        - goal
+                        - schedule
+                        - recurring
+                        - release
+                        - experiment
+                        - discuss
+                        - reference
+                        - bookmark
+                        - approved
+                        - celebrate
+                        - link
                 description: 'Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none'
                 example:
                     - red
@@ -6001,6 +6128,10 @@ definitions:
                 description: Notebook (directory) the note is in
                 example: inbox
                 pattern: ^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$
+            pinned:
+                type: boolean
+                description: 'Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not'
+                example: false
             tags:
                 type: array
                 items:
@@ -6060,6 +6191,7 @@ definitions:
             marks:
                 - red
             notebook: inbox
+            pinned: false
             tags:
                 - DB
                 - postgres
@@ -6164,6 +6296,7 @@ definitions:
                       marks:
                         - red
                       notebook: inbox
+                      pinned: true
                       snippet: Vel omnis omnis iure molestias iure eveniet.
                       snippet_highlights:
                         - end: 9063689078350173992
@@ -6203,6 +6336,7 @@ definitions:
                       marks:
                         - red
                       notebook: inbox
+                      pinned: true
                       snippet: Vel omnis omnis iure molestias iure eveniet.
                       snippet_highlights:
                         - end: 9063689078350173992
@@ -6242,6 +6376,7 @@ definitions:
                       marks:
                         - red
                       notebook: inbox
+                      pinned: true
                       snippet: Vel omnis omnis iure molestias iure eveniet.
                       snippet_highlights:
                         - end: 9063689078350173992
@@ -6306,6 +6441,7 @@ definitions:
                   marks:
                     - red
                   notebook: inbox
+                  pinned: true
                   snippet: Vel omnis omnis iure molestias iure eveniet.
                   snippet_highlights:
                     - end: 9063689078350173992
@@ -6345,6 +6481,7 @@ definitions:
                   marks:
                     - red
                   notebook: inbox
+                  pinned: true
                   snippet: Vel omnis omnis iure molestias iure eveniet.
                   snippet_highlights:
                     - end: 9063689078350173992
@@ -6384,6 +6521,7 @@ definitions:
                   marks:
                     - red
                   notebook: inbox
+                  pinned: true
                   snippet: Vel omnis omnis iure molestias iure eveniet.
                   snippet_highlights:
                     - end: 9063689078350173992
@@ -6461,7 +6599,7 @@ definitions:
                 type: array
                 items:
                     type: string
-                    example: blue
+                    example: red
                     enum:
                         - red
                         - orange
@@ -6474,7 +6612,6 @@ definitions:
                         - important
                         - question
                         - done
-                        - pin
                         - urgent
                         - idea
                         - wip
@@ -6483,6 +6620,19 @@ definitions:
                         - reply
                         - waiting
                         - review
+                        - draft
+                        - bug
+                        - goal
+                        - schedule
+                        - recurring
+                        - release
+                        - experiment
+                        - discuss
+                        - reference
+                        - bookmark
+                        - approved
+                        - celebrate
+                        - link
                 description: 'Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none'
                 example:
                     - red
@@ -6492,6 +6642,10 @@ definitions:
                 description: Notebook (directory) the note is in
                 example: inbox
                 pattern: ^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$
+            pinned:
+                type: boolean
+                description: 'Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not'
+                example: true
             snippet:
                 type: string
                 description: Excerpt around the matched terms (search only)
@@ -6553,6 +6707,7 @@ definitions:
             marks:
                 - red
             notebook: inbox
+            pinned: true
             snippet: Vel omnis omnis iure molestias iure eveniet.
             snippet_highlights:
                 - end: 9063689078350173992
@@ -13367,7 +13522,7 @@ definitions:
                 type: array
                 items:
                     type: string
-                    example: wip
+                    example: done
                     enum:
                         - red
                         - orange
@@ -13380,7 +13535,6 @@ definitions:
                         - important
                         - question
                         - done
-                        - pin
                         - urgent
                         - idea
                         - wip
@@ -13389,6 +13543,19 @@ definitions:
                         - reply
                         - waiting
                         - review
+                        - draft
+                        - bug
+                        - goal
+                        - schedule
+                        - recurring
+                        - release
+                        - experiment
+                        - discuss
+                        - reference
+                        - bookmark
+                        - approved
+                        - celebrate
+                        - link
                 description: Marks of the note
                 example:
                     - red
@@ -13475,6 +13642,188 @@ definitions:
             name: bad_request
             temporary: false
             timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    NotesSetPinnedBadRequestResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    NotesSetPinnedNotFoundResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    NotesSetPinnedRequestBody:
+        title: NotesSetPinnedRequestBody
+        type: object
+        properties:
+            pinned:
+                type: boolean
+                description: Whether to pin the note
+                example: true
+        example:
+            pinned: true
+    NotesSetPinnedUnauthorizedResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    NotesSetPinnedVerificationRequiredResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: true
         required:
             - name
             - id
@@ -15035,6 +15384,7 @@ definitions:
                       marks:
                         - red
                       notebook: inbox
+                      pinned: true
                       snippet: Vel omnis omnis iure molestias iure eveniet.
                       snippet_highlights:
                         - end: 9063689078350173992
@@ -15074,6 +15424,7 @@ definitions:
                       marks:
                         - red
                       notebook: inbox
+                      pinned: true
                       snippet: Vel omnis omnis iure molestias iure eveniet.
                       snippet_highlights:
                         - end: 9063689078350173992
@@ -15113,6 +15464,7 @@ definitions:
                       marks:
                         - red
                       notebook: inbox
+                      pinned: true
                       snippet: Vel omnis omnis iure molestias iure eveniet.
                       snippet_highlights:
                         - end: 9063689078350173992
@@ -15162,6 +15514,7 @@ definitions:
                   marks:
                     - red
                   notebook: inbox
+                  pinned: true
                   snippet: Vel omnis omnis iure molestias iure eveniet.
                   snippet_highlights:
                     - end: 9063689078350173992
@@ -15201,6 +15554,7 @@ definitions:
                   marks:
                     - red
                   notebook: inbox
+                  pinned: true
                   snippet: Vel omnis omnis iure molestias iure eveniet.
                   snippet_highlights:
                     - end: 9063689078350173992
@@ -15240,6 +15594,7 @@ definitions:
                   marks:
                     - red
                   notebook: inbox
+                  pinned: true
                   snippet: Vel omnis omnis iure molestias iure eveniet.
                   snippet_highlights:
                     - end: 9063689078350173992
@@ -15788,6 +16143,7 @@ definitions:
                 marks:
                     - red
                 notebook: inbox
+                pinned: false
                 tags:
                     - DB
                     - postgres

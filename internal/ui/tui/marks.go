@@ -19,7 +19,15 @@ import (
 
 // markEmoji are the emoji of the marks that are symbols. They have the
 // emoji presentation, so that terminals draw them two columns wide.
-var markEmoji = map[string]string{"star": "⭐", "important": "❗", "question": "❓", "done": "✅", "pin": "📌", "urgent": "🔥", "idea": "💡", "wip": "🚧", "hold": "⏳", "dropped": "❌", "reply": "📩", "waiting": "🕒", "review": "👀"}
+var markEmoji = map[string]string{
+	"star": "⭐", "important": "❗", "question": "❓", "done": "✅", "urgent": "🔥", "idea": "💡", "wip": "🚧", "hold": "⏳", "dropped": "❌", "reply": "📩", "waiting": "🕒", "review": "👀",
+	"draft": "📝", "bug": "🐛", "goal": "🎯", "schedule": "📅", "recurring": "🔁", "release": "🚀", "experiment": "🧪", "discuss": "💬", "reference": "📚", "bookmark": "🔖", "approved": "👍", "celebrate": "🎉", "link": "🔗",
+}
+
+// pinMark is the mark at the end of the row of a pinned note, which comes
+// first in the lists of its notebook; P pins the note in the preview or
+// unpins it. Pinning is apart from the marks.
+const pinMark = "📌"
 
 // markColors are the colors of the marks that are colors, which read on dark
 // and light backgrounds alike.
@@ -118,9 +126,10 @@ func (m *Model) handleMarkKey(key string) tea.Cmd {
 	return nil
 }
 
-// markedMsg reports setting the marks of note id.
+// markedMsg reports setting the marks of note id, or its pin.
 type markedMsg struct {
 	id  string
+	pin bool
 	err error
 }
 
@@ -131,6 +140,26 @@ func (m *Model) setMarks(id string, marks []string) tea.Cmd {
 		return markedMsg{id: id, err: err}
 	}
 }
+
+// togglePin pins the note in the preview, or unpins it.
+func (m *Model) togglePin() tea.Cmd {
+	n := m.note
+	if n == nil {
+		return nil
+	}
+	if n.Notebook == trashNotebook {
+		m.setStatus(statusWarn, "status.pinTrash")
+		return nil
+	}
+	ctx, api, id, on := m.ctx, m.api, n.ID, !notePinned(n)
+	return func() tea.Msg {
+		_, err := api.SetPinned(ctx, &gennotes.SetPinnedPayload{ID: id, Pinned: on})
+		return markedMsg{id: id, pin: true, err: err}
+	}
+}
+
+// notePinned reports whether note n is pinned.
+func notePinned(n *gennotes.Note) bool { return n != nil && n.Pinned != nil && *n.Pinned }
 
 // renderMarkPrompt renders promptMark: the marks in a row, the chosen one
 // framed, and its name.
