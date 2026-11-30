@@ -121,6 +121,9 @@ type (
 		// Marks of the note, to tell it at a glance, one at most for now: a color or a
 		// symbol (see list_marks for what each means to the user); absent for none
 		Marks []string
+		// Whether the note is pinned: it comes first in the lists of its notebook,
+		// above the other notes and the separators; absent when it is not
+		Pinned *bool
 		// Whether the note is in the archive, put there on its own or with its
 		// notebook: kept, but left out of lists and searches unless they ask for it;
 		// absent when it is not
@@ -283,6 +286,9 @@ type (
 		// Marks of the note, to tell it at a glance, one at most for now: a color or a
 		// symbol (see list_marks for what each means to the user); absent for none
 		Marks []string
+		// Whether the note is pinned: it comes first in the lists of its notebook,
+		// above the other notes and the separators; absent when it is not
+		Pinned *bool
 		// Whether the note is in the archive, put there on its own or with its
 		// notebook: kept, but left out of lists and searches unless they ask for it;
 		// absent when it is not
@@ -433,6 +439,9 @@ type (
 		// Marks of the note, to tell it at a glance, one at most for now: a color or a
 		// symbol (see list_marks for what each means to the user); absent for none
 		Marks []string
+		// Whether the note is pinned: it comes first in the lists of its notebook,
+		// above the other notes and the separators; absent when it is not
+		Pinned *bool
 		// Whether the note is in the archive, put there on its own or with its
 		// notebook: kept, but left out of lists and searches unless they ask for it;
 		// absent when it is not
@@ -569,6 +578,9 @@ type (
 		// Marks of the note, one at most for now; an empty list takes them away. See
 		// list_marks for what each means
 		Marks []string
+		// Pin the note, or unpin it: a pinned note comes first in the lists of its
+		// notebook. Like marks, it changes nothing of the content
+		Pinned *bool
 		// Put the note in the archive, or take it out. The archive holds notes and
 		// notebooks kept but no longer in use, which lists and searches leave out
 		// unless they ask for them. Like marks, it changes nothing of the content. Not
@@ -603,6 +615,9 @@ type (
 		// Marks of the note, to tell it at a glance, one at most for now: a color or a
 		// symbol (see list_marks for what each means to the user); absent for none
 		Marks []string
+		// Whether the note is pinned: it comes first in the lists of its notebook,
+		// above the other notes and the separators; absent when it is not
+		Pinned *bool
 		// Whether the note is in the archive, put there on its own or with its
 		// notebook: kept, but left out of lists and searches unless they ask for it;
 		// absent when it is not
@@ -697,6 +712,9 @@ type (
 		// Marks of the note, to tell it at a glance, one at most for now: a color or a
 		// symbol (see list_marks for what each means to the user); absent for none
 		Marks []string
+		// Whether the note is pinned: it comes first in the lists of its notebook,
+		// above the other notes and the separators; absent when it is not
+		Pinned *bool
 		// Whether the note is in the archive, put there on its own or with its
 		// notebook: kept, but left out of lists and searches unless they ask for it;
 		// absent when it is not
@@ -751,6 +769,9 @@ type (
 		// Marks of the note, to tell it at a glance, one at most for now: a color or a
 		// symbol (see list_marks for what each means to the user); absent for none
 		Marks []string
+		// Whether the note is pinned: it comes first in the lists of its notebook,
+		// above the other notes and the separators; absent when it is not
+		Pinned *bool
 		// Whether the note is in the archive, put there on its own or with its
 		// notebook: kept, but left out of lists and searches unless they ask for it;
 		// absent when it is not

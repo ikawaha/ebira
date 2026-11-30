@@ -1037,6 +1037,11 @@ var createAiNoteResultFields = []tools.FieldMetadata{
 		Description: "Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("pinned")},
+		JSONType:    "boolean",
+		Description: "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("archived")},
 		JSONType:    "boolean",
 		Description: "Whether the note is in the archive, put there on its own or with its notebook: kept, but left out of lists and searches unless they ask for it; absent when it is not",
@@ -1413,6 +1418,11 @@ var getNoteResultFields = []tools.FieldMetadata{
 		Description: "Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("pinned")},
+		JSONType:    "boolean",
+		Description: "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("archived")},
 		JSONType:    "boolean",
 		Description: "Whether the note is in the archive, put there on its own or with its notebook: kept, but left out of lists and searches unless they ask for it; absent when it is not",
@@ -1636,6 +1646,11 @@ var importAiNoteResultFields = []tools.FieldMetadata{
 		Path:        []tools.FieldPathSegment{tools.FixedField("note"), tools.FixedField("marks"), tools.DynamicField{}},
 		JSONType:    "string",
 		Description: "Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("note"), tools.FixedField("pinned")},
+		JSONType:    "boolean",
+		Description: "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("note"), tools.FixedField("archived")},
@@ -1986,6 +2001,11 @@ var listNotesResultFields = []tools.FieldMetadata{
 		Description: "Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("pinned")},
+		JSONType:    "boolean",
+		Description: "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("archived")},
 		JSONType:    "boolean",
 		Description: "Whether the note is in the archive, put there on its own or with its notebook: kept, but left out of lists and searches unless they ask for it; absent when it is not",
@@ -2238,6 +2258,11 @@ var moveAiNoteResultFields = []tools.FieldMetadata{
 		Path:        []tools.FieldPathSegment{tools.FixedField("marks"), tools.DynamicField{}},
 		JSONType:    "string",
 		Description: "Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("pinned")},
+		JSONType:    "boolean",
+		Description: "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("archived")},
@@ -2516,6 +2541,11 @@ var searchNotesResultFields = []tools.FieldMetadata{
 		Description: "Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("pinned")},
+		JSONType:    "boolean",
+		Description: "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("archived")},
 		JSONType:    "boolean",
 		Description: "Whether the note is in the archive, put there on its own or with its notebook: kept, but left out of lists and searches unless they ask for it; absent when it is not",
@@ -2736,6 +2766,11 @@ var updateAiNotePayloadFields = []tools.FieldMetadata{
 		Description: "Marks of the note, one at most for now; an empty list takes them away. See list_marks for what each means",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("pinned")},
+		JSONType:    "boolean",
+		Description: "Pin the note, or unpin it: a pinned note comes first in the lists of its notebook. Like marks, it changes nothing of the content",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("archived")},
 		JSONType:    "boolean",
 		Description: "Put the note in the archive, or take it out. The archive holds notes and notebooks kept but no longer in use, which lists and searches leave out unless they ask for them. Like marks, it changes nothing of the content. Not for notes in the inbox",
@@ -2804,6 +2839,11 @@ var updateAiNoteResultFields = []tools.FieldMetadata{
 		Path:        []tools.FieldPathSegment{tools.FixedField("marks"), tools.DynamicField{}},
 		JSONType:    "string",
 		Description: "Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("pinned")},
+		JSONType:    "boolean",
+		Description: "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("archived")},
@@ -5071,6 +5111,7 @@ func MarshalCreateAiNoteResult(v *CreateAiNoteResult) ([]byte, error) {
 		UpdatedAt:       &in.UpdatedAt,
 		TrashedNotebook: in.TrashedNotebook,
 		CreatedBy:       in.CreatedBy,
+		Pinned:          in.Pinned,
 		Archived:        in.Archived,
 		Body:            &in.Body,
 		Version:         &in.Version,
@@ -5141,6 +5182,7 @@ func UnmarshalCreateAiNoteResult(data []byte) (*CreateAiNoteResult, error) {
 		UpdatedAt:       *in.UpdatedAt,
 		TrashedNotebook: in.TrashedNotebook,
 		CreatedBy:       in.CreatedBy,
+		Pinned:          in.Pinned,
 		Archived:        in.Archived,
 		Body:            *in.Body,
 		Version:         *in.Version,
@@ -5569,6 +5611,7 @@ func MarshalGetNoteResult(v *GetNoteResult) ([]byte, error) {
 		UpdatedAt:       &in.UpdatedAt,
 		TrashedNotebook: in.TrashedNotebook,
 		CreatedBy:       in.CreatedBy,
+		Pinned:          in.Pinned,
 		Archived:        in.Archived,
 		Body:            &in.Body,
 		Version:         &in.Version,
@@ -5639,6 +5682,7 @@ func UnmarshalGetNoteResult(data []byte) (*GetNoteResult, error) {
 		UpdatedAt:       *in.UpdatedAt,
 		TrashedNotebook: in.TrashedNotebook,
 		CreatedBy:       in.CreatedBy,
+		Pinned:          in.Pinned,
 		Archived:        in.Archived,
 		Body:            *in.Body,
 		Version:         *in.Version,
@@ -6299,6 +6343,7 @@ func MarshalMoveAiNoteResult(v *MoveAiNoteResult) ([]byte, error) {
 		UpdatedAt:       &in.UpdatedAt,
 		TrashedNotebook: in.TrashedNotebook,
 		CreatedBy:       in.CreatedBy,
+		Pinned:          in.Pinned,
 		Archived:        in.Archived,
 		Body:            &in.Body,
 		Version:         &in.Version,
@@ -6369,6 +6414,7 @@ func UnmarshalMoveAiNoteResult(data []byte) (*MoveAiNoteResult, error) {
 		UpdatedAt:       *in.UpdatedAt,
 		TrashedNotebook: in.TrashedNotebook,
 		CreatedBy:       in.CreatedBy,
+		Pinned:          in.Pinned,
 		Archived:        in.Archived,
 		Body:            *in.Body,
 		Version:         *in.Version,
@@ -6728,6 +6774,7 @@ func MarshalUpdateAiNotePayload(v *UpdateAiNotePayload) ([]byte, error) {
 		Title:    in.Title,
 		Body:     in.Body,
 		Append:   in.Append,
+		Pinned:   in.Pinned,
 		Archived: in.Archived,
 		Brief:    in.Brief,
 	}
@@ -6783,6 +6830,7 @@ func UnmarshalUpdateAiNotePayload(data []byte) (*UpdateAiNotePayload, error) {
 		Title:    in.Title,
 		Body:     in.Body,
 		Append:   in.Append,
+		Pinned:   in.Pinned,
 		Archived: in.Archived,
 		Brief:    in.Brief,
 	}
@@ -6827,6 +6875,7 @@ func MarshalUpdateAiNoteResult(v *UpdateAiNoteResult) ([]byte, error) {
 		UpdatedAt:       &in.UpdatedAt,
 		TrashedNotebook: in.TrashedNotebook,
 		CreatedBy:       in.CreatedBy,
+		Pinned:          in.Pinned,
 		Archived:        in.Archived,
 		Body:            &in.Body,
 		Version:         &in.Version,
@@ -6897,6 +6946,7 @@ func UnmarshalUpdateAiNoteResult(data []byte) (*UpdateAiNoteResult, error) {
 		UpdatedAt:       *in.UpdatedAt,
 		TrashedNotebook: in.TrashedNotebook,
 		CreatedBy:       in.CreatedBy,
+		Pinned:          in.Pinned,
 		Archived:        in.Archived,
 		Body:            *in.Body,
 		Version:         *in.Version,
@@ -7734,6 +7784,13 @@ func validateListNotesResultNoteSummaryTransportJSONValue(path string, value any
 			); err != nil {
 				return err
 			}
+		case "pinned":
+			if err := validateBooleanJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+			); err != nil {
+				return err
+			}
 		case "snippet":
 			if err := validateStringJSONValue(
 				generatedJSONChildPath(path, key, false),
@@ -7798,6 +7855,7 @@ func validateListNotesResultNoteSummaryTransportJSONValue(path string, value any
 				"id",
 				"marks",
 				"notebook",
+				"pinned",
 				"snippet",
 				"snippet_highlights",
 				"tags",
@@ -8231,6 +8289,13 @@ func validateGetNoteResultJSONValue(path string, value any, description string) 
 			); err != nil {
 				return err
 			}
+		case "pinned":
+			if err := validateBooleanJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+			); err != nil {
+				return err
+			}
 		case "tags":
 			if err := validateListNotesResultNoteSummaryTransportMarksJSONValue(
 				generatedJSONChildPath(path, key, false),
@@ -8298,6 +8363,7 @@ func validateGetNoteResultJSONValue(path string, value any, description string) 
 				"id",
 				"marks",
 				"notebook",
+				"pinned",
 				"tags",
 				"title",
 				"title_highlights",
@@ -9422,6 +9488,13 @@ func validateUpdateAiNotePayloadJSONValue(path string, value any, description st
 			); err != nil {
 				return err
 			}
+		case "pinned":
+			if err := validateBooleanJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Pin the note, or unpin it: a pinned note comes first in the lists of its notebook. Like marks, it changes nothing of the content",
+			); err != nil {
+				return err
+			}
 		case "tags":
 			if err := validateListNotesResultNoteSummaryTransportMarksJSONValue(
 				generatedJSONChildPath(path, key, false),
@@ -9453,6 +9526,7 @@ func validateUpdateAiNotePayloadJSONValue(path string, value any, description st
 				"id",
 				"marks",
 				"notebook",
+				"pinned",
 				"tags",
 				"title",
 				"version",
@@ -10156,6 +10230,7 @@ func decodeNoteTransportToNote(v *toolhttp.NoteTransport) *Note {
 		UpdatedAt:       *v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Body:            *v.Body,
 		Version:         *v.Version,
@@ -10207,6 +10282,7 @@ func encodeNoteToNoteTransport(v *Note) *toolhttp.NoteTransport {
 		UpdatedAt:       &v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Body:            &v.Body,
 		Version:         &v.Version,
@@ -10312,6 +10388,7 @@ func decodeNoteSummaryTransportToNoteSummary(v *toolhttp.NoteSummaryTransport) *
 		UpdatedAt:       *v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Snippet:         v.Snippet,
 	}
@@ -10372,6 +10449,7 @@ func encodeNoteSummaryToNoteSummaryTransport(v *NoteSummary) *toolhttp.NoteSumma
 		UpdatedAt:       &v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Snippet:         v.Snippet,
 	}

@@ -165,7 +165,6 @@
                   "important",
                   "question",
                   "done",
-                  "pin",
                   "urgent",
                   "idea",
                   "wip",
@@ -173,7 +172,20 @@
                   "dropped",
                   "reply",
                   "waiting",
-                  "review"
+                  "review",
+                  "draft",
+                  "bug",
+                  "goal",
+                  "schedule",
+                  "recurring",
+                  "release",
+                  "experiment",
+                  "discuss",
+                  "reference",
+                  "bookmark",
+                  "approved",
+                  "celebrate",
+                  "link"
                 ],
                 "type": "string"
               },
@@ -185,6 +197,10 @@
               "example": "inbox",
               "pattern": "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$",
               "type": "string"
+            },
+            "pinned": {
+              "description": "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+              "type": "boolean"
             },
             "tags": {
               "description": "Tags",
@@ -376,7 +392,6 @@
                       "important",
                       "question",
                       "done",
-                      "pin",
                       "urgent",
                       "idea",
                       "wip",
@@ -384,7 +399,20 @@
                       "dropped",
                       "reply",
                       "waiting",
-                      "review"
+                      "review",
+                      "draft",
+                      "bug",
+                      "goal",
+                      "schedule",
+                      "recurring",
+                      "release",
+                      "experiment",
+                      "discuss",
+                      "reference",
+                      "bookmark",
+                      "approved",
+                      "celebrate",
+                      "link"
                     ],
                     "type": "string"
                   },
@@ -396,6 +424,10 @@
                   "example": "inbox",
                   "pattern": "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$",
                   "type": "string"
+                },
+                "pinned": {
+                  "description": "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+                  "type": "boolean"
                 },
                 "snippet": {
                   "description": "Excerpt around the matched terms (search only)",

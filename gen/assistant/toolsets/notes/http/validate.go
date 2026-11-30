@@ -74,8 +74,8 @@ func ValidateGetResultTransport(body *GetResultTransport) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Zenn != nil {
@@ -208,8 +208,8 @@ func ValidateNoteSummaryTransport(body *NoteSummaryTransport) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if body.Zenn != nil {

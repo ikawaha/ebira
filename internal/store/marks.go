@@ -15,16 +15,24 @@ import (
 // same.
 var MarkIDs = []string{
 	"red", "orange", "yellow", "green", "blue", "purple", "gray",
-	"star", "important", "question", "done", "pin", "urgent", "idea",
+	"star", "important", "question", "done", "urgent", "idea",
 	"wip", "hold", "dropped", "reply", "waiting", "review",
+	"draft", "bug", "goal", "schedule", "recurring", "release", "experiment",
+	"discuss", "reference", "bookmark", "approved", "celebrate", "link",
 }
 
-// MarkPin is the mark that pins a note: the notes with it come first in the
-// lists of their notebook, above the others and the separators.
-const MarkPin = "pin"
+// markPin is the mark that pinned a note before pinning was apart from the
+// marks (see Note.Pinned); a note with it is read as pinned.
+const markPin = "pin"
 
-// Pinned reports whether note n has MarkPin.
-func (n *Note) Pinned() bool { return slices.Contains(n.Marks, MarkPin) }
+// upgradePin turns markPin of n, as written by an earlier version, into
+// Pinned.
+func (n *Note) upgradePin() {
+	if i := slices.Index(n.Marks, markPin); i >= 0 {
+		n.Marks = slices.Delete(slices.Clone(n.Marks), i, i+1)
+		n.Pinned = true
+	}
+}
 
 // MaxMarks is the number of marks a note can have. It is one for now; the
 // file and the API hold a list, so that it can grow.

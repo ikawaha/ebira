@@ -35,6 +35,7 @@ type Endpoints struct {
 	Tags                  goa.Endpoint
 	Marks                 goa.Endpoint
 	SetMarks              goa.Endpoint
+	SetPinned             goa.Endpoint
 	ArchiveNotes          goa.Endpoint
 	ArchiveCandidates     goa.Endpoint
 	SaveMarkNames         goa.Endpoint
@@ -164,6 +165,7 @@ func NewEndpoints(s Service) *Endpoints {
 		Tags:                  NewTagsEndpoint(s, a.APIKeyAuth),
 		Marks:                 NewMarksEndpoint(s, a.APIKeyAuth),
 		SetMarks:              NewSetMarksEndpoint(s, a.APIKeyAuth),
+		SetPinned:             NewSetPinnedEndpoint(s, a.APIKeyAuth),
 		ArchiveNotes:          NewArchiveNotesEndpoint(s, a.APIKeyAuth),
 		ArchiveCandidates:     NewArchiveCandidatesEndpoint(s, a.APIKeyAuth),
 		SaveMarkNames:         NewSaveMarkNamesEndpoint(s, a.APIKeyAuth),
@@ -237,6 +239,7 @@ func (e *Endpoints) Use(m func(goa.Endpoint) goa.Endpoint) {
 	e.Tags = m(e.Tags)
 	e.Marks = m(e.Marks)
 	e.SetMarks = m(e.SetMarks)
+	e.SetPinned = m(e.SetPinned)
 	e.ArchiveNotes = m(e.ArchiveNotes)
 	e.ArchiveCandidates = m(e.ArchiveCandidates)
 	e.SaveMarkNames = m(e.SaveMarkNames)
@@ -700,6 +703,29 @@ func NewSetMarksEndpoint(s Service, authAPIKeyFn security.AuthAPIKeyFunc) goa.En
 			return nil, err
 		}
 		return s.SetMarks(ctx, p)
+	}
+}
+
+// NewSetPinnedEndpoint returns an endpoint function that calls the method
+// "set_pinned" of service "notes".
+func NewSetPinnedEndpoint(s Service, authAPIKeyFn security.AuthAPIKeyFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*SetPinnedPayload)
+		var err error
+		sc := security.APIKeyScheme{
+			Name:           "session",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var key string
+		if p.Session != nil {
+			key = string(*p.Session)
+		}
+		ctx, err = authAPIKeyFn(ctx, key, &sc)
+		if err != nil {
+			return nil, err
+		}
+		return s.SetPinned(ctx, p)
 	}
 }
 

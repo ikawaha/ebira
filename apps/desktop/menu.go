@@ -26,6 +26,10 @@ type pageState struct {
 	Archived           bool `json:"archived"`
 	NotebookArchivable bool `json:"notebookArchivable"`
 	NotebookArchived   bool `json:"notebookArchived"`
+	// Pinnable tells that the note shown can be pinned or unpinned, Pinned
+	// that it is pinned.
+	Pinnable bool `json:"pinnable"`
+	Pinned   bool `json:"pinned"`
 	// Filter tells that the search box filters the list, kept in its order,
 	// instead of searching.
 	Filter bool `json:"filter"`
@@ -66,6 +70,8 @@ type noteMenu struct {
 	// archive and nbArchive put the note and the notebook shown in the
 	// archive, or take them out.
 	archive, nbArchive *application.MenuItem
+	// pin pins the note shown, or unpins it.
+	pin *application.MenuItem
 	// filter switches the search box between searching and filtering,
 	// checked while it filters.
 	filter *application.MenuItem
@@ -89,6 +95,7 @@ func trashFull(p pageState) bool    { return p.TrashFull && !p.Editing }
 func inGit(p pageState) bool        { return p.Git }
 func archivable(p pageState) bool   { return p.Archivable && !p.Editing }
 func nbArchivable(p pageState) bool { return p.NotebookArchivable && !p.Editing }
+func pinnable(p pageState) bool     { return p.Pinnable && !p.Editing }
 
 func (n *noteMenu) add(item *application.MenuItem, enabled func(pageState) bool) {
 	n.items = append(n.items, stateItem{item, enabled})
@@ -108,6 +115,9 @@ func (n *noteMenu) update(p pageState) {
 	}
 	n.archive.SetLabel(n.text(archiveLabel(p.Archived)))
 	n.nbArchive.SetLabel(n.text(archiveLabel(p.NotebookArchived)))
+	if n.pin != nil {
+		n.pin.SetLabel(n.text(pinLabel(p.Pinned)))
+	}
 	if n.filter != nil {
 		n.filter.SetChecked(p.Filter)
 	}
@@ -122,6 +132,14 @@ func archiveLabel(in bool) string {
 	return "Put in Archive"
 }
 
+// pinLabel is the label of the item that pins the note shown, or unpins it.
+func pinLabel(pinned bool) string {
+	if pinned {
+		return "Unpin"
+	}
+	return "Pin to Top"
+}
+
 // reset enables every item, as for a page that tells nothing: one of a server
 // built before the page told its state.
 func (n *noteMenu) reset() {
@@ -133,6 +151,9 @@ func (n *noteMenu) reset() {
 	n.trash.SetLabel(n.text("Move to Trash"))
 	n.archive.SetLabel(n.text(archiveLabel(false)))
 	n.nbArchive.SetLabel(n.text(archiveLabel(false)))
+	if n.pin != nil {
+		n.pin.SetLabel(n.text(pinLabel(false)))
+	}
 	if n.filter != nil {
 		n.filter.SetChecked(false)
 	}
@@ -313,6 +334,8 @@ func (s *shell) appMenu() *application.Menu {
 	n.add(key(note.Add("Search Notes"), "cmd+alt+f", "ctrl+shift+f").OnClick(on(func() { s.call("search") })), always)
 	note.AddSeparator()
 	n.add(note.Add("Mark…").OnClick(on(func() { s.call("mark") })), shownOutside)
+	n.pin = note.Add(pinLabel(false)).OnClick(on(func() { s.call("pin") }))
+	n.add(n.pin, pinnable)
 	n.add(key(note.Add("History…"), "cmd+y", "ctrl+h").OnClick(on(func() { s.call("history") })), shown)
 	note.AddSeparator()
 	n.add(key(note.Add("Copy as Markdown"), "cmd+shift+c", "ctrl+shift+c").OnClick(on(func() { s.call("copy") })), shown)

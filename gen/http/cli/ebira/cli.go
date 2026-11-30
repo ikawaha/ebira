@@ -25,7 +25,7 @@ import (
 //	command (subcommand1|subcommand2|...)
 func UsageCommands() []string {
 	return []string{
-		"notes (list|get|create|update|delete|move-notes|trash-notes|search|restore|move|create-separator|update-separator|delete-separator|move-separator|notebooks|tags|marks|set-marks|archive-notes|archive-candidates|save-mark-names|create-notebook|save-notebook|move-notebook|delete-notebook|trashed-notebooks|restore-notebook|delete-trashed-notebook|empty-trash|import|upload-ai-file|add-file|get-file|delete-file|history|history-version|file-history|restore-file|check-files|events|git-status|git-sync|zenn-status|export-zenn|add-guide|preview-style|set-preview-style|settings|save-settings|restart-server|sync)",
+		"notes (list|get|create|update|delete|move-notes|trash-notes|search|restore|move|create-separator|update-separator|delete-separator|move-separator|notebooks|tags|marks|set-marks|set-pinned|archive-notes|archive-candidates|save-mark-names|create-notebook|save-notebook|move-notebook|delete-notebook|trashed-notebooks|restore-notebook|delete-trashed-notebook|empty-trash|import|upload-ai-file|add-file|get-file|delete-file|history|history-version|file-history|restore-file|check-files|events|git-status|git-sync|zenn-status|export-zenn|add-guide|preview-style|set-preview-style|settings|save-settings|restart-server|sync)",
 		"assistant (status|ask)",
 		"auth (status|register-begin|register-finish|login-begin|login-finish|device-start|device-token|device-request|device-approve|passkeys|delete-passkey|revoke-sessions|logout)",
 	}
@@ -161,6 +161,11 @@ func ParseEndpoint(
 		notesSetMarksBodyFlag    = new(cliStringFlag)
 		notesSetMarksIDFlag      = new(cliStringFlag)
 		notesSetMarksSessionFlag = new(cliStringFlag)
+
+		notesSetPinnedFlags       = flag.NewFlagSet("set-pinned", flag.ExitOnError)
+		notesSetPinnedBodyFlag    = new(cliStringFlag)
+		notesSetPinnedIDFlag      = new(cliStringFlag)
+		notesSetPinnedSessionFlag = new(cliStringFlag)
 
 		notesArchiveNotesFlags       = flag.NewFlagSet("archive-notes", flag.ExitOnError)
 		notesArchiveNotesBodyFlag    = new(cliStringFlag)
@@ -401,6 +406,9 @@ func ParseEndpoint(
 	notesSetMarksFlags.Var(notesSetMarksBodyFlag, "body", "")
 	notesSetMarksFlags.Var(notesSetMarksIDFlag, "id", "Note ID. A link to a note in the web UI, such as http://localhost:13579/#note/be4c1193735ee1, names the note by the ID after #note/")
 	notesSetMarksFlags.Var(notesSetMarksSessionFlag, "session", "")
+	notesSetPinnedFlags.Var(notesSetPinnedBodyFlag, "body", "")
+	notesSetPinnedFlags.Var(notesSetPinnedIDFlag, "id", "Note ID. A link to a note in the web UI, such as http://localhost:13579/#note/be4c1193735ee1, names the note by the ID after #note/")
+	notesSetPinnedFlags.Var(notesSetPinnedSessionFlag, "session", "")
 	notesArchiveNotesFlags.Var(notesArchiveNotesBodyFlag, "body", "")
 	notesArchiveNotesFlags.Var(notesArchiveNotesSessionFlag, "session", "")
 	notesArchiveCandidatesFlags.Var(notesArchiveCandidatesSessionFlag, "session", "")
@@ -507,6 +515,7 @@ func ParseEndpoint(
 	notesTagsFlags.Usage = notesTagsUsage
 	notesMarksFlags.Usage = notesMarksUsage
 	notesSetMarksFlags.Usage = notesSetMarksUsage
+	notesSetPinnedFlags.Usage = notesSetPinnedUsage
 	notesArchiveNotesFlags.Usage = notesArchiveNotesUsage
 	notesArchiveCandidatesFlags.Usage = notesArchiveCandidatesUsage
 	notesSaveMarkNamesFlags.Usage = notesSaveMarkNamesUsage
@@ -651,6 +660,9 @@ func ParseEndpoint(
 
 			case "set-marks":
 				epf = notesSetMarksFlags
+
+			case "set-pinned":
+				epf = notesSetPinnedFlags
 
 			case "archive-notes":
 				epf = notesArchiveNotesFlags
@@ -883,6 +895,9 @@ func ParseEndpoint(
 			case "set-marks":
 				endpoint = c.SetMarks()
 				data, err = notesc.BuildSetMarksPayload(notesSetMarksBodyFlag.value, notesSetMarksIDFlag.value, notesSetMarksSessionFlag.value)
+			case "set-pinned":
+				endpoint = c.SetPinned()
+				data, err = notesc.BuildSetPinnedPayload(notesSetPinnedBodyFlag.value, notesSetPinnedIDFlag.value, notesSetPinnedSessionFlag.value)
 			case "archive-notes":
 				endpoint = c.ArchiveNotes()
 				data, err = notesc.BuildArchiveNotesPayload(notesArchiveNotesBodyFlag.value, notesArchiveNotesSessionFlag.value)
@@ -1078,7 +1093,7 @@ func notesUsage() {
 	fmt.Fprintln(os.Stderr, `    trash-notes: Move notes to the trash at once, such as several chosen in a list. The notes are checked first: when one does not exist or is in the trash already, none is moved.`)
 	fmt.Fprintln(os.Stderr, `    search: Search notes. The search mode (like, bigram, trigram, en, English words with their stems, or ja, Japanese morphological analysis) is set by the server configuration.`)
 	fmt.Fprintln(os.Stderr, `    restore: Move a note from the trash back to the notebook it was in.`)
-	fmt.Fprintln(os.Stderr, `    move: Put a note right after another note or a separator of the same notebook in the manual order (sort order), or first when after is omitted. A pinned note (with the pin mark) moves only among the pinned notes, which come first, and another note only among the others; first is the first of them. Only the moved note is written, with its new order; updated_at is kept, as the content does not change.`)
+	fmt.Fprintln(os.Stderr, `    move: Put a note right after another note or a separator of the same notebook in the manual order (sort order), or first when after is omitted. A pinned note moves only among the pinned notes, which come first, and another note only among the others; first is the first of them. Only the moved note is written, with its new order; updated_at is kept, as the content does not change.`)
 	fmt.Fprintln(os.Stderr, `    create-separator: Put a new separator between the notes of a notebook in the manual order, right after a note or a separator, or first when after is omitted. Separators go below the pinned notes, and first is the first place below them. Separators are kept in the _separators.yaml file of the notebook.`)
 	fmt.Fprintln(os.Stderr, `    update-separator: Replace the heading, the date and the color of a separator; an omitted one is taken away.`)
 	fmt.Fprintln(os.Stderr, `    delete-separator: Remove a separator. It does not go to the trash.`)
@@ -1087,6 +1102,7 @@ func notesUsage() {
 	fmt.Fprintln(os.Stderr, `    tags: List the tags of the notes with their note counts, by name (case-insensitive, full-width and half-width forms alike).`)
 	fmt.Fprintln(os.Stderr, `    marks: List the marks a note can have, with the names the user gave them, which say what they mean. The names are kept in the settings of the notes, so every machine shows the same.`)
 	fmt.Fprintln(os.Stderr, `    set-marks: Set the marks of a note, one at most for now; an empty list takes them away. Like the manual order, marks are no change of the content: the update time stays and no earlier version is kept.`)
+	fmt.Fprintln(os.Stderr, `    set-pinned: Pin a note, or unpin it. A pinned note comes first in the lists of its notebook, above the other notes and the separators, in any sort, and moves only among the pinned notes. Like marks, pinning is no change of the content: the update time stays and no earlier version is kept.`)
 	fmt.Fprintln(os.Stderr, `    archive-notes: Put notes in the archive, or take them out, at once, such as several chosen in a list. The archive holds notes and notebooks kept but no longer in use, which lists and searches leave out unless they ask for them. The notes keep their notebooks, and the update time stays. The notes are checked first: when one does not exist, is in the trash, or is put in the archive from the inbox, none is changed. The inbox holds no notes in the archive, as its notes wait to go to notebooks. A note in a notebook in the archive stays there with its notebook.`)
 	fmt.Fprintln(os.Stderr, `    archive-candidates: List the notes that may be put in the archive: those not updated for days, oldest first, but those in the archive or the trash already and those in the inbox, which go to notebooks rather than to the archive, a page at a time.`)
 	fmt.Fprintln(os.Stderr, `    save-mark-names: Name the marks, which says what they mean: the names are written to the settings of the notes (_ebira.yaml), replacing those given before; an empty name takes the name away.`)
@@ -1346,7 +1362,7 @@ func notesMoveUsage() {
 
 	// Description
 	fmt.Fprintln(os.Stderr)
-	fmt.Fprintln(os.Stderr, `Put a note right after another note or a separator of the same notebook in the manual order (sort order), or first when after is omitted. A pinned note (with the pin mark) moves only among the pinned notes, which come first, and another note only among the others; first is the first of them. Only the moved note is written, with its new order; updated_at is kept, as the content does not change.`)
+	fmt.Fprintln(os.Stderr, `Put a note right after another note or a separator of the same notebook in the manual order (sort order), or first when after is omitted. A pinned note moves only among the pinned notes, which come first, and another note only among the others; first is the first of them. Only the moved note is written, with its new order; updated_at is kept, as the content does not change.`)
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -body JSON: `)
@@ -1522,6 +1538,28 @@ func notesSetMarksUsage() {
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
 	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "notes set-marks --body '{\n      \"marks\": [\n         \"red\"\n      ]\n   }' --id \"be4c1193735ee1\" --session \"Atque ratione nulla illo est fuga.\"")
+}
+
+func notesSetPinnedUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] notes set-pinned", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -id STRING")
+	fmt.Fprint(os.Stderr, " -session STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Pin a note, or unpin it. A pinned note comes first in the lists of its notebook, above the other notes and the separators, in any sort, and moves only among the pinned notes. Like marks, pinning is no change of the content: the update time stays and no earlier version is kept.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -id STRING: Note ID. A link to a note in the web UI, such as http://localhost:13579/#note/be4c1193735ee1, names the note by the ID after #note/`)
+	fmt.Fprintln(os.Stderr, `    -session STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "notes set-pinned --body '{\n      \"pinned\": true\n   }' --id \"be4c1193735ee1\" --session \"Exercitationem nam saepe animi.\"")
 }
 
 func notesArchiveNotesUsage() {

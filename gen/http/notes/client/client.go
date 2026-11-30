@@ -84,6 +84,10 @@ type Client struct {
 	// endpoint.
 	SetMarksDoer goahttp.Doer
 
+	// SetPinned Doer is the HTTP client used to make requests to the set_pinned
+	// endpoint.
+	SetPinnedDoer goahttp.Doer
+
 	// ArchiveNotes Doer is the HTTP client used to make requests to the
 	// archive_notes endpoint.
 	ArchiveNotesDoer goahttp.Doer
@@ -251,6 +255,7 @@ func NewClient(
 		TagsDoer:                  doer,
 		MarksDoer:                 doer,
 		SetMarksDoer:              doer,
+		SetPinnedDoer:             doer,
 		ArchiveNotesDoer:          doer,
 		ArchiveCandidatesDoer:     doer,
 		SaveMarkNamesDoer:         doer,
@@ -719,6 +724,30 @@ func (c *Client) SetMarks() goa.Endpoint {
 		resp, err := c.SetMarksDoer.Do(req)
 		if err != nil {
 			return nil, goahttp.ErrRequestError("notes", "set_marks", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// SetPinned returns an endpoint that makes HTTP requests to the notes service
+// set_pinned server.
+func (c *Client) SetPinned() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeSetPinnedRequest(c.encoder)
+		decodeResponse = DecodeSetPinnedResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildSetPinnedRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.SetPinnedDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("notes", "set_pinned", err)
 		}
 		return decodeResponse(resp)
 	}

@@ -2735,6 +2735,167 @@ func DecodeSetMarksResponse(decoder func(*http.Response) goahttp.Decoder, restor
 	}
 }
 
+// BuildSetPinnedRequest instantiates a HTTP request object with method and
+// path set to call the "notes" service "set_pinned" endpoint
+func (c *Client) BuildSetPinnedRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		id string
+	)
+	{
+		p, ok := v.(*notes.SetPinnedPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("notes", "set_pinned", "*notes.SetPinnedPayload", v)
+		}
+		id = p.ID
+	}
+
+	rawPath := fmt.Sprintf("/notes/%v/pinned", url.PathEscape(fmt.Sprint(id)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: SetPinnedNotesPath(id), RawPath: rawPath}
+	req, err := http.NewRequest("PUT", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("notes", "set_pinned", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeSetPinnedRequest returns an encoder for requests sent to the notes
+// set_pinned server.
+func EncodeSetPinnedRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*notes.SetPinnedPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("notes", "set_pinned", "*notes.SetPinnedPayload", v)
+		}
+		if p.Session != nil {
+			v := *p.Session
+			req.AddCookie(&http.Cookie{
+				Name:  "ebira_session",
+				Value: v,
+			})
+		}
+		body := NewSetPinnedRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("notes", "set_pinned", err)
+		}
+		return nil
+	}
+}
+
+// DecodeSetPinnedResponse returns a decoder for responses returned by the
+// notes set_pinned endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+// DecodeSetPinnedResponse may return the following errors:
+//   - "not_found" (type *goa.ServiceError): http.StatusNotFound
+//   - "bad_request" (type *goa.ServiceError): http.StatusBadRequest
+//   - "unauthorized" (type *goa.ServiceError): http.StatusUnauthorized
+//   - "verification_required" (type *goa.ServiceError): http.StatusForbidden
+//   - error: internal error
+func DecodeSetPinnedResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("notes", "set_pinned", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("notes", "set_pinned", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body SetPinnedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("notes", "set_pinned", err)
+			}
+			err = ValidateSetPinnedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("notes", "set_pinned", err)
+			}
+			res := NewSetPinnedNoteOK(&body)
+			return res, nil
+		case http.StatusNotFound:
+			var (
+				body SetPinnedNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("notes", "set_pinned", err)
+			}
+			err = ValidateSetPinnedNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("notes", "set_pinned", err)
+			}
+			return nil, NewSetPinnedNotFound(&body)
+		case http.StatusBadRequest:
+			var (
+				body SetPinnedBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("notes", "set_pinned", err)
+			}
+			err = ValidateSetPinnedBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("notes", "set_pinned", err)
+			}
+			return nil, NewSetPinnedBadRequest(&body)
+		case http.StatusUnauthorized:
+			var (
+				body SetPinnedUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("notes", "set_pinned", err)
+			}
+			err = ValidateSetPinnedUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("notes", "set_pinned", err)
+			}
+			return nil, NewSetPinnedUnauthorized(&body)
+		case http.StatusForbidden:
+			var (
+				body SetPinnedVerificationRequiredResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("notes", "set_pinned", err)
+			}
+			err = ValidateSetPinnedVerificationRequiredResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("notes", "set_pinned", err)
+			}
+			return nil, NewSetPinnedVerificationRequired(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("notes", "set_pinned", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("notes", "set_pinned", resp.StatusCode, string(body))
+		}
+	}
+}
+
 // BuildArchiveNotesRequest instantiates a HTTP request object with method and
 // path set to call the "notes" service "archive_notes" endpoint
 func (c *Client) BuildArchiveNotesRequest(ctx context.Context, v any) (*http.Request, error) {
@@ -7498,6 +7659,7 @@ func unmarshalNoteSummaryResponseBodyToNotesNoteSummary(v *NoteSummaryResponseBo
 		UpdatedAt:       *v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Snippet:         v.Snippet,
 	}
@@ -7654,6 +7816,7 @@ func unmarshalNoteResponseBodyToNotesNote(v *NoteResponseBody) *notes.Note {
 		UpdatedAt:       *v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Body:            *v.Body,
 		Version:         *v.Version,

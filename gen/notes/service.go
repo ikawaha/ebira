@@ -58,10 +58,10 @@ type Service interface {
 	Restore(context.Context, *RestorePayload) (res *Note, err error)
 	// Put a note right after another note or a separator of the same notebook in
 	// the manual order (sort order), or first when after is omitted. A pinned note
-	// (with the pin mark) moves only among the pinned notes, which come first, and
-	// another note only among the others; first is the first of them. Only the
-	// moved note is written, with its new order; updated_at is kept, as the
-	// content does not change.
+	// moves only among the pinned notes, which come first, and another note only
+	// among the others; first is the first of them. Only the moved note is
+	// written, with its new order; updated_at is kept, as the content does not
+	// change.
 	Move(context.Context, *MovePayload) (res *Note, err error)
 	// Put a new separator between the notes of a notebook in the manual order,
 	// right after a note or a separator, or first when after is omitted.
@@ -91,6 +91,11 @@ type Service interface {
 	// Like the manual order, marks are no change of the content: the update time
 	// stays and no earlier version is kept.
 	SetMarks(context.Context, *SetMarksPayload) (res *Note, err error)
+	// Pin a note, or unpin it. A pinned note comes first in the lists of its
+	// notebook, above the other notes and the separators, in any sort, and moves
+	// only among the pinned notes. Like marks, pinning is no change of the
+	// content: the update time stays and no earlier version is kept.
+	SetPinned(context.Context, *SetPinnedPayload) (res *Note, err error)
 	// Put notes in the archive, or take them out, at once, such as several chosen
 	// in a list. The archive holds notes and notebooks kept but no longer in use,
 	// which lists and searches leave out unless they ask for them. The notes keep
@@ -227,9 +232,9 @@ type Service interface {
 	// Put a note of a notebook of the collab kind right after another note or a
 	// separator of the same notebook in the manual order (the order sort of
 	// list_notes), or first when after is omitted. To put it last, pass the ID of
-	// the last note of list_notes with sort order. A note with the pin mark comes
-	// first and moves only among the pinned notes, and another note only among the
-	// others; first is the first of them. Only the order changes; the content and
+	// the last note of list_notes with sort order. A pinned note comes first and
+	// moves only among the pinned notes, and another note only among the others;
+	// first is the first of them. Only the order changes; the content and
 	// updated_at are kept, so no version is needed. The result leaves out the body
 	// (it comes back empty), as the move does not change it. Notes of other
 	// notebooks are ordered by people only.
@@ -401,7 +406,7 @@ const ServiceName = "notes"
 // MethodNames lists the service method names as defined in the design. These
 // are the same values that are set in the endpoint request contexts under the
 // MethodKey key.
-var MethodNames = [68]string{"list", "get", "create", "update", "delete", "move_notes", "trash_notes", "search", "restore", "move", "create_separator", "update_separator", "delete_separator", "move_separator", "notebooks", "tags", "marks", "set_marks", "archive_notes", "archive_candidates", "save_mark_names", "create_notebook", "save_notebook", "move_notebook", "delete_notebook", "trashed_notebooks", "restore_notebook", "delete_trashed_notebook", "empty_trash", "import", "create_ai_note", "import_ai_note", "add_ai_file", "start_ai_upload", "upload_ai_file", "delete_ai_file", "update_ai_note", "delete_ai_note", "move_ai_note", "create_ai_separator", "update_ai_separator", "delete_ai_separator", "move_ai_separator", "create_ai_notebook", "make_notebook_private", "archive_ai_notebook", "list_tools", "listen", "add_file", "get_file", "delete_file", "history", "history_version", "file_history", "restore_file", "check_files", "events", "git_status", "git_sync", "zenn_status", "export_zenn", "add_guide", "preview_style", "set_preview_style", "settings", "save_settings", "restart_server", "sync"}
+var MethodNames = [69]string{"list", "get", "create", "update", "delete", "move_notes", "trash_notes", "search", "restore", "move", "create_separator", "update_separator", "delete_separator", "move_separator", "notebooks", "tags", "marks", "set_marks", "set_pinned", "archive_notes", "archive_candidates", "save_mark_names", "create_notebook", "save_notebook", "move_notebook", "delete_notebook", "trashed_notebooks", "restore_notebook", "delete_trashed_notebook", "empty_trash", "import", "create_ai_note", "import_ai_note", "add_ai_file", "start_ai_upload", "upload_ai_file", "delete_ai_file", "update_ai_note", "delete_ai_note", "move_ai_note", "create_ai_separator", "update_ai_separator", "delete_ai_separator", "move_ai_separator", "create_ai_notebook", "make_notebook_private", "archive_ai_notebook", "list_tools", "listen", "add_file", "get_file", "delete_file", "history", "history_version", "file_history", "restore_file", "check_files", "events", "git_status", "git_sync", "zenn_status", "export_zenn", "add_guide", "preview_style", "set_preview_style", "settings", "save_settings", "restart_server", "sync"}
 
 // ListenServerStream allows streaming instances of *ListenEvent to the client.
 type ListenServerStream interface {
@@ -1191,6 +1196,9 @@ type Note struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -1283,6 +1291,9 @@ type NoteSummary struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -1594,6 +1605,18 @@ type SetMarksPayload struct {
 	Marks []string
 }
 
+// SetPinnedPayload is the payload type of the notes service set_pinned method.
+type SetPinnedPayload struct {
+	// Session of people signed in with a passkey, set as a cookie by the server
+	Session *string
+	// Note ID. A link to a note in the web UI, such as
+	// http://localhost:13579/#note/be4c1193735ee1, names the note by the ID after
+	// #note/
+	ID string
+	// Whether to pin the note
+	Pinned bool
+}
+
 // SetPreviewStylePayload is the payload type of the notes service
 // set_preview_style method.
 type SetPreviewStylePayload struct {
@@ -1798,6 +1821,9 @@ type UpdateAiNotePayload struct {
 	// Marks of the note, one at most for now; an empty list takes them away. See
 	// list_marks for what each means
 	Marks []string
+	// Pin the note, or unpin it: a pinned note comes first in the lists of its
+	// notebook. Like marks, it changes nothing of the content
+	Pinned *bool
 	// Put the note in the archive, or take it out. The archive holds notes and
 	// notebooks kept but no longer in use, which lists and searches leave out
 	// unless they ask for them. Like marks, it changes nothing of the content. Not
@@ -2530,8 +2556,8 @@ func validatejsonMarkInfoTransport(value *jsonMarkInfoTransport) (err error) {
 		err = goa.MergeErrors(err, goa.MissingFieldError("kind", "body"))
 	}
 	if value.ID != nil {
-		if !(*value.ID == "red" || *value.ID == "orange" || *value.ID == "yellow" || *value.ID == "green" || *value.ID == "blue" || *value.ID == "purple" || *value.ID == "gray" || *value.ID == "star" || *value.ID == "important" || *value.ID == "question" || *value.ID == "done" || *value.ID == "pin" || *value.ID == "urgent" || *value.ID == "idea" || *value.ID == "wip" || *value.ID == "hold" || *value.ID == "dropped" || *value.ID == "reply" || *value.ID == "waiting" || *value.ID == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.id", *value.ID, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(*value.ID == "red" || *value.ID == "orange" || *value.ID == "yellow" || *value.ID == "green" || *value.ID == "blue" || *value.ID == "purple" || *value.ID == "gray" || *value.ID == "star" || *value.ID == "important" || *value.ID == "question" || *value.ID == "done" || *value.ID == "urgent" || *value.ID == "idea" || *value.ID == "wip" || *value.ID == "hold" || *value.ID == "dropped" || *value.ID == "reply" || *value.ID == "waiting" || *value.ID == "review" || *value.ID == "draft" || *value.ID == "bug" || *value.ID == "goal" || *value.ID == "schedule" || *value.ID == "recurring" || *value.ID == "release" || *value.ID == "experiment" || *value.ID == "discuss" || *value.ID == "reference" || *value.ID == "bookmark" || *value.ID == "approved" || *value.ID == "celebrate" || *value.ID == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.id", *value.ID, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if value.Kind != nil {
@@ -2698,6 +2724,9 @@ type jsonNoteSummaryTransport struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `json:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `json:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -2761,8 +2790,8 @@ func validatejsonNoteSummaryTransport(value *jsonNoteSummaryTransport) (err erro
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", value.Marks, len(value.Marks), 1, false))
 	}
 	for _, e := range value.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if value.Zenn != nil {
@@ -2812,6 +2841,9 @@ type jsonNoteTransport struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `json:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `json:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -2886,8 +2918,8 @@ func validatejsonNoteTransport(value *jsonNoteTransport) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", value.Marks, len(value.Marks), 1, false))
 	}
 	for _, e := range value.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if value.Zenn != nil {
@@ -4013,8 +4045,8 @@ func validateNoteOriginal(value *Note) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("value.marks", value.Marks, len(value.Marks), 1, false))
 	}
 	for _, e := range value.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("value.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("value.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if value.Zenn != nil {
@@ -4086,8 +4118,8 @@ func validateMachineSettingsOriginal(value *MachineSettings) (err error) {
 
 // validateMarkInfoOriginal checks the original typed value before JSON conversion.
 func validateMarkInfoOriginal(value *MarkInfo) (err error) {
-	if !(value.ID == "red" || value.ID == "orange" || value.ID == "yellow" || value.ID == "green" || value.ID == "blue" || value.ID == "purple" || value.ID == "gray" || value.ID == "star" || value.ID == "important" || value.ID == "question" || value.ID == "done" || value.ID == "pin" || value.ID == "urgent" || value.ID == "idea" || value.ID == "wip" || value.ID == "hold" || value.ID == "dropped" || value.ID == "reply" || value.ID == "waiting" || value.ID == "review") {
-		err = goa.MergeErrors(err, goa.InvalidEnumValueError("value.id", value.ID, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+	if !(value.ID == "red" || value.ID == "orange" || value.ID == "yellow" || value.ID == "green" || value.ID == "blue" || value.ID == "purple" || value.ID == "gray" || value.ID == "star" || value.ID == "important" || value.ID == "question" || value.ID == "done" || value.ID == "urgent" || value.ID == "idea" || value.ID == "wip" || value.ID == "hold" || value.ID == "dropped" || value.ID == "reply" || value.ID == "waiting" || value.ID == "review" || value.ID == "draft" || value.ID == "bug" || value.ID == "goal" || value.ID == "schedule" || value.ID == "recurring" || value.ID == "release" || value.ID == "experiment" || value.ID == "discuss" || value.ID == "reference" || value.ID == "bookmark" || value.ID == "approved" || value.ID == "celebrate" || value.ID == "link") {
+		err = goa.MergeErrors(err, goa.InvalidEnumValueError("value.id", value.ID, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 	}
 	if !(value.Kind == "color" || value.Kind == "symbol") {
 		err = goa.MergeErrors(err, goa.InvalidEnumValueError("value.kind", value.Kind, []any{"color", "symbol"}))
@@ -4160,8 +4192,8 @@ func validateNoteSummaryOriginal(value *NoteSummary) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("value.marks", value.Marks, len(value.Marks), 1, false))
 	}
 	for _, e := range value.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("value.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("value.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	if value.Zenn != nil {
@@ -5881,6 +5913,7 @@ func EncodeNote(in *Note) ([]byte, error) {
 			UpdatedAt:       &in.UpdatedAt,
 			TrashedNotebook: in.TrashedNotebook,
 			CreatedBy:       in.CreatedBy,
+			Pinned:          in.Pinned,
 			Archived:        in.Archived,
 			Body:            &in.Body,
 			Version:         &in.Version,
@@ -5956,6 +5989,7 @@ func ValidateNoteValue(in *Note) error {
 			UpdatedAt:       &in.UpdatedAt,
 			TrashedNotebook: in.TrashedNotebook,
 			CreatedBy:       in.CreatedBy,
+			Pinned:          in.Pinned,
 			Archived:        in.Archived,
 			Body:            &in.Body,
 			Version:         &in.Version,
@@ -6035,6 +6069,7 @@ func DecodeNote(data []byte) (out *Note, err error) {
 			UpdatedAt:       *body.UpdatedAt,
 			TrashedNotebook: body.TrashedNotebook,
 			CreatedBy:       body.CreatedBy,
+			Pinned:          body.Pinned,
 			Archived:        body.Archived,
 			Body:            *body.Body,
 			Version:         *body.Version,
@@ -6491,6 +6526,7 @@ func EncodeNoteSummary(in *NoteSummary) ([]byte, error) {
 			UpdatedAt:       &in.UpdatedAt,
 			TrashedNotebook: in.TrashedNotebook,
 			CreatedBy:       in.CreatedBy,
+			Pinned:          in.Pinned,
 			Archived:        in.Archived,
 			Snippet:         in.Snippet,
 		}
@@ -6563,6 +6599,7 @@ func ValidateNoteSummaryValue(in *NoteSummary) error {
 			UpdatedAt:       &in.UpdatedAt,
 			TrashedNotebook: in.TrashedNotebook,
 			CreatedBy:       in.CreatedBy,
+			Pinned:          in.Pinned,
 			Archived:        in.Archived,
 			Snippet:         in.Snippet,
 		}
@@ -6639,6 +6676,7 @@ func DecodeNoteSummary(data []byte) (out *NoteSummary, err error) {
 			UpdatedAt:       *body.UpdatedAt,
 			TrashedNotebook: body.TrashedNotebook,
 			CreatedBy:       body.CreatedBy,
+			Pinned:          body.Pinned,
 			Archived:        body.Archived,
 			Snippet:         body.Snippet,
 		}
@@ -8683,6 +8721,7 @@ func decodeNoteSummaryTransportToNoteSummary(v *jsonNoteSummaryTransport) *NoteS
 		UpdatedAt:       *v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Snippet:         v.Snippet,
 	}
@@ -8732,6 +8771,7 @@ func decodeNoteTransportToNote(v *jsonNoteTransport) *Note {
 		UpdatedAt:       *v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Body:            *v.Body,
 		Version:         *v.Version,
@@ -8954,6 +8994,7 @@ func encodeNoteSummaryToNoteSummaryTransport(v *NoteSummary) *jsonNoteSummaryTra
 		UpdatedAt:       &v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Snippet:         v.Snippet,
 	}
@@ -9003,6 +9044,7 @@ func encodeNoteToNoteTransport(v *Note) *jsonNoteTransport {
 		UpdatedAt:       &v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Body:            &v.Body,
 		Version:         &v.Version,
@@ -9055,6 +9097,7 @@ func encodeNoteToNoteTransport2(v *Note) *jsonNoteTransport {
 		UpdatedAt:       &v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Body:            &v.Body,
 		Version:         &v.Version,
@@ -10072,6 +10115,13 @@ func validateImportResultJSONValue2(path string, value any, description string) 
 			); err != nil {
 				return err
 			}
+		case "pinned":
+			if err := validateFileCheckJSONValue5(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+			); err != nil {
+				return err
+			}
 		case "tags":
 			if err := validateImportResultJSONValue6(
 				generatedJSONChildPath(path, key, false),
@@ -10139,6 +10189,7 @@ func validateImportResultJSONValue2(path string, value any, description string) 
 				"id",
 				"marks",
 				"notebook",
+				"pinned",
 				"tags",
 				"title",
 				"title_highlights",
@@ -11055,6 +11106,13 @@ func validateNoteListJSONValue3(path string, value any, description string) erro
 			); err != nil {
 				return err
 			}
+		case "pinned":
+			if err := validateFileCheckJSONValue5(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+			); err != nil {
+				return err
+			}
 		case "snippet":
 			if err := validateAIImportFileJSONValue3(
 				generatedJSONChildPath(path, key, false),
@@ -11119,6 +11177,7 @@ func validateNoteListJSONValue3(path string, value any, description string) erro
 				"id",
 				"marks",
 				"notebook",
+				"pinned",
 				"snippet",
 				"snippet_highlights",
 				"tags",

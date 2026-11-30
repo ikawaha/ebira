@@ -59,7 +59,11 @@ type Note struct {
 	// Marks are the marks of the note, such as red or star (see MarkIDs), to
 	// tell it at a glance in a list. The UIs set one at most for now; the file
 	// and the API hold a list, so that more can be allowed later.
-	Marks     []string  `yaml:"marks,omitempty"`
+	Marks []string `yaml:"marks,omitempty"`
+	// Pinned is whether the note is pinned: it comes first in the lists of
+	// its notebook, above the other notes and the separators. Like marks, it
+	// is no change of the content.
+	Pinned    bool      `yaml:"pinned,omitempty"`
 	CreatedAt time.Time `yaml:"created_at"`
 	UpdatedAt time.Time `yaml:"updated_at"`
 	// ArchivedAt is when the note was put in the archive, nil when it is not
@@ -399,6 +403,7 @@ func (s *Store) load(nb, id string) (*Note, error) {
 	if err := yaml.Unmarshal(b, &n); err != nil {
 		return nil, fmt.Errorf("%s: %w", s.path(nb, id), err)
 	}
+	n.upgradePin()
 	n.ID = id
 	n.Notebook, n.TrashedNotebook = splitPlace(nb)
 	n.Version = version(b)
@@ -457,6 +462,7 @@ func (s *Store) ConflictCopy(p string, b []byte, label string) (string, error) {
 	if err := yaml.Unmarshal(b, &n); err != nil {
 		return "", fmt.Errorf("%s: %w", p, err)
 	}
+	n.upgradePin()
 	n.Title = strings.TrimSpace(n.Title + " (" + label + ")")
 	enc, err := encode(b, &n)
 	if err != nil {
@@ -1254,6 +1260,11 @@ func encode(old []byte, n *Note) ([]byte, error) {
 		setBefore(m, "marks", marks, "created_at")
 	} else {
 		unset(m, "marks")
+	}
+	if n.Pinned {
+		setBefore(m, "pinned", &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!bool", Value: "true"}, "created_at")
+	} else {
+		unset(m, "pinned")
 	}
 	set(m, "created_at", &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!timestamp", Value: FormatTime(n.CreatedAt)})
 	set(m, "updated_at", &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!timestamp", Value: FormatTime(n.UpdatedAt)})

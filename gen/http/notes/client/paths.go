@@ -99,6 +99,11 @@ func SetMarksNotesPath(id string) string {
 	return fmt.Sprintf("/notes/%v/marks", id)
 }
 
+// SetPinnedNotesPath returns the URL path to the notes service set_pinned HTTP endpoint.
+func SetPinnedNotesPath(id string) string {
+	return fmt.Sprintf("/notes/%v/pinned", id)
+}
+
 // ArchiveNotesNotesPath returns the URL path to the notes service archive_notes HTTP endpoint.
 func ArchiveNotesNotesPath() string {
 	return "/archive/notes"

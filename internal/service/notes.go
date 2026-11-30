@@ -448,7 +448,7 @@ func (s *Notes) moveNote(ctx context.Context, p *gennotes.MovePayload) (*gennote
 		return nil, err
 	}
 	items = slices.DeleteFunc(items, func(k index.SortKey) bool { return k.ID == n.ID })
-	group, pos, err := placeIn(items, deref(p.After), n.Notebook, n.Pinned())
+	group, pos, err := placeIn(items, deref(p.After), n.Notebook, n.Pinned)
 	if err != nil {
 		return nil, err
 	}
@@ -1341,10 +1341,15 @@ func (s *Notes) UpdateAiNote(ctx context.Context, p *gennotes.UpdateAiNotePayloa
 	} else if !store.MatchVersion(p.Version, n.Version) {
 		return nil, gennotes.MakePreconditionFailed(errVersionMismatch)
 	}
-	// The marks and the archive go last, as the content may have changed the
-	// version they were checked against.
+	// The marks, the pin and the archive go last, as the content may have
+	// changed the version they were checked against.
 	if p.Marks != nil {
 		if res, err = s.setMarks(ctx, p.ID, p.Marks); err != nil {
+			return nil, err
+		}
+	}
+	if p.Pinned != nil {
+		if res, err = s.setPinned(ctx, p.ID, *p.Pinned); err != nil {
 			return nil, err
 		}
 	}
@@ -1693,6 +1698,9 @@ func toNote(n *store.Note) *gennotes.Note {
 	}
 	res.CreatedBy = createdBy(n.CreatedBy)
 	res.Marks = store.CleanMarks(n.Marks)
+	if n.Pinned {
+		res.Pinned = ptr(true)
+	}
 	if n.InArchive() {
 		res.ArchivedAt = ptr(store.FormatTime(*n.ArchivedAt))
 		res.Archived = ptr(true)
@@ -1727,6 +1735,9 @@ func summaries(ss []*index.Summary, withSnippet bool) []*gennotes.NoteSummary {
 		}
 		r.CreatedBy = createdBy(s.CreatedBy)
 		r.Marks = store.CleanMarks(s.Marks)
+		if s.Pinned {
+			r.Pinned = ptr(true)
+		}
 		if s.Archived {
 			r.Archived = ptr(true)
 		}

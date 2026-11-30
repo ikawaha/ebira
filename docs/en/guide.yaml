@@ -26,7 +26,7 @@ items:
   - separator: Finding
     color: purple
   - note: search.md
-    mark: pin
+    mark: bookmark
   - note: find.md
   - separator: Keeping safe
     color: yellow

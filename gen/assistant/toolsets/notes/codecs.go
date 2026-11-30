@@ -178,6 +178,11 @@ var getResultFields = []tools.FieldMetadata{
 		Description: "Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("pinned")},
+		JSONType:    "boolean",
+		Description: "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("archived")},
 		JSONType:    "boolean",
 		Description: "Whether the note is in the archive, put there on its own or with its notebook: kept, but left out of lists and searches unless they ask for it; absent when it is not",
@@ -401,6 +406,11 @@ var searchResultFields = []tools.FieldMetadata{
 		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("marks"), tools.DynamicField{}},
 		JSONType:    "string",
 		Description: "Marks of the note, to tell it at a glance, one at most for now: a color or a symbol (see list_marks for what each means to the user); absent for none",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("pinned")},
+		JSONType:    "boolean",
+		Description: "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("archived")},
@@ -789,6 +799,7 @@ func MarshalGetResult(v *GetResult) ([]byte, error) {
 		UpdatedAt:       &in.UpdatedAt,
 		TrashedNotebook: in.TrashedNotebook,
 		CreatedBy:       in.CreatedBy,
+		Pinned:          in.Pinned,
 		Archived:        in.Archived,
 		Body:            &in.Body,
 		Version:         &in.Version,
@@ -859,6 +870,7 @@ func UnmarshalGetResult(data []byte) (*GetResult, error) {
 		UpdatedAt:       *in.UpdatedAt,
 		TrashedNotebook: in.TrashedNotebook,
 		CreatedBy:       in.CreatedBy,
+		Pinned:          in.Pinned,
 		Archived:        in.Archived,
 		Body:            *in.Body,
 		Version:         *in.Version,
@@ -1450,6 +1462,13 @@ func validateSearchResultNoteSummaryTransportJSONValue(path string, value any, d
 			); err != nil {
 				return err
 			}
+		case "pinned":
+			if err := validateBooleanJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+			); err != nil {
+				return err
+			}
 		case "snippet":
 			if err := validateStringJSONValue(
 				generatedJSONChildPath(path, key, false),
@@ -1514,6 +1533,7 @@ func validateSearchResultNoteSummaryTransportJSONValue(path string, value any, d
 				"id",
 				"marks",
 				"notebook",
+				"pinned",
 				"snippet",
 				"snippet_highlights",
 				"tags",
@@ -1839,6 +1859,13 @@ func validateGetResultJSONValue(path string, value any, description string) erro
 			); err != nil {
 				return err
 			}
+		case "pinned":
+			if err := validateBooleanJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not",
+			); err != nil {
+				return err
+			}
 		case "tags":
 			if err := validateSearchResultNoteSummaryTransportMarksJSONValue(
 				generatedJSONChildPath(path, key, false),
@@ -1906,6 +1933,7 @@ func validateGetResultJSONValue(path string, value any, description string) erro
 				"id",
 				"marks",
 				"notebook",
+				"pinned",
 				"tags",
 				"title",
 				"title_highlights",
@@ -2084,6 +2112,7 @@ func decodeNoteSummaryTransportToNoteSummary(v *toolhttp.NoteSummaryTransport) *
 		UpdatedAt:       *v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Snippet:         v.Snippet,
 	}
@@ -2132,6 +2161,7 @@ func encodeNoteSummaryToNoteSummaryTransport(v *NoteSummary) *toolhttp.NoteSumma
 		UpdatedAt:       &v.UpdatedAt,
 		TrashedNotebook: v.TrashedNotebook,
 		CreatedBy:       v.CreatedBy,
+		Pinned:          v.Pinned,
 		Archived:        v.Archived,
 		Snippet:         v.Snippet,
 	}

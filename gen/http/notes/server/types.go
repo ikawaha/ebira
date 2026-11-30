@@ -114,6 +114,13 @@ type SetMarksRequestBody struct {
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
 }
 
+// SetPinnedRequestBody is the type of the "notes" service "set_pinned"
+// endpoint HTTP request body.
+type SetPinnedRequestBody struct {
+	// Whether to pin the note
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
+}
+
 // ArchiveNotesRequestBody is the type of the "notes" service "archive_notes"
 // endpoint HTTP request body.
 type ArchiveNotesRequestBody struct {
@@ -288,6 +295,9 @@ type GetResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -333,6 +343,9 @@ type CreateResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -378,6 +391,9 @@ type UpdateResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -442,6 +458,9 @@ type RestoreResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -487,6 +506,9 @@ type MoveResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -598,6 +620,59 @@ type SetMarksResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
+	// Whether the note is in the archive, put there on its own or with its
+	// notebook: kept, but left out of lists and searches unless they ask for it;
+	// absent when it is not
+	Archived *bool `form:"archived,omitempty" json:"archived,omitempty" xml:"archived,omitempty"`
+	// The article of Zenn the user wrote the note as; absent when it was not
+	Zenn *ZennArticleResponseBody `form:"zenn,omitempty" json:"zenn,omitempty" xml:"zenn,omitempty"`
+	// Body in Markdown
+	Body string `form:"body" json:"body" xml:"body"`
+	// Strong entity tag of the note file. Sent as the ETag header over HTTP
+	Version string `form:"version" json:"version" xml:"version"`
+	// Notebook the note was in before it was moved to the trash
+	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
+	// When the note was put in the archive on its own; absent when it was not,
+	// though it may be in the archive with its notebook (see archived)
+	ArchivedAt *string `form:"archived_at,omitempty" json:"archived_at,omitempty" xml:"archived_at,omitempty"`
+	// Ranges of the title matched by the query of get, sorted and not overlapping
+	TitleHighlights []*TextRangeResponseBody `form:"title_highlights,omitempty" json:"title_highlights,omitempty" xml:"title_highlights,omitempty"`
+	// Ranges of the body matched by the query of get, sorted and not overlapping
+	BodyHighlights []*TextRangeResponseBody `form:"body_highlights,omitempty" json:"body_highlights,omitempty" xml:"body_highlights,omitempty"`
+}
+
+// SetPinnedResponseBody is the type of the "notes" service "set_pinned"
+// endpoint HTTP response body.
+type SetPinnedResponseBody struct {
+	// Note ID: the file name without the extension (notes/<notebook>/<id>.yaml),
+	// unique across notebooks
+	ID string `form:"id" json:"id" xml:"id"`
+	// Notebook (directory) the note is in
+	Notebook string `form:"notebook" json:"notebook" xml:"notebook"`
+	// Title
+	Title string `form:"title" json:"title" xml:"title"`
+	// Tags
+	Tags []string `form:"tags" json:"tags" xml:"tags"`
+	// Creation time
+	CreatedAt string `form:"created_at" json:"created_at" xml:"created_at"`
+	// Last update time
+	UpdatedAt string `form:"updated_at" json:"updated_at" xml:"updated_at"`
+	// For a note of a notebook deleted as a whole: the ID of that notebook, which
+	// is in the trash. notebook is then trash, and restoring the note puts it back
+	// into that notebook
+	TrashedNotebook *string `form:"trashed_notebook,omitempty" json:"trashed_notebook,omitempty" xml:"trashed_notebook,omitempty"`
+	// Who created the note: ai for a note created by an AI client
+	// (create_ai_note); absent for people
+	CreatedBy *string `form:"created_by,omitempty" json:"created_by,omitempty" xml:"created_by,omitempty"`
+	// Marks of the note, to tell it at a glance, one at most for now: a color or a
+	// symbol (see list_marks for what each means to the user); absent for none
+	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -2313,6 +2388,79 @@ type SetMarksUnauthorizedResponseBody struct {
 // "set_marks" endpoint HTTP response body for the "verification_required"
 // error.
 type SetMarksVerificationRequiredResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// SetPinnedNotFoundResponseBody is the type of the "notes" service
+// "set_pinned" endpoint HTTP response body for the "not_found" error.
+type SetPinnedNotFoundResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// SetPinnedBadRequestResponseBody is the type of the "notes" service
+// "set_pinned" endpoint HTTP response body for the "bad_request" error.
+type SetPinnedBadRequestResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// SetPinnedUnauthorizedResponseBody is the type of the "notes" service
+// "set_pinned" endpoint HTTP response body for the "unauthorized" error.
+type SetPinnedUnauthorizedResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// SetPinnedVerificationRequiredResponseBody is the type of the "notes" service
+// "set_pinned" endpoint HTTP response body for the "verification_required"
+// error.
+type SetPinnedVerificationRequiredResponseBody struct {
 	// Name is the name of this class of errors.
 	Name string `form:"name" json:"name" xml:"name"`
 	// ID is a unique identifier for this particular occurrence of the problem.
@@ -4381,6 +4529,9 @@ type NoteSummaryResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -4549,6 +4700,9 @@ type NoteResponseBody struct {
 	// Marks of the note, to tell it at a glance, one at most for now: a color or a
 	// symbol (see list_marks for what each means to the user); absent for none
 	Marks []string `form:"marks,omitempty" json:"marks,omitempty" xml:"marks,omitempty"`
+	// Whether the note is pinned: it comes first in the lists of its notebook,
+	// above the other notes and the separators; absent when it is not
+	Pinned *bool `form:"pinned,omitempty" json:"pinned,omitempty" xml:"pinned,omitempty"`
 	// Whether the note is in the archive, put there on its own or with its
 	// notebook: kept, but left out of lists and searches unless they ask for it;
 	// absent when it is not
@@ -4821,6 +4975,7 @@ func NewGetResponseBody(res *notes.Note) *GetResponseBody {
 		UpdatedAt:       res.UpdatedAt,
 		TrashedNotebook: res.TrashedNotebook,
 		CreatedBy:       res.CreatedBy,
+		Pinned:          res.Pinned,
 		Archived:        res.Archived,
 		Body:            res.Body,
 		TrashedFrom:     res.TrashedFrom,
@@ -4877,6 +5032,7 @@ func NewCreateResponseBody(res *notes.Note) *CreateResponseBody {
 		UpdatedAt:       res.UpdatedAt,
 		TrashedNotebook: res.TrashedNotebook,
 		CreatedBy:       res.CreatedBy,
+		Pinned:          res.Pinned,
 		Archived:        res.Archived,
 		Body:            res.Body,
 		TrashedFrom:     res.TrashedFrom,
@@ -4933,6 +5089,7 @@ func NewUpdateResponseBody(res *notes.Note) *UpdateResponseBody {
 		UpdatedAt:       res.UpdatedAt,
 		TrashedNotebook: res.TrashedNotebook,
 		CreatedBy:       res.CreatedBy,
+		Pinned:          res.Pinned,
 		Archived:        res.Archived,
 		Body:            res.Body,
 		TrashedFrom:     res.TrashedFrom,
@@ -5013,6 +5170,7 @@ func NewRestoreResponseBody(res *notes.Note) *RestoreResponseBody {
 		UpdatedAt:       res.UpdatedAt,
 		TrashedNotebook: res.TrashedNotebook,
 		CreatedBy:       res.CreatedBy,
+		Pinned:          res.Pinned,
 		Archived:        res.Archived,
 		Body:            res.Body,
 		TrashedFrom:     res.TrashedFrom,
@@ -5069,6 +5227,7 @@ func NewMoveResponseBody(res *notes.Note) *MoveResponseBody {
 		UpdatedAt:       res.UpdatedAt,
 		TrashedNotebook: res.TrashedNotebook,
 		CreatedBy:       res.CreatedBy,
+		Pinned:          res.Pinned,
 		Archived:        res.Archived,
 		Body:            res.Body,
 		TrashedFrom:     res.TrashedFrom,
@@ -5209,6 +5368,65 @@ func NewSetMarksResponseBody(res *notes.Note) *SetMarksResponseBody {
 		UpdatedAt:       res.UpdatedAt,
 		TrashedNotebook: res.TrashedNotebook,
 		CreatedBy:       res.CreatedBy,
+		Pinned:          res.Pinned,
+		Archived:        res.Archived,
+		Body:            res.Body,
+		Version:         res.Version,
+		TrashedFrom:     res.TrashedFrom,
+		ArchivedAt:      res.ArchivedAt,
+	}
+	if res.Tags != nil {
+		body.Tags = make([]string, len(res.Tags))
+		for i, val := range res.Tags {
+			body.Tags[i] = val
+		}
+	} else {
+		body.Tags = []string{}
+	}
+	if res.Marks != nil {
+		body.Marks = make([]string, len(res.Marks))
+		for i, val := range res.Marks {
+			body.Marks[i] = val
+		}
+	}
+	if res.Zenn != nil {
+		body.Zenn = marshalNotesZennArticleToZennArticleResponseBody(res.Zenn)
+	}
+	if res.TitleHighlights != nil {
+		body.TitleHighlights = make([]*TextRangeResponseBody, len(res.TitleHighlights))
+		for i, val := range res.TitleHighlights {
+			if val == nil {
+				body.TitleHighlights[i] = nil
+				continue
+			}
+			body.TitleHighlights[i] = marshalNotesTextRangeToTextRangeResponseBody(val)
+		}
+	}
+	if res.BodyHighlights != nil {
+		body.BodyHighlights = make([]*TextRangeResponseBody, len(res.BodyHighlights))
+		for i, val := range res.BodyHighlights {
+			if val == nil {
+				body.BodyHighlights[i] = nil
+				continue
+			}
+			body.BodyHighlights[i] = marshalNotesTextRangeToTextRangeResponseBody(val)
+		}
+	}
+	return body
+}
+
+// NewSetPinnedResponseBody builds the HTTP response body from the result of
+// the "set_pinned" endpoint of the "notes" service.
+func NewSetPinnedResponseBody(res *notes.Note) *SetPinnedResponseBody {
+	body := &SetPinnedResponseBody{
+		ID:              res.ID,
+		Notebook:        res.Notebook,
+		Title:           res.Title,
+		CreatedAt:       res.CreatedAt,
+		UpdatedAt:       res.UpdatedAt,
+		TrashedNotebook: res.TrashedNotebook,
+		CreatedBy:       res.CreatedBy,
+		Pinned:          res.Pinned,
 		Archived:        res.Archived,
 		Body:            res.Body,
 		Version:         res.Version,
@@ -6673,6 +6891,62 @@ func NewSetMarksUnauthorizedResponseBody(res *goa.ServiceError) *SetMarksUnautho
 // from the result of the "set_marks" endpoint of the "notes" service.
 func NewSetMarksVerificationRequiredResponseBody(res *goa.ServiceError) *SetMarksVerificationRequiredResponseBody {
 	body := &SetMarksVerificationRequiredResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewSetPinnedNotFoundResponseBody builds the HTTP response body from the
+// result of the "set_pinned" endpoint of the "notes" service.
+func NewSetPinnedNotFoundResponseBody(res *goa.ServiceError) *SetPinnedNotFoundResponseBody {
+	body := &SetPinnedNotFoundResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewSetPinnedBadRequestResponseBody builds the HTTP response body from the
+// result of the "set_pinned" endpoint of the "notes" service.
+func NewSetPinnedBadRequestResponseBody(res *goa.ServiceError) *SetPinnedBadRequestResponseBody {
+	body := &SetPinnedBadRequestResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewSetPinnedUnauthorizedResponseBody builds the HTTP response body from the
+// result of the "set_pinned" endpoint of the "notes" service.
+func NewSetPinnedUnauthorizedResponseBody(res *goa.ServiceError) *SetPinnedUnauthorizedResponseBody {
+	body := &SetPinnedUnauthorizedResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewSetPinnedVerificationRequiredResponseBody builds the HTTP response body
+// from the result of the "set_pinned" endpoint of the "notes" service.
+func NewSetPinnedVerificationRequiredResponseBody(res *goa.ServiceError) *SetPinnedVerificationRequiredResponseBody {
+	body := &SetPinnedVerificationRequiredResponseBody{
 		Name:      res.Name,
 		ID:        res.ID,
 		Message:   res.Message,
@@ -8479,6 +8753,18 @@ func NewSetMarksPayload(body *SetMarksRequestBody, id string, session *string) *
 	return v
 }
 
+// NewSetPinnedPayload builds a notes service set_pinned endpoint payload.
+func NewSetPinnedPayload(body *SetPinnedRequestBody, id string, session *string) *notes.SetPinnedPayload {
+	v := &notes.SetPinnedPayload{}
+	if body.Pinned != nil {
+		v.Pinned = *body.Pinned
+	}
+	v.ID = id
+	v.Session = session
+
+	return v
+}
+
 // NewArchiveNotesPayload builds a notes service archive_notes endpoint payload.
 func NewArchiveNotesPayload(body *ArchiveNotesRequestBody, session *string) *notes.ArchiveNotesPayload {
 	v := &notes.ArchiveNotesPayload{
@@ -9010,8 +9296,8 @@ func ValidateSetMarksRequestBody(body *SetMarksRequestBody) (err error) {
 		err = goa.MergeErrors(err, goa.InvalidLengthError("body.marks", body.Marks, len(body.Marks), 1, false))
 	}
 	for _, e := range body.Marks {
-		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "pin" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(e == "red" || e == "orange" || e == "yellow" || e == "green" || e == "blue" || e == "purple" || e == "gray" || e == "star" || e == "important" || e == "question" || e == "done" || e == "urgent" || e == "idea" || e == "wip" || e == "hold" || e == "dropped" || e == "reply" || e == "waiting" || e == "review" || e == "draft" || e == "bug" || e == "goal" || e == "schedule" || e == "recurring" || e == "release" || e == "experiment" || e == "discuss" || e == "reference" || e == "bookmark" || e == "approved" || e == "celebrate" || e == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.marks[*]", e, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 	}
 	return
@@ -9045,8 +9331,8 @@ func ValidateSaveMarkNamesRequestBody(body *SaveMarkNamesRequestBody) (err error
 		err = goa.MergeErrors(err, goa.MissingFieldError("names", "body"))
 	}
 	for k, v := range body.Names {
-		if !(k == "red" || k == "orange" || k == "yellow" || k == "green" || k == "blue" || k == "purple" || k == "gray" || k == "star" || k == "important" || k == "question" || k == "done" || k == "pin" || k == "urgent" || k == "idea" || k == "wip" || k == "hold" || k == "dropped" || k == "reply" || k == "waiting" || k == "review") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.names.key", k, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "pin", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review"}))
+		if !(k == "red" || k == "orange" || k == "yellow" || k == "green" || k == "blue" || k == "purple" || k == "gray" || k == "star" || k == "important" || k == "question" || k == "done" || k == "urgent" || k == "idea" || k == "wip" || k == "hold" || k == "dropped" || k == "reply" || k == "waiting" || k == "review" || k == "draft" || k == "bug" || k == "goal" || k == "schedule" || k == "recurring" || k == "release" || k == "experiment" || k == "discuss" || k == "reference" || k == "bookmark" || k == "approved" || k == "celebrate" || k == "link") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.names.key", k, []any{"red", "orange", "yellow", "green", "blue", "purple", "gray", "star", "important", "question", "done", "urgent", "idea", "wip", "hold", "dropped", "reply", "waiting", "review", "draft", "bug", "goal", "schedule", "recurring", "release", "experiment", "discuss", "reference", "bookmark", "approved", "celebrate", "link"}))
 		}
 		if utf8.RuneCountInString(v) > 40 {
 			err = goa.MergeErrors(err, goa.InvalidLengthError("body.names[key]", v, utf8.RuneCountInString(v), 40, false))

@@ -9,7 +9,7 @@ import (
 	gennotes "github.com/ikawaha/ebira/gen/notes"
 )
 
-// The notes with the pin mark come first in the lists of their notebook, and
+// The pinned notes come first in the lists of their notebook, and
 // move only among themselves; the others and the separators stay below them.
 func TestPinnedNotes(t *testing.T) {
 	svc, _ := newTestService(t)
@@ -32,7 +32,7 @@ func TestPinnedNotes(t *testing.T) {
 	}
 	check("start", "d c b a")
 	for _, id := range []string{"a", "b"} {
-		if _, err := svc.SetMarks(ctx, &gennotes.SetMarksPayload{ID: id, Marks: []string{"pin"}}); err != nil {
+		if _, err := svc.SetPinned(ctx, &gennotes.SetPinnedPayload{ID: id, Pinned: true}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -118,13 +118,35 @@ func TestPinnedNotes(t *testing.T) {
 
 	// Unpinned, a note goes back among the others by its key; pinned, it
 	// goes among the pinned notes.
-	if _, err := svc.SetMarks(ctx, &gennotes.SetMarksPayload{ID: "a", Marks: []string{}}); err != nil {
+	if _, err := svc.SetPinned(ctx, &gennotes.SetPinnedPayload{ID: "a", Pinned: false}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := svc.SetMarks(ctx, &gennotes.SetMarksPayload{ID: "d", Marks: []string{"pin"}}); err != nil {
+	if _, err := svc.SetPinned(ctx, &gennotes.SetPinnedPayload{ID: "d", Pinned: true}); err != nil {
 		t.Fatal(err)
 	}
 	check("pins changed", "d b |top e c |mid a")
+
+	// A pinned note keeps its marks, and its update time.
+	if _, err := svc.SetMarks(ctx, &gennotes.SetMarksPayload{ID: "d", Marks: []string{"bug"}}); err != nil {
+		t.Fatal(err)
+	}
+	n, err := svc.Get(ctx, &gennotes.GetPayload{ID: "d"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n.Pinned == nil || !*n.Pinned || !slices.Equal(n.Marks, []string{"bug"}) || n.UpdatedAt != "2026-10-01T09:03:00.000Z" {
+		t.Errorf("d = pinned %v, marks %v, updated %s", n.Pinned, n.Marks, n.UpdatedAt)
+	}
+	check("marked", "d b |top e c |mid a")
+	if _, err := svc.SetMarks(ctx, &gennotes.SetMarksPayload{ID: "d", Marks: []string{"pin"}}); errorName(err) != "bad_request" {
+		t.Errorf("the pin mark: %v", err)
+	}
+	if err := svc.Delete(ctx, &gennotes.DeletePayload{ID: "c"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.SetPinned(ctx, &gennotes.SetPinnedPayload{ID: "c", Pinned: true}); errorName(err) != "bad_request" {
+		t.Errorf("pinned in the trash: %v", err)
+	}
 }
 
 func ids(notes []*gennotes.NoteSummary) []string {
