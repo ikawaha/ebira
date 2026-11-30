@@ -781,18 +781,31 @@ paths:
                                 ceremony: Dolorum pariatur necessitatibus occaecati magnam.
                                 options: Maxime atque dolor ex saepe a consequatur.
                 "403":
-                    description: 'verification_required: Without a token: the session is missing, or not signed in with a passkey recently'
+                    description: |-
+                        forbidden: The token is unknown, used or expired
+
+                        verification_required: Without a token: the session is missing, or not signed in with a passkey recently
                     content:
                         application/vnd.goa.error:
                             schema:
                                 $ref: '#/components/schemas/Error'
-                            example:
-                                fault: false
-                                id: 123abc
-                                message: parameter 'p' must be an integer
-                                name: verification_required
-                                temporary: false
-                                timeout: false
+                            examples:
+                                forbidden:
+                                    value:
+                                        fault: false
+                                        id: 123abc
+                                        message: parameter 'p' must be an integer
+                                        name: forbidden
+                                        temporary: false
+                                        timeout: false
+                                verification_required:
+                                    value:
+                                        fault: false
+                                        id: 123abc
+                                        message: parameter 'p' must be an integer
+                                        name: verification_required
+                                        temporary: false
+                                        timeout: false
     /auth/passkey/register/finish:
         post:
             tags:
@@ -1245,18 +1258,31 @@ paths:
                                 temporary: false
                                 timeout: false
                 "403":
-                    description: 'verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again'
+                    description: |-
+                        forbidden: The caller is not a person
+
+                        verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again
                     content:
                         application/vnd.goa.error:
                             schema:
                                 $ref: '#/components/schemas/Error'
-                            example:
-                                fault: false
-                                id: 123abc
-                                message: parameter 'p' must be an integer
-                                name: verification_required
-                                temporary: false
-                                timeout: false
+                            examples:
+                                forbidden:
+                                    value:
+                                        fault: false
+                                        id: 123abc
+                                        message: parameter 'p' must be an integer
+                                        name: forbidden
+                                        temporary: false
+                                        timeout: false
+                                verification_required:
+                                    value:
+                                        fault: false
+                                        id: 123abc
+                                        message: parameter 'p' must be an integer
+                                        name: verification_required
+                                        temporary: false
+                                        timeout: false
             security:
                 - session_cookie_ebira_session: []
     /guide:
@@ -5437,18 +5463,31 @@ paths:
                                 temporary: false
                                 timeout: false
                 "403":
-                    description: 'verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again'
+                    description: |-
+                        forbidden: The settings change the commands that print the API keys, which this server does not let them (key_commands)
+
+                        verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again
                     content:
                         application/vnd.goa.error:
                             schema:
                                 $ref: '#/components/schemas/Error'
-                            example:
-                                fault: false
-                                id: 123abc
-                                message: parameter 'p' must be an integer
-                                name: verification_required
-                                temporary: false
-                                timeout: false
+                            examples:
+                                forbidden:
+                                    value:
+                                        fault: false
+                                        id: 123abc
+                                        message: parameter 'p' must be an integer
+                                        name: forbidden
+                                        temporary: false
+                                        timeout: false
+                                verification_required:
+                                    value:
+                                        fault: false
+                                        id: 123abc
+                                        message: parameter 'p' must be an integer
+                                        name: verification_required
+                                        temporary: false
+                                        timeout: false
                 "412":
                     description: 'precondition_failed: The settings were changed since they were read'
                     content:
@@ -6015,18 +6054,31 @@ paths:
                                 temporary: false
                                 timeout: false
                 "403":
-                    description: 'verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again'
+                    description: |-
+                        forbidden: The note is no longer in a notebook of the collab kind
+
+                        verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again
                     content:
                         application/vnd.goa.error:
                             schema:
                                 $ref: '#/components/schemas/Error'
-                            example:
-                                fault: false
-                                id: 123abc
-                                message: parameter 'p' must be an integer
-                                name: verification_required
-                                temporary: false
-                                timeout: false
+                            examples:
+                                forbidden:
+                                    value:
+                                        fault: false
+                                        id: 123abc
+                                        message: parameter 'p' must be an integer
+                                        name: forbidden
+                                        temporary: false
+                                        timeout: false
+                                verification_required:
+                                    value:
+                                        fault: false
+                                        id: 123abc
+                                        message: parameter 'p' must be an integer
+                                        name: verification_required
+                                        temporary: false
+                                        timeout: false
                 "404":
                     description: 'not_found: The URL is unknown, used or expired, or the note does not exist or is hidden from AI clients'
                     content:

@@ -24,7 +24,7 @@ THE SOFTWARE.
 
 ------------------------------------------------------------------------
 
-@codemirror/commands 6.11.1 (MIT)
+@codemirror/commands 6.11.2 (MIT)
 
 MIT License
 
@@ -388,7 +388,7 @@ THE SOFTWARE.
 
 ------------------------------------------------------------------------
 
-@codemirror/view 6.43.15 (MIT)
+@codemirror/view 6.44.2 (MIT)
 
 MIT License
 

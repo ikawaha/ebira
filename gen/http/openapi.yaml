@@ -512,15 +512,18 @@ paths:
                             - ceremony
                             - options
                 "403":
-                    description: 'verification_required: Without a token: the session is missing, or not signed in with a passkey recently'
+                    description: |-
+                        forbidden: The token is unknown, used or expired
+
+                        verification_required: Without a token: the session is missing, or not signed in with a passkey recently
                     schema:
-                        $ref: '#/definitions/AuthRegisterBeginVerificationRequiredResponseBody'
+                        $ref: '#/definitions/AuthRegisterBeginForbiddenResponseBody'
                     examples:
                         application/vnd.goa.error:
                             fault: false
                             id: 123abc
                             message: parameter 'p' must be an integer
-                            name: verification_required
+                            name: forbidden
                             temporary: false
                             timeout: false
             schemes:
@@ -864,15 +867,18 @@ paths:
                             temporary: false
                             timeout: false
                 "403":
-                    description: 'verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again'
+                    description: |-
+                        forbidden: The caller is not a person
+
+                        verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again
                     schema:
-                        $ref: '#/definitions/NotesGitSyncVerificationRequiredResponseBody'
+                        $ref: '#/definitions/NotesGitSyncForbiddenResponseBody'
                     examples:
                         application/vnd.goa.error:
                             fault: false
                             id: 123abc
                             message: parameter 'p' must be an integer
-                            name: verification_required
+                            name: forbidden
                             temporary: false
                             timeout: false
             schemes:
@@ -3662,15 +3668,18 @@ paths:
                             temporary: false
                             timeout: false
                 "403":
-                    description: 'verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again'
+                    description: |-
+                        forbidden: The settings change the commands that print the API keys, which this server does not let them (key_commands)
+
+                        verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again
                     schema:
-                        $ref: '#/definitions/NotesSaveSettingsVerificationRequiredResponseBody'
+                        $ref: '#/definitions/NotesSaveSettingsForbiddenResponseBody'
                     examples:
                         application/vnd.goa.error:
                             fault: false
                             id: 123abc
                             message: parameter 'p' must be an integer
-                            name: verification_required
+                            name: forbidden
                             temporary: false
                             timeout: false
                 "412":
@@ -4138,15 +4147,18 @@ paths:
                             temporary: false
                             timeout: false
                 "403":
-                    description: 'verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again'
+                    description: |-
+                        forbidden: The note is no longer in a notebook of the collab kind
+
+                        verification_required: An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again
                     schema:
-                        $ref: '#/definitions/NotesUploadAiFileVerificationRequiredResponseBody'
+                        $ref: '#/definitions/NotesUploadAiFileForbiddenResponseBody'
                     examples:
                         application/vnd.goa.error:
                             fault: false
                             id: 123abc
                             message: parameter 'p' must be an integer
-                            name: verification_required
+                            name: forbidden
                             temporary: false
                             timeout: false
                 "404":
