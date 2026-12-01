@@ -903,7 +903,7 @@ func (m *Model) moveNote(delta int) tea.Cmd {
 	}
 }
 
-// pinned reports whether note n has the pin mark, which puts it first in
+// pinned reports whether note n is pinned, which puts it first in
 // the lists of its notebook.
 func pinned(n *gennotes.NoteSummary) bool { return n.Pinned != nil && *n.Pinned }
 
