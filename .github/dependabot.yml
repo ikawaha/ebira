@@ -2,7 +2,8 @@
 # pull request for each ecosystem; a major one comes alone.
 #
 # Some need a hand before they merge, as CI checks what is generated:
-# - Goa (goa.design/...), in a pull request of its own: run
+# - Goa (goa.design/..., with Goa-AI) and the Goa plugins of
+#   github.com/ikawaha/goaaiplugins, in a pull request of their own: run
 #   go run goa.design/goa/v3/cmd/goa gen github.com/ikawaha/ebira/design
 #   and commit gen/.
 # - CodeMirror (npm): run npm ci && npm run build in
@@ -25,12 +26,14 @@ updates:
       goa:
         patterns:
           - "goa.design/*"
+          - "github.com/ikawaha/goaaiplugins"
       go:
         update-types: [minor, patch]
-        # Goa may be pulled in here by an update of Goa-AI; keep it in the
-        # goa group, as it needs gen/ regenerated.
+        # Goa may be pulled in here by an update of Goa-AI; keep it, and the
+        # Goa plugins, in the goa group, as they need gen/ regenerated.
         exclude-patterns:
           - "goa.design/*"
+          - "github.com/ikawaha/goaaiplugins"
 
   - package-ecosystem: gomod
     directory: /apps/desktop
