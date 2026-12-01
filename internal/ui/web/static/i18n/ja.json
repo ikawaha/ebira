@@ -40,7 +40,7 @@
   "conflictOverwrite": "自分の編集で上書きする",
   "conflictReload": "外の変更を読み直す（編集を捨てる）",
   "createdAt": "作成 {time}",
-  "createdByAI": "AI が作成",
+  "createdByAI": "AI",
   "deletePermanently": "完全に削除",
   "deletedWhileEditing": "このノートは外で削除されました。内容を残すには、本文をコピーしてから新しいノートとして作ってください。",
   "dragToReorder": "ドラッグで並べ替え、Trash に落とすとゴミ箱へ",
