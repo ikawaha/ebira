@@ -40,7 +40,7 @@
   "conflictOverwrite": "Overwrite with my edits",
   "conflictReload": "Reload the other changes (discard my edits)",
   "createdAt": "Created {time}",
-  "createdByAI": "Created by AI",
+  "createdByAI": "AI",
   "deletePermanently": "Delete permanently",
   "deletedWhileEditing": "This note was deleted elsewhere. To keep its content, copy the body and create a new note with it.",
   "dragToReorder": "Drag to reorder, or onto the trash",
