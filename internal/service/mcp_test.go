@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	mcpnotessvr "github.com/ikawaha/ebira/gen/jsonrpc/mcp_notes/server"
 	mcpnotes "github.com/ikawaha/ebira/gen/mcp_notes"
 	gennotes "github.com/ikawaha/ebira/gen/notes"
+	"github.com/ikawaha/ebira/internal/mcpstream"
 )
 
 // TestMCPInstructions guards the instructions that the MCP server returns in
@@ -190,7 +192,9 @@ func TestMCPListen(t *testing.T) {
 	mcpnotessvr.Mount(mux, mcpnotessvr.New(endpoints, mux, goahttp.RequestDecoder, goahttp.ResponseEncoder, func(_ context.Context, _ http.ResponseWriter, err error) {
 		t.Error(err)
 	}))
-	srv := httptest.NewServer(mux)
+	// As the server does, keep the listen stream alive, here often enough to
+	// see comments while it is held open.
+	srv := httptest.NewServer(mcpstream.KeepAlive(mux, 20*time.Millisecond))
 	defer srv.Close()
 	post := func(method, params string) *http.Response {
 		t.Helper()
@@ -229,12 +233,15 @@ func TestMCPListen(t *testing.T) {
 	res = post("subscriptions/listen", `"notifications":{"toolsListChanged":true},`)
 	defer res.Body.Close()
 	lines := make(chan string)
+	var comments atomic.Int32
 	go func() {
 		defer close(lines)
 		sc := bufio.NewScanner(res.Body)
 		for sc.Scan() {
 			if data, ok := strings.CutPrefix(sc.Text(), "data: "); ok {
 				lines <- data
+			} else if strings.HasPrefix(sc.Text(), ":") {
+				comments.Add(1)
 			}
 		}
 	}()
@@ -254,6 +261,9 @@ func TestMCPListen(t *testing.T) {
 	case line := <-lines:
 		t.Fatalf("got %s before the server closed, want the stream held open", line)
 	case <-time.After(100 * time.Millisecond):
+	}
+	if comments.Load() == 0 {
+		t.Error("no keepalive comment on the held stream, want some so that clients do not time it out")
 	}
 
 	svc.Close() // as the server does when it shuts down

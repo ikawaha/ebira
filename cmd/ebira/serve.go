@@ -33,6 +33,7 @@ import (
 	"github.com/ikawaha/ebira/internal/history"
 	"github.com/ikawaha/ebira/internal/httpguard"
 	"github.com/ikawaha/ebira/internal/index"
+	"github.com/ikawaha/ebira/internal/mcpstream"
 	"github.com/ikawaha/ebira/internal/service"
 	"github.com/ikawaha/ebira/internal/store"
 	"github.com/ikawaha/ebira/internal/ui/web"
@@ -376,7 +377,7 @@ func runServe(args []string) error {
 	root.Handle("GET /{$}", ui)
 	root.Handle("GET "+web.AssetsPrefix, ui)
 	root.Handle(web.LegacyPrefix, http.RedirectHandler(web.Prefix, http.StatusMovedPermanently))
-	root.Handle("/", withBaseURL(mux))
+	root.Handle("/", withBaseURL(mcpstream.KeepAlive(mux, mcpstream.Interval)))
 
 	ln, err := net.Listen("tcp", *addr)
 	if err != nil {
