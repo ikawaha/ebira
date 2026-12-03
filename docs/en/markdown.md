@@ -35,7 +35,7 @@ func main() {
 }
 ```
 
-In the preview, the bar above a code block, with its language and number of lines, folds and unfolds it. A folded block opens when you go to a match inside it.
+In the preview, the bar above a code block, with its language and number of lines, folds and unfolds it. A folded block opens when you go to a match inside it. The copy button that shows at the right end of the bar when you point at the block copies its code.
 
 A `diff` (or `patch`) code block shows the lines added on green and the lines deleted on red.
 
