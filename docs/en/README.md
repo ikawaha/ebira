@@ -50,4 +50,4 @@ These pages are also the guide that ebira puts in a new notes directory, as a no
 ## Terminal
 
 - [TUI](tui.md): the notes in the terminal, and its keys
-- [Commands](cli.md): the commands, the flags of the server, and importing Markdown
+- [Commands](cli.md): the commands, the flags of the server, the commands that read notes, and importing Markdown

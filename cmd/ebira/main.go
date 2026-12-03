@@ -106,6 +106,12 @@ const usage = `usage:
   ebira files check [flags]     list the unused files of notes, images and attachments, and the
                                 broken references to files (-delete deletes the unused ones)
   ebira import [flags] path...  import Markdown files, and the images they refer to, as notes
+  ebira search [flags] query... search the notes, as AI clients see them through MCP (-private,
+                                from a terminal, reads as a person); -json prints JSON for scripts.
+                                The flags come before the query; put -- before a query that starts
+                                with a minus
+  ebira list [flags]            list the notes of a notebook or a tag in their order (-q narrows
+                                it); the flags of search. Neither starts the server
   ebira sync [flags]            sync the notes with their git repository: commit, merge the
                                 upstream branch and push
   ebira auth passkey [flags]    register a passkey for the web UI, through a one-time URL
@@ -178,6 +184,10 @@ func run(args []string) error {
 			return runAuth(args[1:])
 		case "mcp":
 			return runMCP(args[1:])
+		case "search":
+			return runSearch(args[1:])
+		case "list":
+			return runList(args[1:])
 		}
 	}
 	return runTUI(args)
