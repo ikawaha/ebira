@@ -9,6 +9,8 @@ tags: [guide, terminal]
 | `ebira server start` / `stop` / `restart` / `status` | 裏のサーバーを操作する。`restart` は動いていたときのフラグを引き継ぐ |
 | `ebira serve` | サーバーを前面で動かす |
 | `ebira import [-notebook ID] [-force] [-dry-run] パス…` | Markdown のファイルと、それが参照する画像をノートとして取り込む |
+| `ebira search [-json] [-body] [-notebook ID] 検索語…` | ノートを探す（下の「ノートを探すコマンド」） |
+| `ebira list [-json] [-body] [-notebook ID] [-tag 名前] [-q 検索語]` | ノートブックやタグのノートを、その並びのまま一覧にする |
 | `ebira files check [-delete]` | 使われていない画像やファイルと、切れた参照を探す |
 | `ebira sync [-remote URL]` | git と同期する（コミット、上流のブランチのマージ、push）。`-remote` で先にリポジトリにつなぐ（[同期](sync.md)） |
 | `ebira auth passkey [-no-open]` | パスキーを、使い捨ての URL で登録する（[パスキー](passkey.md)） |
@@ -34,6 +36,23 @@ tags: [guide, terminal]
 | `-auth` | 設定ファイルの `auth`、無ければ `none` | `none` か、パスキーでログインした Web UI だけをあなたとして扱う `passkey` |
 
 フラグの既定値は設定ファイルで決められます（[設定](settings.md)）。
+
+## ノートを探すコマンド
+
+`ebira search` と `ebira list` は、端末やスクリプトからノートを読みます。サーバーは起動しないので、動いていなければエラー（終了コード 1）で終わります。
+
+```sh
+ebira search 'tag:pr-14381 head'
+ebira search -json -body -notebook review 'tag:pr-14381'
+ebira list -notebook review -q '-tag:done'
+```
+
+- 検索語は Web UI と同じ書き方です（[検索の書き方](search.md)）。フラグは検索語より前に書きます。マイナスで始まる検索語の前には `--` を置きます（`ebira search -- -tag:done memo`）。
+- `search` は一致の良い順に `-limit`（既定 20、200 まで）件、`list` はノートブックの並び（手で決めた順など）のまま全部を出します。`-notebook` で探すと、サブのノートブックも含めます。
+- ふつうは、ノートごとに ID・更新日時・ノートブック・題名・タグを 1 行に出します。`-body` を付けると本文も出します。
+- `-json` を付けると、ノートの JSON の配列を出します（`id`・`notebook`・`title`・`tags`・`marks`・`updated_at` など。`-body` なら `body` も）。見つからなければ `[]` を出して終了コード 0 で終わります。
+- 見える範囲は、AI が MCP で読むときと同じです。private のノートブックのノートと、drop のノートブック（ふつうは Inbox）のノートは出ません。シェルを使える AI がこのコマンドを使っても、MCP より多くは読めません。
+- `-private` を付けると、あなたとして読み、private と drop のノートも出します。端末から実行したときだけ使え、スクリプトや AI のシェルからは断ります。`auth: passkey` なら、Web UI での承認を求めます。端末を装う AI までは防げないので、AI に任せる作業では付けないでください。
 
 ## Markdown を取り込む
 
