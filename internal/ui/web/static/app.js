@@ -3141,6 +3141,17 @@ function openMarkMenu(n, at, e) {
     sep();
     item(t("separatorInsertAbove"), () => insertSeparatorAbove(n));
   }
+  // From the list, the notes go to the other notebooks of their family: the
+  // parent and its sub notebooks.
+  const family = inList ? moveFamily(notes) : [];
+  if (family.length) {
+    sep();
+    m.append(el("div", "menu-label", t("moveToFamily")));
+    for (const nb of family) {
+      const label = (nb.parent ? "↳ " + nb.name : nb.name) + (nb.archived ? " " + ARCHIVE_ICON : "");
+      item(label, () => (notes.length > 1 ? moveNotesTo(ids, nb.id) : moveNoteTo(n.id, nb.id)));
+    }
+  }
   // Where the note goes, as icons in a row: the archive (but for a note in
   // a notebook there, which goes in and out with it) and the trash.
   if (inList) {
@@ -5508,6 +5519,22 @@ function moveSelect(pick) {
     if (nb) pick(nb);
   });
   return sel;
+}
+
+// moveFamily returns the notebooks of the family of notes, a parent and its
+// sub notebooks, to move them to from the menu of the list: those the notes
+// are not all in already. The notes are to be out of the trash and of one
+// family, with a sub notebook in it; notebooks are kept out as in
+// moveSelect.
+function moveFamily(notes) {
+  const top = (id) => parentOf(id) || id;
+  if (!notes.length || notes.some((x) => x.notebook === "trash")) return [];
+  const root = top(notes[0].notebook);
+  if (notes.some((x) => top(x.notebook) !== root)) return [];
+  const members = state.notebooks.filter((nb) => (nb.id === root || nb.parent === root) &&
+    !(nb.archived && (!nb.parent || isArchived(nb.parent))));
+  if (!members.some((nb) => nb.parent)) return [];
+  return members.filter((nb) => !notes.every((x) => x.notebook === nb.id));
 }
 
 // Undo of the operations on notes and notebooks: after one, a bar offers to
