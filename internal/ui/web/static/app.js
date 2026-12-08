@@ -3146,9 +3146,8 @@ function openMarkMenu(n, at, e) {
   const family = inList ? moveFamily(notes) : [];
   if (family.length) {
     sep();
-    m.append(el("div", "menu-label", t("moveToFamily")));
     for (const nb of family) {
-      const label = (nb.parent ? "↳ " + nb.name : nb.name) + (nb.archived ? " " + ARCHIVE_ICON : "");
+      const label = t("moveToFamily", { name: nb.name }) + (nb.archived ? " " + ARCHIVE_ICON : "");
       item(label, () => (notes.length > 1 ? moveNotesTo(ids, nb.id) : moveNoteTo(n.id, nb.id)));
     }
   }
