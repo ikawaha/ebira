@@ -304,6 +304,8 @@ body.resizing { cursor: col-resize; user-select: none; }
 .mark-grid .mark-unmark svg { width: 18px; height: 18px; }
 .mark-grid .mark-unmark:disabled { opacity: .35; cursor: default; }
 .mark-menu .mark-none { text-align: left; }
+.mark-menu .move-item { display: flex; align-items: center; gap: 8px; }
+.mark-menu .move-item svg { margin: 0; color: var(--fg-muted); }
 .mark-actions { display: flex; gap: 4px; padding: 2px 0; }
 /* The image viewer: an image over the page, fit to the window or at its
    size in the pixels of the screen, to scroll. */
