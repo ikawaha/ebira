@@ -26,7 +26,7 @@ A notebook can hold sub notebooks, one level deep ("New sub notebook…" in its 
 ## Moving
 
 - Drag a note onto a notebook in the side column to move it there, onto the archive to put it there, or onto the Trash to delete it. Notebook rows can be dropped the same way.
-- In a notebook with sub notebooks, "Move to <notebook>" in the right-click menu of a note in the list moves it to the parent or another sub notebook.
+- In a notebook with sub notebooks, choosing a notebook marked with a folder and an arrow in the right-click menu of a note in the list moves the note to the parent or another sub notebook.
 - Click with ⌘ (Ctrl) to choose more notes, or with Shift for a range, to move them together. A right click on one of them opens a menu whose marks, archive and trash are for all of them.
 
 ## Archive
