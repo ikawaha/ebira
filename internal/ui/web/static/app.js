@@ -1047,6 +1047,8 @@ const KIND_SVG = {
   folder: ["M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"],
   // A folder with an arrow into it: to move a note to a notebook.
   moveTo: ["M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z", "M8.5 13.25h6.5", "M12.5 10.75l2.5 2.5-2.5 2.5"],
+  // A folder with an arrow up out of it: to move a note up to the parent.
+  moveUp: ["M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z", "M12 16.5v-6", "M9.5 13l2.5-2.5 2.5 2.5"],
   up: ["M12 19V6", "M6.5 11.5L12 6l5.5 5.5"],
   down: ["M12 5v13", "M6.5 12.5L12 18l5.5-5.5"],
   // The mark of a sub notebook that opens in the list, turned down when open.
@@ -3144,14 +3146,14 @@ function openMarkMenu(n, at, e) {
     item(t("separatorInsertAbove"), () => insertSeparatorAbove(n));
   }
   // From the list, the notes go to the other notebooks of their family: the
-  // parent and its sub notebooks. The icon tells the move; the title and the
-  // label say it in words.
+  // parent and its sub notebooks. The icon tells the move, up to the parent
+  // or across to a sub notebook; the title and the label say it in words.
   const family = inList ? moveFamily(notes) : [];
   if (family.length) {
     sep();
     for (const nb of family) {
-      const label = t("moveToFamily", { name: nb.name });
-      const b = button(kindSVG("moveTo"), () => {
+      const label = t(nb.parent ? "moveToFamily" : "moveToParent", { name: nb.name });
+      const b = button(kindSVG(nb.parent ? "moveTo" : "moveUp"), () => {
         closeMarkMenu();
         if (notes.length > 1) moveNotesTo(ids, nb.id);
         else moveNoteTo(n.id, nb.id);

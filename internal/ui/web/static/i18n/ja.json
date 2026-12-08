@@ -499,6 +499,7 @@
   "statusLive": "接続中",
   "statusOffline": "切断",
   "moveToFamily": "{name} へ移す",
+  "moveToParent": "{name}（親）へ移す",
   "moveTo": "ノートブックへ移す…",
   "moveToTitle": "ノートをゴミ箱から出して、ノートブックへ移す",
   "confirmMovePrivate": "「{title}」は private のノートブックにあったノートです。{notebook} へ移すと AI が読めるようになります。移しますか？",
