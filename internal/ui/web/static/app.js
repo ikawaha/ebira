@@ -829,8 +829,88 @@ marked.use({
       if (tok.lang === "mermaid") return placeholder("div", "mermaid", tok.text) + "\n";
       return false;
     },
+    // The boxes of task lists carry a class, so that they are told apart from
+    // the inputs of raw HTML in a note (see enableTasks).
+    checkbox: ({ checked }) => `<input class="task" ${checked ? 'checked="" ' : ""}disabled="" type="checkbox"> `,
   },
 });
+
+// Task lists. A box of a task list can be checked in the preview: the note
+// is saved with the mark in its source changed, [ ] to [x] and back.
+
+// TASK_LINE matches the start of an item of a task list, in quotes too; its
+// first group is what comes before the brackets, its second the mark.
+const TASK_LINE = /^((?:[ \t]*>)*[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+)\[([ xX])\](?= +\S)/;
+// TASK_FENCE matches the line opening or closing a fenced code block.
+const TASK_FENCE = /^(?:[ \t]*>)*[ \t]*(`{3,}|~{3,})/;
+
+// taskMarks returns the marks of the task lists of a body in order: at is the
+// offset of the mark between the brackets, and checked tells whether it is x.
+// Fenced code blocks are skipped; a body the renderer reads otherwise is found
+// out by enableTasks, which compares the marks with the boxes drawn.
+function taskMarks(body) {
+  const marks = [];
+  let fence = null;
+  let pos = 0;
+  for (const line of body.split("\n")) {
+    const f = TASK_FENCE.exec(line);
+    if (fence) {
+      if (f && f[1][0] === fence[0] && f[1].length >= fence.length && !line.slice(f[0].length).trim()) fence = null;
+    } else if (f) {
+      fence = f[1];
+    } else {
+      const m = TASK_LINE.exec(line);
+      if (m) marks.push({ at: pos + m[1].length + 1, checked: m[2] !== " " });
+    }
+    pos += line.length + 1;
+  }
+  return marks;
+}
+
+// enableTasks lets the boxes of the task lists in a rendered body be checked,
+// calling toggle with the offset of the mark in the body and the new state.
+// When the boxes and the marks of the source do not pair up, such as with
+// boxes of raw HTML in the note, none can be checked.
+function enableTasks(el, body, toggle) {
+  const inputs = el.querySelectorAll('input[type="checkbox" i]');
+  const boxes = [...el.querySelectorAll("input.task")];
+  const marks = taskMarks(body);
+  if (!boxes.length || boxes.length !== inputs.length || boxes.length !== marks.length) return;
+  if (boxes.some((b, i) => b.checked !== marks[i].checked)) return;
+  boxes.forEach((b, i) => {
+    b.disabled = false;
+    b.addEventListener("change", () => toggle(marks[i].at, b.checked));
+  });
+}
+
+// setTask returns the body with the mark at the offset set to checked, or null
+// when the offset holds no mark of a task.
+function setTask(body, at, checked) {
+  if (body[at - 1] !== "[" || body[at + 1] !== "]" || !/[ xX]/.test(body[at] ?? "")) return null;
+  return body.slice(0, at) + (checked ? "x" : " ") + body.slice(at + 1);
+}
+
+// Checking boxes one after another saves the note in turn, each with the
+// version the one before left.
+let taskSaves = Promise.resolve();
+
+// toggleTask saves the note n, shown in the preview, with a box checked or not.
+function toggleTask(n, at, checked) {
+  taskSaves = taskSaves.then(async () => {
+    const body = setTask(n.body || "", at, checked);
+    if (body === null) {
+      loadNote();
+      return;
+    }
+    try {
+      const saved = await api(noteURL(n.id), { method: "PATCH", body: { body }, ifMatch: n.version });
+      n.body = body;
+      n.version = saved.version;
+    } catch (e) {
+      actionFailed(e);
+    }
+  });
+}
 
 // loadScript loads a vendored script once.
 const loaded = {};
@@ -3024,6 +3104,7 @@ async function loadNote() {
   const body = el("div", "body");
   renderBody(body, n.body || "", n.body_highlights);
   addSectionCopy(body, n.body || "");
+  if (n.notebook !== "trash") enableTasks(body, n.body || "", (at, checked) => toggleTask(n, at, checked));
   addCodeFolds(body, n.id);
   const title = el("h2", "", ...noteMarks(n), highlighted(n.title || t("untitled"), n.title_highlights));
   if (n.title) {
@@ -4736,7 +4817,14 @@ function togglePreview() {
   const ed = state.editing;
   const f = ed.elems;
   ed.preview = !ed.preview;
-  if (ed.preview) renderBody(f.rendered, ed.view.state.doc.toString(), null);
+  if (ed.preview) {
+    renderBody(f.rendered, ed.view.state.doc.toString(), null);
+    // A box checked here changes the body being edited, which is saved later.
+    enableTasks(f.rendered, ed.view.state.doc.toString(), (at, checked) => {
+      if (setTask(ed.view.state.doc.toString(), at, checked) === null) return;
+      ed.view.dispatch({ changes: { from: at, to: at + 1, insert: checked ? "x" : " " } });
+    });
+  }
   f.body.hidden = ed.preview;
   f.rendered.hidden = !ed.preview;
   f.toggle.textContent = t(ed.preview ? "editBody" : "preview");

@@ -16,6 +16,8 @@ The number of `#` is the level of a heading. Hover over a heading to see a copy 
 - [x] Done
 - [ ] To do
 
+In the preview, click a box to check or uncheck it. The `[ ]` or `[x]` in the body changes and the note is saved. In the preview of the editor, a click changes the body being edited, which is saved when you save the note.
+
 ## Tables
 
 | Written | Shown |
