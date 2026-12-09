@@ -16,6 +16,7 @@ tags: [guide, terminal]
 | `ebira auth passkey [-no-open]` | パスキーを、使い捨ての URL で登録する（[パスキー](passkey.md)） |
 | `ebira auth reset [-yes]` | パスキーをすべて消し、すべてのセッションを終える（パスキーを無くしたときなど） |
 | `ebira mcp add` | Claude Code に MCP のサーバーとして登録する（[AI と使う](ai.md)） |
+| `ebira raycast` | Raycast に ebira の拡張を読み込む（macOS。下の「Raycast から使う」） |
 | `ebira version` | 版を出す（作ったコミットと、`ebira server status` がサーバーについて出すビルド） |
 
 どのコマンドも `-h` で使い方が出ます。サーバーは、ノートのディレクトリごとに 1 つだけ動き、TUI・Web UI・MCP が共有します。
@@ -53,6 +54,15 @@ ebira list -notebook review -q '-tag:done'
 - `-json` を付けると、ノートの JSON の配列を出します（`id`・`notebook`・`title`・`tags`・`marks`・`updated_at` など。`-body` なら `body` も）。見つからなければ `[]` を出して終了コード 0 で終わります。
 - 見える範囲は、AI が MCP で読むときと同じです。private のノートブックのノートと、drop のノートブック（ふつうは Inbox）のノートは出ません。シェルを使える AI がこのコマンドを使っても、MCP より多くは読めません。
 - `-private` を付けると、あなたとして読み、private と drop のノートも出します。端末から実行したときだけ使え、スクリプトや AI のシェルからは断ります。`auth: passkey` なら、Web UI での承認を求めます。端末を装う AI までは防げないので、AI に任せる作業では付けないでください。
+
+## Raycast から使う
+
+macOS の [Raycast](https://www.raycast.com/) から、ノートを探したり書き留めたりできます。`ebira raycast` が、ebira の拡張を Raycast に読み込みます（Node.js 22 以上が要ります。ebira を更新したら、もう一度実行します）。
+
+- **Search Notes**: Web UI の検索欄と同じ書き方でノートを探します。何も打たなければ、最近更新したノートを出します。選んだノートは右に出ます。Enter で Web UI で開き、⌘⇧C で Markdown として、⌘⇧L でリンクを、⌘⇧M で Markdown のリンクをコピーします。
+- **Quick Note**: 題名・本文・タグを書いて、Inbox（か選んだノートブック）にノートを作ります。
+
+拡張は、動いているサーバー（`ebira server start` か `ebira web`）の REST API を呼びます。サーバーのアドレスは `ebira raycast` が書き込み、Raycast の拡張の設定で変えられます。使えるのは `auth: none` のサーバーだけで、private のノートブックのノートも出ます（Web UI と同じく、あなたの操作として扱うため）。`auth: passkey` のサーバーでは、使えないと出ます。
 
 ## Markdown を取り込む
 

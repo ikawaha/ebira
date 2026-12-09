@@ -118,6 +118,8 @@ const usage = `usage:
   ebira auth reset [flags]      remove the passkeys and end every session, such as when they are lost
   ebira mcp add [flags]         register ebira as an MCP server of Claude Code (-print shows the
                                 command and the settings of other clients)
+  ebira raycast [flags]         import the extension of ebira into Raycast (macOS): Search Notes
+                                and Quick Note, for a server of auth: none; it needs Node.js 22
   ebira version                 show the version of this ebira: the commit it was built from and
                                 the build, which ebira server status shows for the server
 
@@ -188,6 +190,8 @@ func run(args []string) error {
 			return runSearch(args[1:])
 		case "list":
 			return runList(args[1:])
+		case "raycast":
+			return runRaycast(args[1:])
 		}
 	}
 	return runTUI(args)
