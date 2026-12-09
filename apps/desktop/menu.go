@@ -376,7 +376,7 @@ func (s *shell) appMenu() *application.Menu {
 	}
 
 	help := menu.AddSubmenu("Help")
-	n.add(help.Add("ebira Guide").OnClick(on(func() { s.call("openGuide") })), always)
+	n.add(help.Add("User Guide").OnClick(on(func() { s.call("openGuide") })), always)
 	n.add(help.Add("How to Search").OnClick(on(func() { s.call("searchHelp") })), always)
 	n.add(help.Add("Add the Guide").OnClick(on(func() { s.call("addGuide") })), always)
 	n.add(help.Add("Connect AI (MCP)…").OnClick(on(func() { s.call("connectAI") })), always)

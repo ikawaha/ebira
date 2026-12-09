@@ -282,8 +282,15 @@ func TestIsNew(t *testing.T) {
 
 func TestNames(t *testing.T) {
 	names := Names()
-	if len(names) != len(Langs()) {
-		t.Fatalf("Names() = %q, want one for each of %q", names, Langs())
+	if len(names) < len(Langs()) {
+		t.Fatalf("Names() = %q, want one for each of %q at least", names, Langs())
+	}
+	// The names the guide had before are kept, so that the guides added then
+	// still open from the help menu.
+	for _, want := range []string{"User Guide", "ユーザーガイド", "ebira Guide", "ebira ガイド"} {
+		if !slices.Contains(names, want) {
+			t.Errorf("Names() = %q, want %q in it", names, want)
+		}
 	}
 	for _, n := range names {
 		if n == "" {
