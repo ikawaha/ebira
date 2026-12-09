@@ -14,7 +14,7 @@ It is not distributed yet, so an install script builds it from the source of ebi
 curl -fsSL https://raw.githubusercontent.com/ikawaha/ebira/main/apps/desktop/install.sh | sh
 ```
 
-This installs `/Applications/ebira.app` (with `sh -s -- -user`, `~/Applications/ebira.app`), with the server (`ebira`) inside, signed for this Mac only, and opens it.
+This installs `/Applications/ebira.app` (with `sh -s -- -user`, `~/Applications/ebira.app`), with the server (`ebira`) inside, signed for this Mac only, and opens it. When Raycast is installed, it also asks whether to import the extension of ebira into it (Using it from Raycast in [Commands](cli.md); `-raycast` imports it without asking, and `-no-raycast` does not ask).
 
 **Windows**, in PowerShell:
 
