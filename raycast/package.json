@@ -1,0 +1,53 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "ebira",
+  "title": "ebira",
+  "description": "Search the notes of ebira and write a note down, through the server of ebira on this Mac.",
+  "icon": "icon.png",
+  "author": "ikawaha",
+  "license": "AGPL-3.0",
+  "categories": [
+    "Productivity"
+  ],
+  "commands": [
+    {
+      "name": "search-notes",
+      "title": "Search Notes",
+      "subtitle": "ebira",
+      "description": "Search the notes of ebira, read them, copy them, and open them in the web UI.",
+      "mode": "view"
+    },
+    {
+      "name": "quick-note",
+      "title": "Quick Note",
+      "subtitle": "ebira",
+      "description": "Write a note down in ebira, in the Inbox or another notebook.",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "address",
+      "title": "Address",
+      "description": "Where the server of ebira listens (addr of the settings file).",
+      "type": "textfield",
+      "required": false,
+      "default": "localhost:13579"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.15.1",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "ray build -e dist",
+    "dev": "ray develop",
+    "icon": "sips -s format png -Z 512 ../internal/ui/web/static/favicon.svg --out assets/icon.png",
+    "typecheck": "tsc --noEmit"
+  }
+}

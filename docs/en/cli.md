@@ -16,6 +16,7 @@ tags: [guide, terminal]
 | `ebira auth passkey [-no-open]` | Register a passkey, on a one-time URL ([Passkeys](passkey.md)) |
 | `ebira auth reset [-yes]` | Remove every passkey and end every session, such as when the passkeys are lost |
 | `ebira mcp add` | Register ebira as an MCP server of Claude Code ([Using AI](ai.md)) |
+| `ebira raycast` | Import the extension of ebira into Raycast (macOS; see Using it from Raycast below) |
 | `ebira version` | Print the version: the commit it was built from, and the build, which `ebira server status` shows for the server |
 
 Each command tells its usage with `-h`. One server runs for each notes directory, shared by the TUI, the web UI and MCP.
@@ -53,6 +54,15 @@ ebira list -notebook review -q '-tag:done'
 - `-json` prints a JSON array of the notes (`id`, `notebook`, `title`, `tags`, `marks`, `updated_at` and more, and `body` with `-body`). With no notes found, it prints `[]` and exits with status 0.
 - They see what AI clients see through MCP: the notes of private notebooks and of drop notebooks (usually the Inbox) are left out, so an AI agent with a shell reads no more through these commands than through MCP.
 - `-private` reads as you, with the private and drop notes. It works only when run from a terminal, and is refused from scripts and from the shells of AI agents; with `auth: passkey`, it asks you to approve it in the web UI. It does not stop an agent that fakes a terminal, so leave it out of work you hand to AI.
+
+## Using it from Raycast
+
+From [Raycast](https://www.raycast.com/) on macOS, you can search the notes and write a note down. `ebira raycast` imports the extension of ebira into Raycast (it needs Node.js 22 or later; run it again after updating ebira).
+
+- **Search Notes**: search the notes as the search box of the web UI does. With nothing typed, it lists the notes updated last. The selected note is shown on the right. Enter opens it in the web UI; ⌘⇧C copies it as Markdown, ⌘⇧L its link and ⌘⇧M a Markdown link to it.
+- **Quick Note**: write a title, a body and tags, and create a note in the Inbox (or a notebook you choose).
+
+The extension calls the REST API of the running server (`ebira server start` or `ebira web`). `ebira raycast` sets the address of the server, which the preferences of the extension in Raycast can change. It works with a server of `auth: none` only, and finds the notes of private notebooks too (it acts as you, as the web UI does). With a server of `auth: passkey`, it tells that it cannot be used.
 
 ## Importing Markdown
 

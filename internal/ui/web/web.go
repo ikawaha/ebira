@@ -197,3 +197,13 @@ func servePreviewCSS(w http.ResponseWriter, path string) {
 	}
 	io.WriteString(w, PreviewCSS(string(previewstyle.Current(b))))
 }
+
+// Favicon is the picture of ebira, the favicon of the web UI, as SVG, with
+// its license (CC BY 4.0), which goes with every copy of it.
+func Favicon() (svg, license []byte, err error) {
+	if svg, err = static.ReadFile("static/favicon.svg"); err != nil {
+		return nil, nil, err
+	}
+	license, err = static.ReadFile("static/favicon.LICENSE")
+	return svg, license, err
+}
