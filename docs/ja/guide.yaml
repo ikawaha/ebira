@@ -1,6 +1,9 @@
 # ガイドのノートの並び（上から）。note はこのフォルダのファイル、separator は
-# 区切り線の見出し、sub はガイドの中のサブのノートブック。
-name: ebira ガイド
+# 区切り線の見出し、sub はガイドの中のサブのノートブック。former は前の名前
+# （前に入れたガイドもヘルプのメニューから開けるように）。
+name: ユーザーガイド
+former:
+  - ebira ガイド
 items:
   - separator: はじめに
     color: blue

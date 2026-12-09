@@ -34,7 +34,7 @@ import (
 // guides added at different times tell apart: the date the content changed,
 // as YYYY-MM-DD (YYYY-MM before 2026-11-07). Raise it when the content
 // changes, not with each version of ebira.
-const Version = "2026-12-08"
+const Version = "2026-12-09"
 
 // DefaultLang is the language of the guide for a language without one.
 const DefaultLang = "en"
@@ -44,8 +44,9 @@ var content = docs.Guide
 
 // manifest is guide.yaml of a language.
 type manifest struct {
-	Name  string `yaml:"name"`
-	Items []item `yaml:"items"`
+	Name   string   `yaml:"name"`
+	Former []string `yaml:"former"` // names the guide had before
+	Items  []item   `yaml:"items"`
 }
 
 // item is a note, a separator or a sub notebook of the guide, in order.
@@ -69,8 +70,8 @@ func Langs() []string {
 	return langs
 }
 
-// Names returns the name of the guide in each language: the names of its
-// notebooks are these, followed by the version.
+// Names returns the name of the guide in each language, and the names it had
+// before: the names of its notebooks are these, followed by the version.
 func Names() []string {
 	var names []string
 	for _, lang := range Langs() {
@@ -81,6 +82,7 @@ func Names() []string {
 		var m manifest
 		if yaml.Unmarshal(b, &m) == nil && m.Name != "" {
 			names = append(names, m.Name)
+			names = append(names, m.Former...)
 		}
 	}
 	return names

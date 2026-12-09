@@ -1,7 +1,10 @@
 # The notes of the guide in order, from the top. note is a file in this
 # folder, separator the heading of a separator, and sub a sub notebook of the
-# guide.
-name: ebira Guide
+# guide. former holds the names it had before, so that guides added then
+# still open from the help menu.
+name: User Guide
+former:
+  - ebira Guide
 items:
   - separator: Getting started
     color: blue
