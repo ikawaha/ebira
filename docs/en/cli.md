@@ -57,7 +57,7 @@ ebira list -notebook review -q '-tag:done'
 
 ## Using it from Raycast
 
-From [Raycast](https://www.raycast.com/) on macOS, you can search the notes and write a note down. `ebira raycast` imports the extension of ebira into Raycast (it needs Node.js 22 or later; run it again after updating ebira).
+From [Raycast](https://www.raycast.com/) on macOS, you can search the notes and write a note down. `ebira raycast` imports the extension of ebira into Raycast (it needs Node.js 22 or later; run it again after updating ebira). The install script of the desktop app asks too, when Raycast is installed ([Desktop App](desktop.md)).
 
 - **Search Notes**: search the notes as the search box of the web UI does. With nothing typed, it lists the notes updated last. The selected note is shown on the right. Enter opens it in the web UI; ⌘⇧C copies it as Markdown, ⌘⇧L its link and ⌘⇧M a Markdown link to it.
 - **Quick Note**: write a title, a body and tags, and create a note in the Inbox (or a notebook you choose).

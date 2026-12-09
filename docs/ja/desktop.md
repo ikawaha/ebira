@@ -14,7 +14,7 @@ Web UI をブラウザのタブではなく、自分のウインドウとメニ�
 curl -fsSL https://raw.githubusercontent.com/ikawaha/ebira/main/apps/desktop/install.sh | sh
 ```
 
-`/Applications/ebira.app`（`sh -s -- -user` なら `~/Applications/ebira.app`）に入れて開きます。中にサーバー（`ebira`）が入っていて、この Mac のためだけに署名してあります。
+`/Applications/ebira.app`（`sh -s -- -user` なら `~/Applications/ebira.app`）に入れて開きます。中にサーバー（`ebira`）が入っていて、この Mac のためだけに署名してあります。Raycast が入っていれば、ebira の拡張を読み込むかも聞きます（[コマンド](cli.md)の「Raycast から使う」。`-raycast` なら聞かずに読み込み、`-no-raycast` なら聞きません）。
 
 **Windows**。PowerShell で:
 

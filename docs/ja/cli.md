@@ -57,7 +57,7 @@ ebira list -notebook review -q '-tag:done'
 
 ## Raycast から使う
 
-macOS の [Raycast](https://www.raycast.com/) から、ノートを探したり書き留めたりできます。`ebira raycast` が、ebira の拡張を Raycast に読み込みます（Node.js 22 以上が要ります。ebira を更新したら、もう一度実行します）。
+macOS の [Raycast](https://www.raycast.com/) から、ノートを探したり書き留めたりできます。`ebira raycast` が、ebira の拡張を Raycast に読み込みます（Node.js 22 以上が要ります。ebira を更新したら、もう一度実行します）。デスクトップアプリのインストールのスクリプトも、Raycast があれば読み込むか聞きます（[デスクトップアプリ](desktop.md)）。
 
 - **Search Notes**: Web UI の検索欄と同じ書き方でノートを探します。何も打たなければ、最近更新したノートを出します。選んだノートは右に出ます。Enter で Web UI で開き、⌘⇧C で Markdown として、⌘⇧L でリンクを、⌘⇧M で Markdown のリンクをコピーします。
 - **Quick Note**: 題名・本文・タグを書いて、Inbox（か選んだノートブック）にノートを作ります。
