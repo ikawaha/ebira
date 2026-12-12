@@ -5466,10 +5466,11 @@ for (const type of ["dragover", "drop"]) {
 
 const MARKDOWN_FILE = /\.(md|markdown)$/i;
 
-// importNotebook returns the notebook to import into: the one shown, else
-// the inbox.
+// importNotebook returns the notebook to import into: where a new note goes
+// (newNoteNotebook), as the sub notebook of the cell last clicked or of the
+// note chosen, else the notebook shown; the inbox for a tag.
 function importNotebook() {
-  return state.notebook && state.notebook !== "trash" && !state.tag ? state.notebook : "inbox";
+  return state.tag ? "inbox" : newNoteNotebook();
 }
 
 // acceptImport lets Markdown files be dropped on the notebook row li. The
@@ -5785,6 +5786,11 @@ async function importMarkdown(files, notebook) {
   }
   renderImportResults(d, results, notebook);
   loadNotebooks().catch(() => {});
+  // Notes imported into a sub notebook of the list show in its cell.
+  if (parentOf(notebook) && parentOf(notebook) === state.notebook && !state.tag) {
+    state.expanded.add(subKey(notebook, false));
+    saveExpanded();
+  }
   loadNotes();
   return true;
 }
