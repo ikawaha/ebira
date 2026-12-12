@@ -23,6 +23,7 @@ func mcpHTTPBindings() mcpruntime.HTTPBindings {
 			"make_notebook_private": {Idempotent: true},
 			"move_ai_note":          {Idempotent: true},
 			"move_ai_separator":     {Idempotent: true},
+			"rename_ai_notebook":    {Idempotent: true},
 			"search_notes":          {ReadOnly: true},
 			"update_ai_separator":   {Idempotent: true},
 		},

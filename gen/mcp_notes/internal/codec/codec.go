@@ -2431,6 +2431,141 @@ func ValidateNotebooksResultTransport(value NotebooksResultTransport) (err error
 	return err
 }
 
+// RenameAiNotebookPayloadTransport stores JSON fields until they have been validated.
+type RenameAiNotebookPayloadTransport struct {
+	// Notebook ID
+	ID *string `json:"id"`
+	// New display name, in any language
+	Name *string `json:"name"`
+}
+
+// ValidateRenameAiNotebookPayloadTransport checks decoded JSON before it becomes a service value.
+func ValidateRenameAiNotebookPayloadTransport(value *RenameAiNotebookPayloadTransport) (err error) {
+	if value == nil {
+		return goa.MissingFieldError("body", "JSON value")
+	}
+	if value.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if value.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if value.ID != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.id", *value.ID, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
+	}
+	if value.Name != nil {
+		if utf8.RuneCountInString(*value.Name) < 1 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.name", *value.Name, utf8.RuneCountInString(*value.Name), 1, true))
+		}
+		if utf8.RuneCountInString(*value.Name) > 100 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.name", *value.Name, utf8.RuneCountInString(*value.Name), 100, false))
+		}
+	}
+	return err
+}
+
+// RenameAiNotebookResultTransport stores JSON fields until they have been validated.
+type RenameAiNotebookResultTransport struct {
+	// Notebook ID, which is also its directory name, or <parent>/<sub> for a sub
+	// notebook. It is derived from the display name when the notebook is created:
+	// an ASCII name is lower-cased with dashes, and a name with other characters,
+	// such as Japanese, is Punycode-encoded into an ID that starts with xn--, as
+	// in internationalized domain names. Pass the ID as is wherever a notebook is
+	// asked for, and show people the name instead
+	ID *string `json:"id"`
+	// For a sub notebook: the notebook it is in, whose kind it takes unless it
+	// sets its own. The notes of a sub notebook are not among those of its parent
+	Parent *string `json:"parent,omitempty"`
+	// Display name. Defaults to the ID (Inbox and Trash for the reserved notebooks)
+	Name *string `json:"name"`
+	// Sort key among the notebooks other than inbox and trash; lower comes first
+	Order *int `json:"order"`
+	// Number of notes, but those put in the archive on their own
+	Count *int `json:"count"`
+	// Number of notes put in the archive on their own
+	ArchivedCount *int `json:"archived_count"`
+	// When the notebook was put in the archive, with its notes and sub notebooks;
+	// absent when it was not
+	ArchivedAt *string `json:"archived_at,omitempty"`
+	// Whether the notebook is in the archive, put there itself or with its parent;
+	// absent when it is not. Lists and searches leave its notes out unless they
+	// ask for the archive
+	Archived *bool `json:"archived,omitempty"`
+	// Whether this is a system notebook (inbox or trash)
+	Reserved *bool `json:"reserved"`
+	// Kind of the notebook. AI clients may only read notes in default notebooks,
+	// may also create, update and delete notes in collab notebooks, which people
+	// share with AI, may only add notes to drop notebooks, whose notes they cannot
+	// see, and cannot see private notebooks at all. In the notebook list, AI
+	// clients see drop notebooks with a count of 0. A notebook without a kind set
+	// is default, except the inbox, which is drop
+	Kind *string `json:"kind"`
+	// For a sub notebook that sets a kind of its own: that kind. kind is the kind
+	// in effect, which is private in a private parent whatever the own kind.
+	// Absent when it takes the kind of its parent
+	OwnKind *string `json:"own_kind,omitempty"`
+	// Order of the note list: order is the manual order (notes not moved with move
+	// come by creation time, newest first), created and updated are newest first,
+	// and title is by code point, ignoring case and width
+	Sort *string `json:"sort"`
+}
+
+// ValidateRenameAiNotebookResultTransport checks decoded JSON before it becomes a service value.
+func ValidateRenameAiNotebookResultTransport(value *RenameAiNotebookResultTransport) (err error) {
+	if value == nil {
+		return goa.MissingFieldError("body", "JSON value")
+	}
+	if value.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if value.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if value.Order == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("order", "body"))
+	}
+	if value.Count == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("count", "body"))
+	}
+	if value.ArchivedCount == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("archived_count", "body"))
+	}
+	if value.Reserved == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reserved", "body"))
+	}
+	if value.Kind == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("kind", "body"))
+	}
+	if value.Sort == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("sort", "body"))
+	}
+	if value.ID != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.id", *value.ID, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
+	}
+	if value.Parent != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.parent", *value.Parent, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
+	}
+	if value.ArchivedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.archived_at", *value.ArchivedAt, goa.FormatDateTime))
+	}
+	if value.Kind != nil {
+		if !(*value.Kind == "default" || *value.Kind == "collab" || *value.Kind == "drop" || *value.Kind == "private") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.kind", *value.Kind, []any{"default", "collab", "drop", "private"}))
+		}
+	}
+	if value.OwnKind != nil {
+		if !(*value.OwnKind == "default" || *value.OwnKind == "collab" || *value.OwnKind == "drop" || *value.OwnKind == "private") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.own_kind", *value.OwnKind, []any{"default", "collab", "drop", "private"}))
+		}
+	}
+	if value.Sort != nil {
+		if !(*value.Sort == "order" || *value.Sort == "created" || *value.Sort == "updated" || *value.Sort == "title") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.sort", *value.Sort, []any{"order", "created", "updated", "title"}))
+		}
+	}
+	return err
+}
+
 // SearchInputTransport stores JSON fields until they have been validated.
 type SearchInputTransport struct {
 	// Session of people signed in with a passkey, set as a cookie by the server
@@ -4512,6 +4647,61 @@ func EncodeNotebooksResult(in []*notes.Notebook) ([]byte, error) {
 	data, err := json.Marshal(body)
 	if err != nil {
 		return nil, fmt.Errorf("encode NotebooksResult JSON: %w", err)
+	}
+	return data, nil
+}
+
+// DecodeRenameAiNotebookPayload checks JSON field names from the Goa design and returns a service value.
+func DecodeRenameAiNotebookPayload(data []byte) (out *notes.RenameAiNotebookPayload, err error) {
+	var body *RenameAiNotebookPayloadTransport
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&body); err != nil {
+		return out, fmt.Errorf("decode RenameAiNotebookPayload JSON: %w", err)
+	}
+	if err := decoder.Decode(&struct{}{}); err != io.EOF {
+		if err == nil {
+			return out, fmt.Errorf("decode RenameAiNotebookPayload JSON: multiple JSON values")
+		}
+		return out, fmt.Errorf("decode RenameAiNotebookPayload JSON after first value: %w", err)
+	}
+	if err := ValidateRenameAiNotebookPayloadTransport(body); err != nil {
+		return out, fmt.Errorf("validate RenameAiNotebookPayload JSON: %w", err)
+	}
+	{
+		out = &notes.RenameAiNotebookPayload{
+			ID:   *body.ID,
+			Name: *body.Name,
+		}
+	}
+	return out, nil
+}
+
+// EncodeRenameAiNotebookResult turns a service value into JSON using the field names in the Goa design.
+func EncodeRenameAiNotebookResult(in *notes.Notebook) ([]byte, error) {
+	var body *RenameAiNotebookResultTransport
+	{
+		body = &RenameAiNotebookResultTransport{
+			ID:            &in.ID,
+			Parent:        in.Parent,
+			Name:          &in.Name,
+			Order:         &in.Order,
+			Count:         &in.Count,
+			ArchivedCount: &in.ArchivedCount,
+			ArchivedAt:    in.ArchivedAt,
+			Archived:      in.Archived,
+			Reserved:      &in.Reserved,
+			Kind:          &in.Kind,
+			OwnKind:       in.OwnKind,
+			Sort:          &in.Sort,
+		}
+	}
+	if err := ValidateRenameAiNotebookResultTransport(body); err != nil {
+		return nil, fmt.Errorf("validate RenameAiNotebookResult JSON: %w", err)
+	}
+	data, err := json.Marshal(body)
+	if err != nil {
+		return nil, fmt.Errorf("encode RenameAiNotebookResult JSON: %w", err)
 	}
 	return data, nil
 }

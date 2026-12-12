@@ -62,6 +62,7 @@ type Endpoints struct {
 	DeleteAiSeparator     goa.Endpoint
 	MoveAiSeparator       goa.Endpoint
 	CreateAiNotebook      goa.Endpoint
+	RenameAiNotebook      goa.Endpoint
 	MakeNotebookPrivate   goa.Endpoint
 	ArchiveAiNotebook     goa.Endpoint
 	ListTools             goa.Endpoint
@@ -192,6 +193,7 @@ func NewEndpoints(s Service) *Endpoints {
 		DeleteAiSeparator:     NewDeleteAiSeparatorEndpoint(s),
 		MoveAiSeparator:       NewMoveAiSeparatorEndpoint(s),
 		CreateAiNotebook:      NewCreateAiNotebookEndpoint(s),
+		RenameAiNotebook:      NewRenameAiNotebookEndpoint(s),
 		MakeNotebookPrivate:   NewMakeNotebookPrivateEndpoint(s),
 		ArchiveAiNotebook:     NewArchiveAiNotebookEndpoint(s),
 		ListTools:             NewListToolsEndpoint(s),
@@ -266,6 +268,7 @@ func (e *Endpoints) Use(m func(goa.Endpoint) goa.Endpoint) {
 	e.DeleteAiSeparator = m(e.DeleteAiSeparator)
 	e.MoveAiSeparator = m(e.MoveAiSeparator)
 	e.CreateAiNotebook = m(e.CreateAiNotebook)
+	e.RenameAiNotebook = m(e.RenameAiNotebook)
 	e.MakeNotebookPrivate = m(e.MakeNotebookPrivate)
 	e.ArchiveAiNotebook = m(e.ArchiveAiNotebook)
 	e.ListTools = m(e.ListTools)
@@ -1128,6 +1131,15 @@ func NewCreateAiNotebookEndpoint(s Service) goa.Endpoint {
 	return func(ctx context.Context, req any) (any, error) {
 		p := req.(*CreateAiNotebookPayload)
 		return s.CreateAiNotebook(ctx, p)
+	}
+}
+
+// NewRenameAiNotebookEndpoint returns an endpoint function that calls the
+// method "rename_ai_notebook" of service "notes".
+func NewRenameAiNotebookEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*RenameAiNotebookPayload)
+		return s.RenameAiNotebook(ctx, p)
 	}
 }
 

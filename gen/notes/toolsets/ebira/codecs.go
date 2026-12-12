@@ -262,6 +262,22 @@ func MoveAiSeparatorResultCodec() tools.JSONCodec[*MoveAiSeparatorResult] {
 	}
 }
 
+// RenameAiNotebookPayloadCodec returns a fresh codec for *RenameAiNotebookPayload.
+func RenameAiNotebookPayloadCodec() tools.JSONCodec[*RenameAiNotebookPayload] {
+	return tools.JSONCodec[*RenameAiNotebookPayload]{
+		ToJSON:   MarshalRenameAiNotebookPayload,
+		FromJSON: UnmarshalRenameAiNotebookPayload,
+	}
+}
+
+// RenameAiNotebookResultCodec returns a fresh codec for *RenameAiNotebookResult.
+func RenameAiNotebookResultCodec() tools.JSONCodec[*RenameAiNotebookResult] {
+	return tools.JSONCodec[*RenameAiNotebookResult]{
+		ToJSON:   MarshalRenameAiNotebookResult,
+		FromJSON: UnmarshalRenameAiNotebookResult,
+	}
+}
+
 // SearchNotesPayloadCodec returns a fresh codec for *SearchNotesPayload.
 func SearchNotesPayloadCodec() tools.JSONCodec[*SearchNotesPayload] {
 	return tools.JSONCodec[*SearchNotesPayload]{
@@ -715,6 +731,32 @@ var (
 		},
 		FromJSON: func(data []byte) (any, error) {
 			return UnmarshalMoveAiSeparatorResult(data)
+		},
+	}
+	// renameAiNotebookPayloadCodec provides an untyped codec for *RenameAiNotebookPayload.
+	renameAiNotebookPayloadCodec = tools.JSONCodec[any]{
+		ToJSON: func(v any) ([]byte, error) {
+			// Prefer typed marshal when the value matches the expected type.
+			if typed, ok := v.(*RenameAiNotebookPayload); ok {
+				return MarshalRenameAiNotebookPayload(typed)
+			}
+			return nil, fmt.Errorf("invalid value type for *RenameAiNotebookPayload: %T", v)
+		},
+		FromJSON: func(data []byte) (any, error) {
+			return UnmarshalRenameAiNotebookPayload(data)
+		},
+	}
+	// renameAiNotebookResultCodec provides an untyped codec for *RenameAiNotebookResult.
+	renameAiNotebookResultCodec = tools.JSONCodec[any]{
+		ToJSON: func(v any) ([]byte, error) {
+			// Prefer typed marshal when the value matches the expected type.
+			if typed, ok := v.(*RenameAiNotebookResult); ok {
+				return MarshalRenameAiNotebookResult(typed)
+			}
+			return nil, fmt.Errorf("invalid value type for *RenameAiNotebookResult: %T", v)
+		},
+		FromJSON: func(data []byte) (any, error) {
+			return UnmarshalRenameAiNotebookResult(data)
 		},
 	}
 	// searchNotesPayloadCodec provides an untyped codec for *SearchNotesPayload.
@@ -2431,6 +2473,86 @@ var moveAiSeparatorResultFields = []tools.FieldMetadata{
 		Description: "ID of the note that comes right after the separator in the manual order; absent when the separator comes after the last note",
 	},
 }
+var renameAiNotebookPayloadFields = []tools.FieldMetadata{
+	{
+		JSONType: "object",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("id")},
+		JSONType:    "string",
+		Description: "Notebook ID",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("name")},
+		JSONType:    "string",
+		Description: "New display name, in any language",
+	},
+}
+var renameAiNotebookResultFields = []tools.FieldMetadata{
+	{
+		JSONType: "object",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("id")},
+		JSONType:    "string",
+		Description: "Notebook ID, which is also its directory name, or <parent>/<sub> for a sub notebook. It is derived from the display name when the notebook is created: an ASCII name is lower-cased with dashes, and a name with other characters, such as Japanese, is Punycode-encoded into an ID that starts with xn--, as in internationalized domain names. Pass the ID as is wherever a notebook is asked for, and show people the name instead",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("parent")},
+		JSONType:    "string",
+		Description: "For a sub notebook: the notebook it is in, whose kind it takes unless it sets its own. The notes of a sub notebook are not among those of its parent",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("name")},
+		JSONType:    "string",
+		Description: "Display name. Defaults to the ID (Inbox and Trash for the reserved notebooks)",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("order")},
+		JSONType:    "integer",
+		Description: "Sort key among the notebooks other than inbox and trash; lower comes first",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("count")},
+		JSONType:    "integer",
+		Description: "Number of notes, but those put in the archive on their own",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("archived_count")},
+		JSONType:    "integer",
+		Description: "Number of notes put in the archive on their own",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("archived_at")},
+		JSONType:    "string",
+		Description: "When the notebook was put in the archive, with its notes and sub notebooks; absent when it was not",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("archived")},
+		JSONType:    "boolean",
+		Description: "Whether the notebook is in the archive, put there itself or with its parent; absent when it is not. Lists and searches leave its notes out unless they ask for the archive",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("reserved")},
+		JSONType:    "boolean",
+		Description: "Whether this is a system notebook (inbox or trash)",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("kind")},
+		JSONType:    "string",
+		Description: "Kind of the notebook. AI clients may only read notes in default notebooks, may also create, update and delete notes in collab notebooks, which people share with AI, may only add notes to drop notebooks, whose notes they cannot see, and cannot see private notebooks at all. In the notebook list, AI clients see drop notebooks with a count of 0. A notebook without a kind set is default, except the inbox, which is drop",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("own_kind")},
+		JSONType:    "string",
+		Description: "For a sub notebook that sets a kind of its own: that kind. kind is the kind in effect, which is private in a private parent whatever the own kind. Absent when it takes the kind of its parent",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("sort")},
+		JSONType:    "string",
+		Description: "Order of the note list: order is the manual order (notes not moved with move come by creation time, newest first), created and updated are newest first, and title is by code point, ignoring case and width",
+	},
+}
 var searchNotesPayloadFields = []tools.FieldMetadata{
 	{
 		JSONType: "object",
@@ -3530,6 +3652,40 @@ func enrichMoveAiSeparatorResultValidationError(err error) error {
 	}
 	return tools.NewValidationError(ve.Error(), issues, m)
 }
+func enrichRenameAiNotebookPayloadValidationError(err error) error {
+	var ve *tools.ValidationError
+	if !errors.As(err, &ve) {
+		return err
+	}
+	issues := ve.Issues()
+	if len(issues) == 0 {
+		return err
+	}
+	m := make(map[string]string)
+	for _, is := range issues {
+		if field, ok := tools.LookupFieldMetadata(renameAiNotebookPayloadFields, is.Field); ok && field.Description != "" {
+			m[is.Field] = field.Description
+		}
+	}
+	return tools.NewValidationError(ve.Error(), issues, m)
+}
+func enrichRenameAiNotebookResultValidationError(err error) error {
+	var ve *tools.ValidationError
+	if !errors.As(err, &ve) {
+		return err
+	}
+	issues := ve.Issues()
+	if len(issues) == 0 {
+		return err
+	}
+	m := make(map[string]string)
+	for _, is := range issues {
+		if field, ok := tools.LookupFieldMetadata(renameAiNotebookResultFields, is.Field); ok && field.Description != "" {
+			m[is.Field] = field.Description
+		}
+	}
+	return tools.NewValidationError(ve.Error(), issues, m)
+}
 func enrichSearchNotesPayloadValidationError(err error) error {
 	var ve *tools.ValidationError
 	if !errors.As(err, &ve) {
@@ -4576,6 +4732,68 @@ func invalidMoveAiSeparatorResultFieldTypeError(err error) error {
 		field = "$payload"
 	}
 	metadata, ok := tools.LookupFieldMetadata(moveAiSeparatorResultFields, field)
+	if !ok || metadata.JSONType == "" {
+		return err
+	}
+	actual := generatedUnmarshalJSONType(typeErr.Value)
+	if actual == "" {
+		return err
+	}
+	return tools.NewValidationError(
+		err.Error(),
+		[]*tools.FieldIssue{
+			{
+				Field:            field,
+				Constraint:       "invalid_field_type",
+				ExpectedJSONType: metadata.JSONType,
+				ActualJSONType:   actual,
+			},
+		},
+		nil,
+	)
+}
+func invalidRenameAiNotebookPayloadFieldTypeError(err error) error {
+	var typeErr *json.UnmarshalTypeError
+	if !errors.As(err, &typeErr) {
+		return err
+	}
+	field := typeErr.Field
+	field = strings.TrimPrefix(field, "RenameAiNotebookPayloadTransport.")
+	if field == "" {
+		field = "$payload"
+	}
+	metadata, ok := tools.LookupFieldMetadata(renameAiNotebookPayloadFields, field)
+	if !ok || metadata.JSONType == "" {
+		return err
+	}
+	actual := generatedUnmarshalJSONType(typeErr.Value)
+	if actual == "" {
+		return err
+	}
+	return tools.NewValidationError(
+		err.Error(),
+		[]*tools.FieldIssue{
+			{
+				Field:            field,
+				Constraint:       "invalid_field_type",
+				ExpectedJSONType: metadata.JSONType,
+				ActualJSONType:   actual,
+			},
+		},
+		nil,
+	)
+}
+func invalidRenameAiNotebookResultFieldTypeError(err error) error {
+	var typeErr *json.UnmarshalTypeError
+	if !errors.As(err, &typeErr) {
+		return err
+	}
+	field := typeErr.Field
+	field = strings.TrimPrefix(field, "RenameAiNotebookResultTransport.")
+	if field == "" {
+		field = "$payload"
+	}
+	metadata, ok := tools.LookupFieldMetadata(renameAiNotebookResultFields, field)
 	if !ok || metadata.JSONType == "" {
 		return err
 	}
@@ -6551,6 +6769,110 @@ func UnmarshalMoveAiSeparatorResult(data []byte) (*MoveAiSeparatorResult, error)
 	return out, nil
 }
 
+// MarshalRenameAiNotebookPayload serializes *RenameAiNotebookPayload into JSON.
+func MarshalRenameAiNotebookPayload(v *RenameAiNotebookPayload) ([]byte, error) {
+	if v == nil {
+		return nil, fmt.Errorf("renameAiNotebookPayload is nil")
+	}
+	in := v
+	_ = in
+	var out *toolhttp.RenameAiNotebookPayloadTransport
+	out = &toolhttp.RenameAiNotebookPayloadTransport{
+		ID:   &in.ID,
+		Name: &in.Name,
+	}
+	return json.Marshal(out)
+}
+
+// UnmarshalRenameAiNotebookPayload deserializes JSON into *RenameAiNotebookPayload.
+func UnmarshalRenameAiNotebookPayload(data []byte) (*RenameAiNotebookPayload, error) {
+	if len(data) == 0 {
+		return nil, fmt.Errorf("renameAiNotebookPayload JSON is empty")
+	}
+	var tv toolhttp.RenameAiNotebookPayloadTransport
+	if err := validateRenameAiNotebookPayloadJSON(data); err != nil {
+		return nil, invalidRenameAiNotebookPayloadFieldTypeError(err)
+	}
+	if err := json.Unmarshal(data, &tv); err != nil {
+		return nil, invalidRenameAiNotebookPayloadFieldTypeError(err)
+	}
+	if err := toolhttp.ValidateRenameAiNotebookPayloadTransport(&tv); err != nil {
+		err = newValidationError(err)
+		err = enrichRenameAiNotebookPayloadValidationError(err)
+		return nil, err
+	}
+	in := &tv
+	_ = in
+	var out *RenameAiNotebookPayload
+	out = &RenameAiNotebookPayload{
+		ID:   *in.ID,
+		Name: *in.Name,
+	}
+	return out, nil
+}
+
+// MarshalRenameAiNotebookResult serializes *RenameAiNotebookResult into JSON.
+func MarshalRenameAiNotebookResult(v *RenameAiNotebookResult) ([]byte, error) {
+	if v == nil {
+		return nil, fmt.Errorf("renameAiNotebookResult is nil")
+	}
+	in := v
+	_ = in
+	var out *toolhttp.RenameAiNotebookResultTransport
+	out = &toolhttp.RenameAiNotebookResultTransport{
+		ID:            &in.ID,
+		Parent:        in.Parent,
+		Name:          &in.Name,
+		Order:         &in.Order,
+		Count:         &in.Count,
+		ArchivedCount: &in.ArchivedCount,
+		ArchivedAt:    in.ArchivedAt,
+		Archived:      in.Archived,
+		Reserved:      &in.Reserved,
+		Kind:          &in.Kind,
+		OwnKind:       in.OwnKind,
+		Sort:          &in.Sort,
+	}
+	return json.Marshal(out)
+}
+
+// UnmarshalRenameAiNotebookResult deserializes JSON into *RenameAiNotebookResult.
+func UnmarshalRenameAiNotebookResult(data []byte) (*RenameAiNotebookResult, error) {
+	if len(data) == 0 {
+		return nil, fmt.Errorf("renameAiNotebookResult JSON is empty")
+	}
+	var tv toolhttp.RenameAiNotebookResultTransport
+	if err := validateCreateAiNotebookResultJSON(data); err != nil {
+		return nil, invalidRenameAiNotebookResultFieldTypeError(err)
+	}
+	if err := json.Unmarshal(data, &tv); err != nil {
+		return nil, invalidRenameAiNotebookResultFieldTypeError(err)
+	}
+	if err := toolhttp.ValidateRenameAiNotebookResultTransport(&tv); err != nil {
+		err = newValidationError(err)
+		err = enrichRenameAiNotebookResultValidationError(err)
+		return nil, err
+	}
+	in := &tv
+	_ = in
+	var out *RenameAiNotebookResult
+	out = &RenameAiNotebookResult{
+		ID:            *in.ID,
+		Parent:        in.Parent,
+		Name:          *in.Name,
+		Order:         *in.Order,
+		Count:         *in.Count,
+		ArchivedCount: *in.ArchivedCount,
+		ArchivedAt:    in.ArchivedAt,
+		Archived:      in.Archived,
+		Reserved:      *in.Reserved,
+		Kind:          *in.Kind,
+		OwnKind:       in.OwnKind,
+		Sort:          *in.Sort,
+	}
+	return out, nil
+}
+
 // MarshalSearchNotesPayload serializes *SearchNotesPayload into JSON.
 func MarshalSearchNotesPayload(v *SearchNotesPayload) ([]byte, error) {
 	if v == nil {
@@ -7375,6 +7697,16 @@ func validateCreateAiNotebookResultJSON(data []byte) error {
 		return err
 	}
 	return validateListNotebooksResultNotebookTransportJSONValue("", root, "")
+}
+
+// validateRenameAiNotebookPayloadJSON parses one JSON document and checks the exact value
+// shapes known from this generated Goa type.
+func validateRenameAiNotebookPayloadJSON(data []byte) error {
+	root, err := readStrictToolJSON(data)
+	if err != nil {
+		return err
+	}
+	return validateRenameAiNotebookPayloadJSONValue("", root, "")
 }
 
 // validateMakeNotebookPrivatePayloadJSON parses one JSON document and checks the exact value
@@ -9962,6 +10294,50 @@ func validateCreateAiNotebookPayloadJSONValue(path string, value any, descriptio
 			return unknownJSONFieldError(path, key, []string{
 				"name",
 				"parent",
+			})
+		}
+	}
+	return nil
+}
+
+// validateRenameAiNotebookPayloadJSONValue checks one value whose JSON shape is fixed by the generated Goa type.
+func validateRenameAiNotebookPayloadJSONValue(path string, value any, description string) error {
+	field := path
+	if field == "" {
+		field = "$payload"
+	}
+	if value == nil {
+		return invalidGeneratedFieldTypeError(field, "object", "null", description)
+	}
+	typed, ok := value.(map[string]any)
+	if !ok {
+		return invalidGeneratedFieldTypeError(field, "object", decodedJSONType(value), description)
+	}
+	keys := make([]string, 0, len(typed))
+	for key := range typed {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		switch key {
+		case "id":
+			if err := validateStringJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Notebook ID",
+			); err != nil {
+				return err
+			}
+		case "name":
+			if err := validateStringJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "New display name, in any language",
+			); err != nil {
+				return err
+			}
+		default:
+			return unknownJSONFieldError(path, key, []string{
+				"id",
+				"name",
 			})
 		}
 	}

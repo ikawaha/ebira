@@ -155,6 +155,7 @@ Claude Desktop (`claude_desktop_config.json`), which starts servers as commands,
 | `move_ai_note` | Reorder a note in a collab notebook |
 | `create_ai_separator` and the like | Make, change, move and delete separators in a collab notebook ([Separators and order](separators.md)) |
 | `create_ai_notebook` | Make a new collab notebook, or a sub notebook in one, for the AI to write in |
+| `rename_ai_notebook` | Rename a collab notebook; its ID stays the same |
 | `archive_ai_notebook` | Put a collab notebook in the archive, or take it out |
 | `make_notebook_private` | Hide a notebook from AI; only you can undo it |
 

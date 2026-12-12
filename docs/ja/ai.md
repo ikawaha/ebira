@@ -155,6 +155,7 @@ Claude Desktop（`claude_desktop_config.json`）のように、サーバーを�
 | `move_ai_note` | collab のノートブックのノートを並べ替える |
 | `create_ai_separator` など | collab のノートブックの区切り線を作る・変える・動かす・消す（[区切り線と並び順](separators.md)） |
 | `create_ai_notebook` | AI が書くための、新しい collab のノートブック（か、その中のサブノートブック）を作る |
+| `rename_ai_notebook` | collab のノートブックの名前を変える。ID は変わらない |
 | `archive_ai_notebook` | collab のノートブックをアーカイブへ移す・戻す |
 | `make_notebook_private` | ノートブックを AI から見えなくする。戻せるのはあなただけ |
 
