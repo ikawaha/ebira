@@ -578,6 +578,64 @@ type (
 		// absent when the separator comes after the last note
 		Before *string `json:"before,omitempty"`
 	}
+	// RenameAiNotebookPayloadTransport is the internal JSON transport type for RenameAiNotebookPayload.
+	// It lives in the toolset-local http package and is used only for JSON
+	// decode + validation (missing-field detection) before transforming into
+	// the public tool type.
+	RenameAiNotebookPayloadTransport struct {
+		// Notebook ID
+		ID *string `json:"id"`
+		// New display name, in any language
+		Name *string `json:"name"`
+	}
+	// RenameAiNotebookResultTransport is the internal JSON transport type for RenameAiNotebookResult.
+	// It lives in the toolset-local http package and is used only for JSON
+	// decode + validation (missing-field detection) before transforming into
+	// the public tool type.
+	RenameAiNotebookResultTransport struct {
+		// Notebook ID, which is also its directory name, or <parent>/<sub> for a sub
+		// notebook. It is derived from the display name when the notebook is created:
+		// an ASCII name is lower-cased with dashes, and a name with other characters,
+		// such as Japanese, is Punycode-encoded into an ID that starts with xn--, as
+		// in internationalized domain names. Pass the ID as is wherever a notebook is
+		// asked for, and show people the name instead
+		ID *string `json:"id"`
+		// For a sub notebook: the notebook it is in, whose kind it takes unless it
+		// sets its own. The notes of a sub notebook are not among those of its parent
+		Parent *string `json:"parent,omitempty"`
+		// Display name. Defaults to the ID (Inbox and Trash for the reserved notebooks)
+		Name *string `json:"name"`
+		// Sort key among the notebooks other than inbox and trash; lower comes first
+		Order *int `json:"order"`
+		// Number of notes, but those put in the archive on their own
+		Count *int `json:"count"`
+		// Number of notes put in the archive on their own
+		ArchivedCount *int `json:"archived_count"`
+		// When the notebook was put in the archive, with its notes and sub notebooks;
+		// absent when it was not
+		ArchivedAt *string `json:"archived_at,omitempty"`
+		// Whether the notebook is in the archive, put there itself or with its parent;
+		// absent when it is not. Lists and searches leave its notes out unless they
+		// ask for the archive
+		Archived *bool `json:"archived,omitempty"`
+		// Whether this is a system notebook (inbox or trash)
+		Reserved *bool `json:"reserved"`
+		// Kind of the notebook. AI clients may only read notes in default notebooks,
+		// may also create, update and delete notes in collab notebooks, which people
+		// share with AI, may only add notes to drop notebooks, whose notes they cannot
+		// see, and cannot see private notebooks at all. In the notebook list, AI
+		// clients see drop notebooks with a count of 0. A notebook without a kind set
+		// is default, except the inbox, which is drop
+		Kind *string `json:"kind"`
+		// For a sub notebook that sets a kind of its own: that kind. kind is the kind
+		// in effect, which is private in a private parent whatever the own kind.
+		// Absent when it takes the kind of its parent
+		OwnKind *string `json:"own_kind,omitempty"`
+		// Order of the note list: order is the manual order (notes not moved with move
+		// come by creation time, newest first), created and updated are newest first,
+		// and title is by code point, ignoring case and width
+		Sort *string `json:"sort"`
+	}
 	// SearchNotesPayloadTransport is the internal JSON transport type for SearchNotesPayload.
 	// It lives in the toolset-local http package and is used only for JSON
 	// decode + validation (missing-field detection) before transforming into

@@ -488,6 +488,58 @@ type (
 		// absent when the separator comes after the last note
 		Before *string
 	}
+	// RenameAiNotebookPayload defines the JSON payload for the ebira.rename_ai_notebook tool.
+	RenameAiNotebookPayload = struct {
+		// Notebook ID
+		ID string
+		// New display name, in any language
+		Name string
+	}
+	// RenameAiNotebookResult defines the JSON result for the ebira.rename_ai_notebook tool.
+	RenameAiNotebookResult = struct {
+		// Notebook ID, which is also its directory name, or <parent>/<sub> for a sub
+		// notebook. It is derived from the display name when the notebook is created:
+		// an ASCII name is lower-cased with dashes, and a name with other characters,
+		// such as Japanese, is Punycode-encoded into an ID that starts with xn--, as
+		// in internationalized domain names. Pass the ID as is wherever a notebook is
+		// asked for, and show people the name instead
+		ID string
+		// For a sub notebook: the notebook it is in, whose kind it takes unless it
+		// sets its own. The notes of a sub notebook are not among those of its parent
+		Parent *string
+		// Display name. Defaults to the ID (Inbox and Trash for the reserved notebooks)
+		Name string
+		// Sort key among the notebooks other than inbox and trash; lower comes first
+		Order int
+		// Number of notes, but those put in the archive on their own
+		Count int
+		// Number of notes put in the archive on their own
+		ArchivedCount int
+		// When the notebook was put in the archive, with its notes and sub notebooks;
+		// absent when it was not
+		ArchivedAt *string
+		// Whether the notebook is in the archive, put there itself or with its parent;
+		// absent when it is not. Lists and searches leave its notes out unless they
+		// ask for the archive
+		Archived *bool
+		// Whether this is a system notebook (inbox or trash)
+		Reserved bool
+		// Kind of the notebook. AI clients may only read notes in default notebooks,
+		// may also create, update and delete notes in collab notebooks, which people
+		// share with AI, may only add notes to drop notebooks, whose notes they cannot
+		// see, and cannot see private notebooks at all. In the notebook list, AI
+		// clients see drop notebooks with a count of 0. A notebook without a kind set
+		// is default, except the inbox, which is drop
+		Kind string
+		// For a sub notebook that sets a kind of its own: that kind. kind is the kind
+		// in effect, which is private in a private parent whatever the own kind.
+		// Absent when it takes the kind of its parent
+		OwnKind *string
+		// Order of the note list: order is the manual order (notes not moved with move
+		// come by creation time, newest first), created and updated are newest first,
+		// and title is by code point, ignoring case and width
+		Sort string
+	}
 	// SearchNotesPayload defines the JSON payload for the ebira.search_notes tool.
 	SearchNotesPayload = struct {
 		// Search terms separated by spaces, combined with AND. "two words" in double

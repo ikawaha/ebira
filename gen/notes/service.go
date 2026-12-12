@@ -265,6 +265,10 @@ type Service interface {
 	// with a random suffix: a name with characters other than ASCII gives an ID
 	// that starts with xn-- (Punycode), which is expected.
 	CreateAiNotebook(context.Context, *CreateAiNotebookPayload) (res *Notebook, err error)
+	// Change the display name of a notebook of the collab kind, or of a sub
+	// notebook of that kind. The ID of the notebook stays as it is, so its notes
+	// and the links to them do not change.
+	RenameAiNotebook(context.Context, *RenameAiNotebookPayload) (res *Notebook, err error)
 	// Make a notebook private, so that AI clients can no longer see it or its
 	// notes, nor its sub notebooks. A sub notebook can be made private on its own.
 	// Only people can undo this.
@@ -406,7 +410,7 @@ const ServiceName = "notes"
 // MethodNames lists the service method names as defined in the design. These
 // are the same values that are set in the endpoint request contexts under the
 // MethodKey key.
-var MethodNames = [69]string{"list", "get", "create", "update", "delete", "move_notes", "trash_notes", "search", "restore", "move", "create_separator", "update_separator", "delete_separator", "move_separator", "notebooks", "tags", "marks", "set_marks", "set_pinned", "archive_notes", "archive_candidates", "save_mark_names", "create_notebook", "save_notebook", "move_notebook", "delete_notebook", "trashed_notebooks", "restore_notebook", "delete_trashed_notebook", "empty_trash", "import", "create_ai_note", "import_ai_note", "add_ai_file", "start_ai_upload", "upload_ai_file", "delete_ai_file", "update_ai_note", "delete_ai_note", "move_ai_note", "create_ai_separator", "update_ai_separator", "delete_ai_separator", "move_ai_separator", "create_ai_notebook", "make_notebook_private", "archive_ai_notebook", "list_tools", "listen", "add_file", "get_file", "delete_file", "history", "history_version", "file_history", "restore_file", "check_files", "events", "git_status", "git_sync", "zenn_status", "export_zenn", "add_guide", "preview_style", "set_preview_style", "settings", "save_settings", "restart_server", "sync"}
+var MethodNames = [70]string{"list", "get", "create", "update", "delete", "move_notes", "trash_notes", "search", "restore", "move", "create_separator", "update_separator", "delete_separator", "move_separator", "notebooks", "tags", "marks", "set_marks", "set_pinned", "archive_notes", "archive_candidates", "save_mark_names", "create_notebook", "save_notebook", "move_notebook", "delete_notebook", "trashed_notebooks", "restore_notebook", "delete_trashed_notebook", "empty_trash", "import", "create_ai_note", "import_ai_note", "add_ai_file", "start_ai_upload", "upload_ai_file", "delete_ai_file", "update_ai_note", "delete_ai_note", "move_ai_note", "create_ai_separator", "update_ai_separator", "delete_ai_separator", "move_ai_separator", "create_ai_notebook", "rename_ai_notebook", "make_notebook_private", "archive_ai_notebook", "list_tools", "listen", "add_file", "get_file", "delete_file", "history", "history_version", "file_history", "restore_file", "check_files", "events", "git_status", "git_sync", "zenn_status", "export_zenn", "add_guide", "preview_style", "set_preview_style", "settings", "save_settings", "restart_server", "sync"}
 
 // ListenServerStream allows streaming instances of *ListenEvent to the client.
 type ListenServerStream interface {
@@ -1428,6 +1432,15 @@ type PreviewStyle struct {
 type PreviewStylePayload struct {
 	// Session of people signed in with a passkey, set as a cookie by the server
 	Session *string
+}
+
+// RenameAiNotebookPayload is the payload type of the notes service
+// rename_ai_notebook method.
+type RenameAiNotebookPayload struct {
+	// Notebook ID
+	ID string
+	// New display name, in any language
+	Name string
 }
 
 // RestartServerPayload is the payload type of the notes service restart_server

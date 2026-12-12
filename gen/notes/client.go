@@ -61,6 +61,7 @@ type Client struct {
 	DeleteAiSeparatorEndpoint     goa.Endpoint
 	MoveAiSeparatorEndpoint       goa.Endpoint
 	CreateAiNotebookEndpoint      goa.Endpoint
+	RenameAiNotebookEndpoint      goa.Endpoint
 	MakeNotebookPrivateEndpoint   goa.Endpoint
 	ArchiveAiNotebookEndpoint     goa.Endpoint
 	ListToolsEndpoint             goa.Endpoint
@@ -88,7 +89,7 @@ type Client struct {
 }
 
 // NewClient initializes a "notes" service client given the endpoints.
-func NewClient(list, get, create, update, delete_, moveNotes, trashNotes, search, restore, move, createSeparator, updateSeparator, deleteSeparator, moveSeparator, notebooks, tags, marks, setMarks, setPinned, archiveNotes, archiveCandidates, saveMarkNames, createNotebook, saveNotebook, moveNotebook, deleteNotebook, trashedNotebooks, restoreNotebook, deleteTrashedNotebook, emptyTrash, import_, createAiNote, importAiNote, addAiFile, startAiUpload, uploadAiFile, deleteAiFile, updateAiNote, deleteAiNote, moveAiNote, createAiSeparator, updateAiSeparator, deleteAiSeparator, moveAiSeparator, createAiNotebook, makeNotebookPrivate, archiveAiNotebook, listTools, listen, addFile, getFile, deleteFile, history, historyVersion, fileHistory, restoreFile, checkFiles, events, gitStatus, gitSync, zennStatus, exportZenn, addGuide, previewStyle, setPreviewStyle, settings, saveSettings, restartServer, sync goa.Endpoint) *Client {
+func NewClient(list, get, create, update, delete_, moveNotes, trashNotes, search, restore, move, createSeparator, updateSeparator, deleteSeparator, moveSeparator, notebooks, tags, marks, setMarks, setPinned, archiveNotes, archiveCandidates, saveMarkNames, createNotebook, saveNotebook, moveNotebook, deleteNotebook, trashedNotebooks, restoreNotebook, deleteTrashedNotebook, emptyTrash, import_, createAiNote, importAiNote, addAiFile, startAiUpload, uploadAiFile, deleteAiFile, updateAiNote, deleteAiNote, moveAiNote, createAiSeparator, updateAiSeparator, deleteAiSeparator, moveAiSeparator, createAiNotebook, renameAiNotebook, makeNotebookPrivate, archiveAiNotebook, listTools, listen, addFile, getFile, deleteFile, history, historyVersion, fileHistory, restoreFile, checkFiles, events, gitStatus, gitSync, zennStatus, exportZenn, addGuide, previewStyle, setPreviewStyle, settings, saveSettings, restartServer, sync goa.Endpoint) *Client {
 	return &Client{
 		ListEndpoint:                  list,
 		GetEndpoint:                   get,
@@ -135,6 +136,7 @@ func NewClient(list, get, create, update, delete_, moveNotes, trashNotes, search
 		DeleteAiSeparatorEndpoint:     deleteAiSeparator,
 		MoveAiSeparatorEndpoint:       moveAiSeparator,
 		CreateAiNotebookEndpoint:      createAiNotebook,
+		RenameAiNotebookEndpoint:      renameAiNotebook,
 		MakeNotebookPrivateEndpoint:   makeNotebookPrivate,
 		ArchiveAiNotebookEndpoint:     archiveAiNotebook,
 		ListToolsEndpoint:             listTools,
@@ -844,6 +846,25 @@ func (c *Client) MoveAiSeparator(ctx context.Context, p *MoveAiSeparatorPayload)
 func (c *Client) CreateAiNotebook(ctx context.Context, p *CreateAiNotebookPayload) (res *Notebook, err error) {
 	var ires any
 	ires, err = c.CreateAiNotebookEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*Notebook), nil
+}
+
+// RenameAiNotebook calls the "rename_ai_notebook" endpoint of the "notes"
+// service.
+// RenameAiNotebook may return the following errors:
+//   - "bad_request" (type *goa.ServiceError): The name is empty
+//   - "not_found" (type *goa.ServiceError): The notebook does not exist, or is not in the notebook list of the client
+//   - "forbidden" (type *goa.ServiceError): The notebook is not of the collab kind
+//   - "already_exists" (type *goa.ServiceError): Another notebook with the name exists (in the same parent, for a sub notebook)
+//   - "unauthorized" (type *goa.ServiceError): The session is invalid or expired: sign in with a passkey again
+//   - "verification_required" (type *goa.ServiceError): An important operation, such as making a private notebook visible to AI, reading the history of a note or emptying the trash, while passkeys are required and the session was not signed in with a passkey recently: sign in with the passkey again
+//   - error: internal error
+func (c *Client) RenameAiNotebook(ctx context.Context, p *RenameAiNotebookPayload) (res *Notebook, err error) {
+	var ires any
+	ires, err = c.RenameAiNotebookEndpoint(ctx, p)
 	if err != nil {
 		return
 	}

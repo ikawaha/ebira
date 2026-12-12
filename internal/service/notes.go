@@ -1239,6 +1239,74 @@ func (s *Notes) CreateAiNotebook(ctx context.Context, p *gennotes.CreateAiNotebo
 	return s.createNotebook(ctx, &gennotes.CreateNotebookPayload{Name: p.Name, Kind: store.KindCollab, Parent: p.Parent})
 }
 
+// RenameAiNotebook changes the display name of a notebook of the collab kind
+// for an AI client. Its ID stays as it is. AI clients may rewrite and delete
+// the notes of such a notebook anyway, so the name gives them no more.
+func (s *Notes) RenameAiNotebook(ctx context.Context, p *gennotes.RenameAiNotebookPayload) (*gennotes.Notebook, error) {
+	ok, err := s.listed(ctx, p.ID)
+	if err != nil {
+		return nil, err
+	}
+	all, err := s.store.Notebooks()
+	if err != nil {
+		return nil, err
+	}
+	if !ok || !slices.Contains(all, p.ID) {
+		return nil, gennotes.MakeNotFound(fmt.Errorf("notebook %s not found", p.ID))
+	}
+	if err := s.requireAINotebook(p.ID); err != nil {
+		return nil, err
+	}
+	name := strings.TrimSpace(norm.NFC.String(p.Name))
+	if name == "" {
+		return nil, gennotes.MakeBadRequest(errors.New("the notebook name is empty"))
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	nbs, err := s.notebooks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	// As in createNotebook, a notebook hidden from the client does not block
+	// the name, so that AI clients do not learn the names of private notebooks.
+	hidden, err := s.hiddenNotebooks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	parent, sub := store.SplitNotebook(p.ID)
+	if sub == "" {
+		parent = ""
+	}
+	for _, nb := range nbs {
+		if nb.ID == p.ID || deref(nb.Parent) != parent {
+			continue
+		}
+		if strings.EqualFold(norm.NFC.String(nb.Name), name) && (!slices.Contains(hidden, nb.ID) || nb.Kind == store.KindDrop) {
+			return nil, gennotes.MakeAlreadyExists(fmt.Errorf("notebook %q already exists (%s)", nb.Name, nb.ID))
+		}
+	}
+	m, err := s.store.NotebookMeta(p.ID)
+	if err != nil {
+		return nil, mapErr(err)
+	}
+	if m.Name != name {
+		m.Name = name
+		if err := s.store.SaveNotebookMeta(p.ID, m); err != nil {
+			return nil, mapErr(err)
+		}
+		if nbs, err = s.notebooks(ctx); err != nil {
+			return nil, err
+		}
+		s.notifyNotebooks(nbs)
+	}
+	for _, nb := range nbs {
+		if nb.ID == p.ID {
+			return nb, nil
+		}
+	}
+	return nil, gennotes.MakeNotFound(errors.New("notebook not found"))
+}
+
 // MakeNotebookPrivate hides a notebook from AI clients. They may do it to any
 // notebook in their notebook list, since it only takes access away from them;
 // only people can undo it.

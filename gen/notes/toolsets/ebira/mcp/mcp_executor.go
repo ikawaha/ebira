@@ -57,6 +57,8 @@ func NewMCPExecutor(caller mcpruntime.Caller) runtime.ToolCallExecutor {
 			return runtime.ExecuteMCPTool(ctx, caller, call, "move_ai_note", genebira.SpecMoveAiNote())
 		case genebira.MoveAiSeparator:
 			return runtime.ExecuteMCPTool(ctx, caller, call, "move_ai_separator", genebira.SpecMoveAiSeparator())
+		case genebira.RenameAiNotebook:
+			return runtime.ExecuteMCPTool(ctx, caller, call, "rename_ai_notebook", genebira.SpecRenameAiNotebook())
 		case genebira.SearchNotes:
 			return runtime.ExecuteMCPTool(ctx, caller, call, "search_notes", genebira.SpecSearchNotes())
 		case genebira.StartAiUpload:

@@ -51,14 +51,16 @@ func ToolSchema(name tools.Ident) (*genregistry.ToolSchema, bool) {
 		return declarations.schema390(), true
 	case "ebira.move_ai_separator":
 		return declarations.schema435(), true
-	case "ebira.search_notes":
+	case "ebira.rename_ai_notebook":
 		return declarations.schema454(), true
+	case "ebira.search_notes":
+		return declarations.schema477(), true
 	case "ebira.start_ai_upload":
-		return declarations.schema508(), true
+		return declarations.schema531(), true
 	case "ebira.update_ai_note":
-		return declarations.schema524(), true
+		return declarations.schema547(), true
 	case "ebira.update_ai_separator":
-		return declarations.schema599(), true
+		return declarations.schema622(), true
 	default:
 		return nil, false
 	}

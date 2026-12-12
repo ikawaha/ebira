@@ -596,7 +596,9 @@ var _ = Service("notes", func() {
 	//     may add notes to notebooks of the drop kind (create_ai_note,
 	//     import_ai_note), whose notes they cannot see.
 	//   - They may create a new notebook of the collab kind (create_ai_notebook),
-	//     but not turn an existing notebook into one.
+	//     but not turn an existing notebook into one. They may rename a notebook
+	//     of the collab kind (rename_ai_notebook), whose notes they may rewrite
+	//     anyway.
 	//   - They may make any notebook they can see private at any time
 	//     (make_notebook_private), which only takes access away from them.
 	//   - They may set the marks of notes in notebooks of the collab kind
@@ -1580,6 +1582,28 @@ var _ = Service("notes", func() {
 		Error("already_exists", ErrorResult, "A notebook with the name exists (in the parent, for a sub notebook)")
 		Tool("create_ai_notebook", "Create a new notebook shared with AI (kind collab), where you may write notes, or, with parent, a sub notebook in a notebook shared with AI. Its ID is derived from the name, with a random suffix; a name with characters other than ASCII, such as Japanese, gives an ID that starts with xn-- (Punycode), which is expected: pass the id of the result to other tools as is, and call the notebook by its name to people", func() {
 			DestructiveHint(false)
+			OpenWorldHint(false)
+		})
+	})
+
+	Method("rename_ai_notebook", func() {
+		NoSecurity()
+		Description("Change the display name of a notebook of the collab kind, or of a sub notebook of that kind. The ID of the notebook stays as it is, so its notes and the links to them do not change.")
+		Payload(func() {
+			RequiredAttribute("id", String, "Notebook ID", notebookIDDSL)
+			RequiredAttribute("name", String, "New display name, in any language", func() {
+				MinLength(1)
+				MaxLength(100)
+			})
+		})
+		Result(Notebook)
+		Error("bad_request", ErrorResult, "The name is empty")
+		Error("not_found", ErrorResult, "The notebook does not exist, or is not in the notebook list of the client")
+		Error("forbidden", ErrorResult, "The notebook is not of the collab kind")
+		Error("already_exists", ErrorResult, "Another notebook with the name exists (in the same parent, for a sub notebook)")
+		Tool("rename_ai_notebook", "Change the display name of a notebook shared with AI (kind collab); its ID stays as it is, so pass the same id to other tools afterwards", func() {
+			DestructiveHint(true)
+			IdempotentHint(true)
 			OpenWorldHint(false)
 		})
 	})
