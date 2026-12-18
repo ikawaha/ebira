@@ -44,6 +44,9 @@ var NoteTrait = func() {
 	Attribute("pinned", Boolean, "Whether the note is pinned: it comes first in the lists of its notebook, above the other notes and the separators; absent when it is not")
 	Attribute("archived", Boolean, "Whether the note is in the archive, put there on its own or with its notebook: kept, but left out of lists and searches unless they ask for it; absent when it is not")
 	Attribute("zenn", ZennArticle, "The article of Zenn the user wrote the note as; absent when it was not")
+	// No Enum: the generated clients check the enums of results, and a newer
+	// server may send another format.
+	Attribute("body_format", String, "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text")
 }
 
 // NoteEdit is a change of part of the body of a note: the text to replace,
@@ -74,7 +77,7 @@ var MarkInfo = Type("MarkInfo", func() {
 // Note is a single note.
 var Note = Type("Note", func() {
 	NoteTrait()
-	RequiredAttribute("body", String, "Body in Markdown")
+	RequiredAttribute("body", String, "Body in Markdown, or an HTML document when body_format is html")
 	RequiredAttribute("version", String, "Strong entity tag of the note file. Sent as the ETag header over HTTP", func() {
 		Example(`"87ef7c76b82c5b1d299b08b474f6a7bb"`)
 	})
@@ -1300,19 +1303,22 @@ var _ = Service("notes", func() {
 	// edit notes with create, update and delete.
 	Method("create_ai_note", func() {
 		NoSecurity()
-		Description("Create a note in a notebook of the collab kind, which people share with AI, or add one to a notebook of the drop kind, such as an inbox, whose notes AI clients cannot see and therefore cannot update or delete. Other notebooks are read-only for AI clients: use list_notebooks to find the notebooks whose kind is collab or drop. The note gets a random ID, which the result has, and is marked as created by AI (created_by). The result leaves out the body (it comes back empty), as the client sent it.")
+		Description("Create a note in a notebook of the collab kind, which people share with AI, or add one to a notebook of the drop kind, such as an inbox, whose notes AI clients cannot see and therefore cannot update or delete. Other notebooks are read-only for AI clients: use list_notebooks to find the notebooks whose kind is collab or drop. The note gets a random ID, which the result has, and is marked as created by AI (created_by). The result leaves out the body (it comes back empty), as the client sent it. Set body_format to html to write the body as one HTML document, which people see as a page in a sandbox: keep it self-contained, with styles, SVG and scripts inline, and load nothing from outside (no CDN, remote images or fonts, no fetch); put images in as SVG or data: URLs; follow prefers-color-scheme for dark and light; link to other notes with #note/<ID>. update_ai_note changes such a body as text, as for Markdown.")
 		Payload(func() {
 			RequiredAttribute("notebook", String, "ID of a notebook of the collab or drop kind", notebookIDDSL)
 			RequiredAttribute("title", String, "Title", func() {
 				MinLength(1)
 			})
 			Attribute("tags", ArrayOf(String), "Tags")
-			Attribute("body", String, "Body in Markdown")
+			Attribute("body", String, "Body in Markdown, or an HTML document when body_format is html")
+			Attribute("body_format", String, "markdown (the default) or html. Set when the note is created; it cannot be changed later", func() {
+				Enum("markdown", "html")
+			})
 		})
 		Result(Note)
-		Error("bad_request", ErrorResult, "The notebook is invalid")
+		Error("bad_request", ErrorResult, "The notebook or the format of the body is invalid")
 		Error("forbidden", ErrorResult, "The notebook is not of the collab or drop kind")
-		Tool("create_ai_note", "Create a note in a notebook shared with AI (kind collab), or add one to a notebook of the drop kind, whose notes you cannot see afterwards. Notes in other notebooks are read-only. The result has the new ID and version, and leaves out the body", func() {
+		Tool("create_ai_note", "Create a note in a notebook shared with AI (kind collab), or add one to a notebook of the drop kind, whose notes you cannot see afterwards. Notes in other notebooks are read-only. The result has the new ID and version, and leaves out the body. Set body_format to html to write the body as one HTML document, which people see as a page in a sandbox: keep it self-contained, with styles, SVG and scripts inline, and load nothing from outside (no CDN, remote images or fonts, no fetch); put images in as SVG or data: URLs; follow prefers-color-scheme for dark and light; link to other notes with #note/<ID>. update_ai_note changes such a body as text, as for Markdown", func() {
 			DestructiveHint(false)
 			OpenWorldHint(false)
 		})

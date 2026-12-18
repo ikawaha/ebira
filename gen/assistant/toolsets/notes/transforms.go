@@ -31,6 +31,7 @@ func InitGetToolResult(in *notes.Note) *GetResult {
 		CreatedBy:       in.CreatedBy,
 		Pinned:          in.Pinned,
 		Archived:        in.Archived,
+		BodyFormat:      in.BodyFormat,
 		Body:            in.Body,
 		Version:         in.Version,
 		TrashedFrom:     in.TrashedFrom,
@@ -164,6 +165,7 @@ func transformNoteSummaryToNoteSummary(v *notes.NoteSummary) *NoteSummary {
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Snippet:         v.Snippet,
 	}
 	if v.Tags != nil {

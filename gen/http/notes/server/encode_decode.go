@@ -5897,6 +5897,7 @@ func marshalNotesNoteSummaryToNoteSummaryResponseBody(v *notes.NoteSummary) *Not
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Snippet:         v.Snippet,
 	}
 	if v.Tags != nil {
@@ -6058,6 +6059,7 @@ func marshalNotesNoteToNoteResponseBody(v *notes.Note) *NoteResponseBody {
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Body:            v.Body,
 		Version:         v.Version,
 		TrashedFrom:     v.TrashedFrom,

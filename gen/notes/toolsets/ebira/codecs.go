@@ -1016,7 +1016,12 @@ var createAiNotePayloadFields = []tools.FieldMetadata{
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("body")},
 		JSONType:    "string",
-		Description: "Body in Markdown",
+		Description: "Body in Markdown, or an HTML document when body_format is html",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_format")},
+		JSONType:    "string",
+		Description: "markdown (the default) or html. Set when the note is created; it cannot be changed later",
 	},
 }
 var createAiNoteResultFields = []tools.FieldMetadata{
@@ -1134,9 +1139,14 @@ var createAiNoteResultFields = []tools.FieldMetadata{
 		Description: "Topics of the article (get only)",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_format")},
+		JSONType:    "string",
+		Description: "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("body")},
 		JSONType:    "string",
-		Description: "Body in Markdown",
+		Description: "Body in Markdown, or an HTML document when body_format is html",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("version")},
@@ -1515,9 +1525,14 @@ var getNoteResultFields = []tools.FieldMetadata{
 		Description: "Topics of the article (get only)",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_format")},
+		JSONType:    "string",
+		Description: "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("body")},
 		JSONType:    "string",
-		Description: "Body in Markdown",
+		Description: "Body in Markdown, or an HTML document when body_format is html",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("version")},
@@ -1745,9 +1760,14 @@ var importAiNoteResultFields = []tools.FieldMetadata{
 		Description: "Topics of the article (get only)",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("note"), tools.FixedField("body_format")},
+		JSONType:    "string",
+		Description: "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("note"), tools.FixedField("body")},
 		JSONType:    "string",
-		Description: "Body in Markdown",
+		Description: "Body in Markdown, or an HTML document when body_format is html",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("note"), tools.FixedField("version")},
@@ -2098,6 +2118,11 @@ var listNotesResultFields = []tools.FieldMetadata{
 		Description: "Topics of the article (get only)",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("body_format")},
+		JSONType:    "string",
+		Description: "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("snippet")},
 		JSONType:    "string",
 		Description: "Excerpt around the matched terms (search only)",
@@ -2357,9 +2382,14 @@ var moveAiNoteResultFields = []tools.FieldMetadata{
 		Description: "Topics of the article (get only)",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_format")},
+		JSONType:    "string",
+		Description: "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("body")},
 		JSONType:    "string",
-		Description: "Body in Markdown",
+		Description: "Body in Markdown, or an HTML document when body_format is html",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("version")},
@@ -2718,6 +2748,11 @@ var searchNotesResultFields = []tools.FieldMetadata{
 		Description: "Topics of the article (get only)",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("body_format")},
+		JSONType:    "string",
+		Description: "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("snippet")},
 		JSONType:    "string",
 		Description: "Excerpt around the matched terms (search only)",
@@ -3018,9 +3053,14 @@ var updateAiNoteResultFields = []tools.FieldMetadata{
 		Description: "Topics of the article (get only)",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_format")},
+		JSONType:    "string",
+		Description: "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("body")},
 		JSONType:    "string",
-		Description: "Body in Markdown",
+		Description: "Body in Markdown, or an HTML document when body_format is html",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("version")},
@@ -5266,9 +5306,10 @@ func MarshalCreateAiNotePayload(v *CreateAiNotePayload) ([]byte, error) {
 	_ = in
 	var out *toolhttp.CreateAiNotePayloadTransport
 	out = &toolhttp.CreateAiNotePayloadTransport{
-		Notebook: &in.Notebook,
-		Title:    &in.Title,
-		Body:     in.Body,
+		Notebook:   &in.Notebook,
+		Title:      &in.Title,
+		Body:       in.Body,
+		BodyFormat: in.BodyFormat,
 	}
 	if in.Tags != nil {
 		out.Tags = make([]string, len(in.Tags))
@@ -5300,9 +5341,10 @@ func UnmarshalCreateAiNotePayload(data []byte) (*CreateAiNotePayload, error) {
 	_ = in
 	var out *CreateAiNotePayload
 	out = &CreateAiNotePayload{
-		Notebook: *in.Notebook,
-		Title:    *in.Title,
-		Body:     in.Body,
+		Notebook:   *in.Notebook,
+		Title:      *in.Title,
+		Body:       in.Body,
+		BodyFormat: in.BodyFormat,
 	}
 	if in.Tags != nil {
 		out.Tags = make([]string, len(in.Tags))
@@ -5331,6 +5373,7 @@ func MarshalCreateAiNoteResult(v *CreateAiNoteResult) ([]byte, error) {
 		CreatedBy:       in.CreatedBy,
 		Pinned:          in.Pinned,
 		Archived:        in.Archived,
+		BodyFormat:      in.BodyFormat,
 		Body:            &in.Body,
 		Version:         &in.Version,
 		TrashedFrom:     in.TrashedFrom,
@@ -5402,6 +5445,7 @@ func UnmarshalCreateAiNoteResult(data []byte) (*CreateAiNoteResult, error) {
 		CreatedBy:       in.CreatedBy,
 		Pinned:          in.Pinned,
 		Archived:        in.Archived,
+		BodyFormat:      in.BodyFormat,
 		Body:            *in.Body,
 		Version:         *in.Version,
 		TrashedFrom:     in.TrashedFrom,
@@ -5831,6 +5875,7 @@ func MarshalGetNoteResult(v *GetNoteResult) ([]byte, error) {
 		CreatedBy:       in.CreatedBy,
 		Pinned:          in.Pinned,
 		Archived:        in.Archived,
+		BodyFormat:      in.BodyFormat,
 		Body:            &in.Body,
 		Version:         &in.Version,
 		TrashedFrom:     in.TrashedFrom,
@@ -5902,6 +5947,7 @@ func UnmarshalGetNoteResult(data []byte) (*GetNoteResult, error) {
 		CreatedBy:       in.CreatedBy,
 		Pinned:          in.Pinned,
 		Archived:        in.Archived,
+		BodyFormat:      in.BodyFormat,
 		Body:            *in.Body,
 		Version:         *in.Version,
 		TrashedFrom:     in.TrashedFrom,
@@ -6563,6 +6609,7 @@ func MarshalMoveAiNoteResult(v *MoveAiNoteResult) ([]byte, error) {
 		CreatedBy:       in.CreatedBy,
 		Pinned:          in.Pinned,
 		Archived:        in.Archived,
+		BodyFormat:      in.BodyFormat,
 		Body:            &in.Body,
 		Version:         &in.Version,
 		TrashedFrom:     in.TrashedFrom,
@@ -6634,6 +6681,7 @@ func UnmarshalMoveAiNoteResult(data []byte) (*MoveAiNoteResult, error) {
 		CreatedBy:       in.CreatedBy,
 		Pinned:          in.Pinned,
 		Archived:        in.Archived,
+		BodyFormat:      in.BodyFormat,
 		Body:            *in.Body,
 		Version:         *in.Version,
 		TrashedFrom:     in.TrashedFrom,
@@ -7199,6 +7247,7 @@ func MarshalUpdateAiNoteResult(v *UpdateAiNoteResult) ([]byte, error) {
 		CreatedBy:       in.CreatedBy,
 		Pinned:          in.Pinned,
 		Archived:        in.Archived,
+		BodyFormat:      in.BodyFormat,
 		Body:            &in.Body,
 		Version:         &in.Version,
 		TrashedFrom:     in.TrashedFrom,
@@ -7270,6 +7319,7 @@ func UnmarshalUpdateAiNoteResult(data []byte) (*UpdateAiNoteResult, error) {
 		CreatedBy:       in.CreatedBy,
 		Pinned:          in.Pinned,
 		Archived:        in.Archived,
+		BodyFormat:      in.BodyFormat,
 		Body:            *in.Body,
 		Version:         *in.Version,
 		TrashedFrom:     in.TrashedFrom,
@@ -8081,6 +8131,13 @@ func validateListNotesResultNoteSummaryTransportJSONValue(path string, value any
 			); err != nil {
 				return err
 			}
+		case "body_format":
+			if err := validateStringJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
+			); err != nil {
+				return err
+			}
 		case "created_at":
 			if err := validateStringJSONValue(
 				generatedJSONChildPath(path, key, false),
@@ -8182,6 +8239,7 @@ func validateListNotesResultNoteSummaryTransportJSONValue(path string, value any
 		default:
 			return unknownJSONFieldError(path, key, []string{
 				"archived",
+				"body_format",
 				"created_at",
 				"created_by",
 				"id",
@@ -8575,7 +8633,14 @@ func validateGetNoteResultJSONValue(path string, value any, description string) 
 		case "body":
 			if err := validateStringJSONValue(
 				generatedJSONChildPath(path, key, false),
-				typed[key], "Body in Markdown",
+				typed[key], "Body in Markdown, or an HTML document when body_format is html",
+			); err != nil {
+				return err
+			}
+		case "body_format":
+			if err := validateStringJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
 			); err != nil {
 				return err
 			}
@@ -8689,6 +8754,7 @@ func validateGetNoteResultJSONValue(path string, value any, description string) 
 				"archived",
 				"archived_at",
 				"body",
+				"body_format",
 				"body_highlights",
 				"created_at",
 				"created_by",
@@ -9232,7 +9298,14 @@ func validateCreateAiNotePayloadJSONValue(path string, value any, description st
 		case "body":
 			if err := validateStringJSONValue(
 				generatedJSONChildPath(path, key, false),
-				typed[key], "Body in Markdown",
+				typed[key], "Body in Markdown, or an HTML document when body_format is html",
+			); err != nil {
+				return err
+			}
+		case "body_format":
+			if err := validateStringJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "markdown (the default) or html. Set when the note is created; it cannot be changed later",
 			); err != nil {
 				return err
 			}
@@ -9260,6 +9333,7 @@ func validateCreateAiNotePayloadJSONValue(path string, value any, description st
 		default:
 			return unknownJSONFieldError(path, key, []string{
 				"body",
+				"body_format",
 				"notebook",
 				"tags",
 				"title",
@@ -10608,6 +10682,7 @@ func decodeNoteTransportToNote(v *toolhttp.NoteTransport) *Note {
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Body:            *v.Body,
 		Version:         *v.Version,
 		TrashedFrom:     v.TrashedFrom,
@@ -10660,6 +10735,7 @@ func encodeNoteToNoteTransport(v *Note) *toolhttp.NoteTransport {
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Body:            &v.Body,
 		Version:         &v.Version,
 		TrashedFrom:     v.TrashedFrom,
@@ -10766,6 +10842,7 @@ func decodeNoteSummaryTransportToNoteSummary(v *toolhttp.NoteSummaryTransport) *
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Snippet:         v.Snippet,
 	}
 	res.Tags = make([]string, len(v.Tags))
@@ -10827,6 +10904,7 @@ func encodeNoteSummaryToNoteSummaryTransport(v *NoteSummary) *toolhttp.NoteSumma
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Snippet:         v.Snippet,
 	}
 	res.Tags = make([]string, len(v.Tags))

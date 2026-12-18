@@ -302,7 +302,11 @@ type GetResponseBody struct {
 	Archived *bool `form:"archived,omitempty" json:"archived,omitempty" xml:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ZennArticleResponseBody `form:"zenn,omitempty" json:"zenn,omitempty" xml:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
@@ -350,7 +354,11 @@ type CreateResponseBody struct {
 	Archived *bool `form:"archived,omitempty" json:"archived,omitempty" xml:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ZennArticleResponseBody `form:"zenn,omitempty" json:"zenn,omitempty" xml:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
@@ -398,7 +406,11 @@ type UpdateResponseBody struct {
 	Archived *bool `form:"archived,omitempty" json:"archived,omitempty" xml:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ZennArticleResponseBody `form:"zenn,omitempty" json:"zenn,omitempty" xml:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
@@ -465,7 +477,11 @@ type RestoreResponseBody struct {
 	Archived *bool `form:"archived,omitempty" json:"archived,omitempty" xml:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ZennArticleResponseBody `form:"zenn,omitempty" json:"zenn,omitempty" xml:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
@@ -513,7 +529,11 @@ type MoveResponseBody struct {
 	Archived *bool `form:"archived,omitempty" json:"archived,omitempty" xml:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ZennArticleResponseBody `form:"zenn,omitempty" json:"zenn,omitempty" xml:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
@@ -615,7 +635,11 @@ type SetMarksResponseBody struct {
 	Archived *bool `form:"archived,omitempty" json:"archived,omitempty" xml:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ZennArticleResponseBody `form:"zenn,omitempty" json:"zenn,omitempty" xml:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `form:"version,omitempty" json:"version,omitempty" xml:"version,omitempty"`
@@ -665,7 +689,11 @@ type SetPinnedResponseBody struct {
 	Archived *bool `form:"archived,omitempty" json:"archived,omitempty" xml:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ZennArticleResponseBody `form:"zenn,omitempty" json:"zenn,omitempty" xml:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `form:"version,omitempty" json:"version,omitempty" xml:"version,omitempty"`
@@ -4508,6 +4536,10 @@ type NoteSummaryResponseBody struct {
 	Archived *bool `form:"archived,omitempty" json:"archived,omitempty" xml:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ZennArticleResponseBody `form:"zenn,omitempty" json:"zenn,omitempty" xml:"zenn,omitempty"`
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Excerpt around the matched terms (search only)
 	Snippet *string `form:"snippet,omitempty" json:"snippet,omitempty" xml:"snippet,omitempty"`
 	// Ranges of the title matched by the query, sorted and not overlapping (search
@@ -4679,7 +4711,11 @@ type NoteResponseBody struct {
 	Archived *bool `form:"archived,omitempty" json:"archived,omitempty" xml:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ZennArticleResponseBody `form:"zenn,omitempty" json:"zenn,omitempty" xml:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `form:"version,omitempty" json:"version,omitempty" xml:"version,omitempty"`
@@ -5274,6 +5310,7 @@ func NewGetNoteOK(body *GetResponseBody, version string) *notes.Note {
 		CreatedBy:       body.CreatedBy,
 		Pinned:          body.Pinned,
 		Archived:        body.Archived,
+		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
 		TrashedFrom:     body.TrashedFrom,
 		ArchivedAt:      body.ArchivedAt,
@@ -5386,6 +5423,7 @@ func NewCreateNoteCreated(body *CreateResponseBody, version string) *notes.Note 
 		CreatedBy:       body.CreatedBy,
 		Pinned:          body.Pinned,
 		Archived:        body.Archived,
+		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
 		TrashedFrom:     body.TrashedFrom,
 		ArchivedAt:      body.ArchivedAt,
@@ -5500,6 +5538,7 @@ func NewUpdateNoteOK(body *UpdateResponseBody, version string) *notes.Note {
 		CreatedBy:       body.CreatedBy,
 		Pinned:          body.Pinned,
 		Archived:        body.Archived,
+		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
 		TrashedFrom:     body.TrashedFrom,
 		ArchivedAt:      body.ArchivedAt,
@@ -5872,6 +5911,7 @@ func NewRestoreNoteOK(body *RestoreResponseBody, version string) *notes.Note {
 		CreatedBy:       body.CreatedBy,
 		Pinned:          body.Pinned,
 		Archived:        body.Archived,
+		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
 		TrashedFrom:     body.TrashedFrom,
 		ArchivedAt:      body.ArchivedAt,
@@ -6001,6 +6041,7 @@ func NewMoveNoteOK(body *MoveResponseBody, version string) *notes.Note {
 		CreatedBy:       body.CreatedBy,
 		Pinned:          body.Pinned,
 		Archived:        body.Archived,
+		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
 		TrashedFrom:     body.TrashedFrom,
 		ArchivedAt:      body.ArchivedAt,
@@ -6502,6 +6543,7 @@ func NewSetMarksNoteOK(body *SetMarksResponseBody) *notes.Note {
 		CreatedBy:       body.CreatedBy,
 		Pinned:          body.Pinned,
 		Archived:        body.Archived,
+		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
 		Version:         *body.Version,
 		TrashedFrom:     body.TrashedFrom,
@@ -6617,6 +6659,7 @@ func NewSetPinnedNoteOK(body *SetPinnedResponseBody) *notes.Note {
 		CreatedBy:       body.CreatedBy,
 		Pinned:          body.Pinned,
 		Archived:        body.Archived,
+		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
 		Version:         *body.Version,
 		TrashedFrom:     body.TrashedFrom,

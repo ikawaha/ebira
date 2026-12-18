@@ -173,7 +173,13 @@ type Service interface {
 	// are read-only for AI clients: use list_notebooks to find the notebooks whose
 	// kind is collab or drop. The note gets a random ID, which the result has, and
 	// is marked as created by AI (created_by). The result leaves out the body (it
-	// comes back empty), as the client sent it.
+	// comes back empty), as the client sent it. Set body_format to html to write
+	// the body as one HTML document, which people see as a page in a sandbox: keep
+	// it self-contained, with styles, SVG and scripts inline, and load nothing
+	// from outside (no CDN, remote images or fonts, no fetch); put images in as
+	// SVG or data: URLs; follow prefers-color-scheme for dark and light; link to
+	// other notes with #note/<ID>. update_ai_note changes such a body as text, as
+	// for Markdown.
 	CreateAiNote(context.Context, *CreateAiNotePayload) (res *Note, err error)
 	// Import a Markdown file as a new note in a notebook of the collab or drop
 	// kind, as create_ai_note does, converting it as people's imports do: the
@@ -562,8 +568,11 @@ type CreateAiNotePayload struct {
 	Title string
 	// Tags
 	Tags []string
-	// Body in Markdown
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string
+	// markdown (the default) or html. Set when the note is created; it cannot be
+	// changed later
+	BodyFormat *string
 }
 
 // CreateAiNotebookPayload is the payload type of the notes service
@@ -1209,7 +1218,11 @@ type Note struct {
 	Archived *bool
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ZennArticle
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string
+	// Body in Markdown, or an HTML document when body_format is html
 	Body string
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version string
@@ -1304,6 +1317,10 @@ type NoteSummary struct {
 	Archived *bool
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ZennArticle
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string
 	// Excerpt around the matched terms (search only)
 	Snippet *string
 	// Ranges of the title matched by the query, sorted and not overlapping (search
@@ -2746,6 +2763,10 @@ type jsonNoteSummaryTransport struct {
 	Archived *bool `json:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *jsonZennArticleTransport `json:"zenn,omitempty"`
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `json:"body_format,omitempty"`
 	// Excerpt around the matched terms (search only)
 	Snippet *string `json:"snippet,omitempty"`
 	// Ranges of the title matched by the query, sorted and not overlapping (search
@@ -2863,7 +2884,11 @@ type jsonNoteTransport struct {
 	Archived *bool `json:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *jsonZennArticleTransport `json:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `json:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `json:"body"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `json:"version"`
@@ -5928,6 +5953,7 @@ func EncodeNote(in *Note) ([]byte, error) {
 			CreatedBy:       in.CreatedBy,
 			Pinned:          in.Pinned,
 			Archived:        in.Archived,
+			BodyFormat:      in.BodyFormat,
 			Body:            &in.Body,
 			Version:         &in.Version,
 			TrashedFrom:     in.TrashedFrom,
@@ -6004,6 +6030,7 @@ func ValidateNoteValue(in *Note) error {
 			CreatedBy:       in.CreatedBy,
 			Pinned:          in.Pinned,
 			Archived:        in.Archived,
+			BodyFormat:      in.BodyFormat,
 			Body:            &in.Body,
 			Version:         &in.Version,
 			TrashedFrom:     in.TrashedFrom,
@@ -6084,6 +6111,7 @@ func DecodeNote(data []byte) (out *Note, err error) {
 			CreatedBy:       body.CreatedBy,
 			Pinned:          body.Pinned,
 			Archived:        body.Archived,
+			BodyFormat:      body.BodyFormat,
 			Body:            *body.Body,
 			Version:         *body.Version,
 			TrashedFrom:     body.TrashedFrom,
@@ -6541,6 +6569,7 @@ func EncodeNoteSummary(in *NoteSummary) ([]byte, error) {
 			CreatedBy:       in.CreatedBy,
 			Pinned:          in.Pinned,
 			Archived:        in.Archived,
+			BodyFormat:      in.BodyFormat,
 			Snippet:         in.Snippet,
 		}
 		body.Tags = make([]string, len(in.Tags))
@@ -6614,6 +6643,7 @@ func ValidateNoteSummaryValue(in *NoteSummary) error {
 			CreatedBy:       in.CreatedBy,
 			Pinned:          in.Pinned,
 			Archived:        in.Archived,
+			BodyFormat:      in.BodyFormat,
 			Snippet:         in.Snippet,
 		}
 		body.Tags = make([]string, len(in.Tags))
@@ -6691,6 +6721,7 @@ func DecodeNoteSummary(data []byte) (out *NoteSummary, err error) {
 			CreatedBy:       body.CreatedBy,
 			Pinned:          body.Pinned,
 			Archived:        body.Archived,
+			BodyFormat:      body.BodyFormat,
 			Snippet:         body.Snippet,
 		}
 		out.Tags = make([]string, len(body.Tags))
@@ -8736,6 +8767,7 @@ func decodeNoteSummaryTransportToNoteSummary(v *jsonNoteSummaryTransport) *NoteS
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Snippet:         v.Snippet,
 	}
 	res.Tags = make([]string, len(v.Tags))
@@ -8786,6 +8818,7 @@ func decodeNoteTransportToNote(v *jsonNoteTransport) *Note {
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Body:            *v.Body,
 		Version:         *v.Version,
 		TrashedFrom:     v.TrashedFrom,
@@ -9009,6 +9042,7 @@ func encodeNoteSummaryToNoteSummaryTransport(v *NoteSummary) *jsonNoteSummaryTra
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Snippet:         v.Snippet,
 	}
 	res.Tags = make([]string, len(v.Tags))
@@ -9059,6 +9093,7 @@ func encodeNoteToNoteTransport(v *Note) *jsonNoteTransport {
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Body:            &v.Body,
 		Version:         &v.Version,
 		TrashedFrom:     v.TrashedFrom,
@@ -9112,6 +9147,7 @@ func encodeNoteToNoteTransport2(v *Note) *jsonNoteTransport {
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Body:            &v.Body,
 		Version:         &v.Version,
 		TrashedFrom:     v.TrashedFrom,
@@ -10082,7 +10118,14 @@ func validateImportResultJSONValue2(path string, value any, description string) 
 		case "body":
 			if err := validateAIImportFileJSONValue3(
 				generatedJSONChildPath(path, key, false),
-				typed[key], "Body in Markdown",
+				typed[key], "Body in Markdown, or an HTML document when body_format is html",
+			); err != nil {
+				return err
+			}
+		case "body_format":
+			if err := validateAIImportFileJSONValue3(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
 			); err != nil {
 				return err
 			}
@@ -10196,6 +10239,7 @@ func validateImportResultJSONValue2(path string, value any, description string) 
 				"archived",
 				"archived_at",
 				"body",
+				"body_format",
 				"body_highlights",
 				"created_at",
 				"created_by",
@@ -11084,6 +11128,13 @@ func validateNoteListJSONValue3(path string, value any, description string) erro
 			); err != nil {
 				return err
 			}
+		case "body_format":
+			if err := validateAIImportFileJSONValue3(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
+			); err != nil {
+				return err
+			}
 		case "created_at":
 			if err := validateAIImportFileJSONValue3(
 				generatedJSONChildPath(path, key, false),
@@ -11185,6 +11236,7 @@ func validateNoteListJSONValue3(path string, value any, description string) erro
 		default:
 			return unknownJSONFieldError(path, key, []string{
 				"archived",
+				"body_format",
 				"created_at",
 				"created_by",
 				"id",
@@ -13163,6 +13215,11 @@ func checkImportResultNoteValue(in *Note, field string, active map[any]bool) err
 		if err := checkImportResultZennArticleValue(in.Zenn, generatedJSONChildPath(field, "zenn", false), active); err != nil {
 			return err
 		}
+		if in.BodyFormat != nil {
+			if !utf8.ValidString(string(*in.BodyFormat)) {
+				return fmt.Errorf("%s: invalid UTF-8", generatedJSONChildPath(field, "body_format", false))
+			}
+		}
 		if !utf8.ValidString(string(in.Body)) {
 			return fmt.Errorf("%s: invalid UTF-8", generatedJSONChildPath(field, "body", false))
 		}
@@ -13679,6 +13736,11 @@ func checkNoteListNoteSummaryValue(in *NoteSummary, field string, active map[any
 		}
 		if err := checkImportResultZennArticleValue(in.Zenn, generatedJSONChildPath(field, "zenn", false), active); err != nil {
 			return err
+		}
+		if in.BodyFormat != nil {
+			if !utf8.ValidString(string(*in.BodyFormat)) {
+				return fmt.Errorf("%s: invalid UTF-8", generatedJSONChildPath(field, "body_format", false))
+			}
 		}
 		if in.Snippet != nil {
 			if !utf8.ValidString(string(*in.Snippet)) {

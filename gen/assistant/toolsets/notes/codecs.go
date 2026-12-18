@@ -233,9 +233,14 @@ var getResultFields = []tools.FieldMetadata{
 		Description: "Topics of the article (get only)",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_format")},
+		JSONType:    "string",
+		Description: "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("body")},
 		JSONType:    "string",
-		Description: "Body in Markdown",
+		Description: "Body in Markdown, or an HTML document when body_format is html",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("version")},
@@ -461,6 +466,11 @@ var searchResultFields = []tools.FieldMetadata{
 		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("zenn"), tools.FixedField("topics"), tools.DynamicField{}},
 		JSONType:    "string",
 		Description: "Topics of the article (get only)",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("body_format")},
+		JSONType:    "string",
+		Description: "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("notes"), tools.DynamicField{}, tools.FixedField("snippet")},
@@ -801,6 +811,7 @@ func MarshalGetResult(v *GetResult) ([]byte, error) {
 		CreatedBy:       in.CreatedBy,
 		Pinned:          in.Pinned,
 		Archived:        in.Archived,
+		BodyFormat:      in.BodyFormat,
 		Body:            &in.Body,
 		Version:         &in.Version,
 		TrashedFrom:     in.TrashedFrom,
@@ -872,6 +883,7 @@ func UnmarshalGetResult(data []byte) (*GetResult, error) {
 		CreatedBy:       in.CreatedBy,
 		Pinned:          in.Pinned,
 		Archived:        in.Archived,
+		BodyFormat:      in.BodyFormat,
 		Body:            *in.Body,
 		Version:         *in.Version,
 		TrashedFrom:     in.TrashedFrom,
@@ -1427,6 +1439,13 @@ func validateSearchResultNoteSummaryTransportJSONValue(path string, value any, d
 			); err != nil {
 				return err
 			}
+		case "body_format":
+			if err := validateStringJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
+			); err != nil {
+				return err
+			}
 		case "created_at":
 			if err := validateStringJSONValue(
 				generatedJSONChildPath(path, key, false),
@@ -1528,6 +1547,7 @@ func validateSearchResultNoteSummaryTransportJSONValue(path string, value any, d
 		default:
 			return unknownJSONFieldError(path, key, []string{
 				"archived",
+				"body_format",
 				"created_at",
 				"created_by",
 				"id",
@@ -1813,7 +1833,14 @@ func validateGetResultJSONValue(path string, value any, description string) erro
 		case "body":
 			if err := validateStringJSONValue(
 				generatedJSONChildPath(path, key, false),
-				typed[key], "Body in Markdown",
+				typed[key], "Body in Markdown, or an HTML document when body_format is html",
+			); err != nil {
+				return err
+			}
+		case "body_format":
+			if err := validateStringJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
 			); err != nil {
 				return err
 			}
@@ -1927,6 +1954,7 @@ func validateGetResultJSONValue(path string, value any, description string) erro
 				"archived",
 				"archived_at",
 				"body",
+				"body_format",
 				"body_highlights",
 				"created_at",
 				"created_by",
@@ -2114,6 +2142,7 @@ func decodeNoteSummaryTransportToNoteSummary(v *toolhttp.NoteSummaryTransport) *
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Snippet:         v.Snippet,
 	}
 	res.Tags = make([]string, len(v.Tags))
@@ -2163,6 +2192,7 @@ func encodeNoteSummaryToNoteSummaryTransport(v *NoteSummary) *toolhttp.NoteSumma
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Snippet:         v.Snippet,
 	}
 	res.Tags = make([]string, len(v.Tags))

@@ -36,7 +36,7 @@ func TestExportZenn(t *testing.T) {
 	}
 	ai := context.Background()
 	person := AsPerson(ai)
-	svc, _ := newTestService(t)
+	svc, notesDir := newTestService(t)
 	base := t.TempDir()
 	remote := filepath.Join(base, "remote.git")
 	git(base, "init", "--quiet", "--bare", "--initial-branch=main", remote)
@@ -235,5 +235,14 @@ func TestExportZenn(t *testing.T) {
 	}
 	if _, err := svc.ExportZenn(person, &gennotes.ExportZennPayload{ID: "article12345", Private: true}); err != nil {
 		t.Errorf("private allowed: %v", err)
+	}
+
+	// An HTML note cannot be written.
+	page := "title: page\ntags: []\ncreated_at: 2026-12-18T10:00:00.000Z\nupdated_at: 2026-12-18T10:00:00.000Z\nbody_format: html\nbody: |\n  <p>x</p>\n"
+	if err := os.WriteFile(filepath.Join(notesDir, "work", "htmlpage12345.yaml"), []byte(page), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.ExportZenn(person, &gennotes.ExportZennPayload{ID: "htmlpage12345", Private: true}); errorName(err) != "bad_request" || !strings.Contains(err.Error(), "HTML") {
+		t.Errorf("HTML note: err = %v", err)
 	}
 }

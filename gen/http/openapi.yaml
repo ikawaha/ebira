@@ -5647,6 +5647,7 @@ definitions:
                 archived: true
                 archived_at: "2026-10-16T09:30:00Z"
                 body: Et libero.
+                body_format: Impedit tempora.
                 body_highlights:
                     - end: 9063689078350173992
                       start: 5812498383206549952
@@ -5868,8 +5869,12 @@ definitions:
                 format: date-time
             body:
                 type: string
-                description: Body in Markdown
+                description: Body in Markdown, or an HTML document when body_format is html
                 example: Veritatis enim nobis.
+            body_format:
+                type: string
+                description: 'Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text'
+                example: Exercitationem natus inventore maiores nihil et.
             body_highlights:
                 type: array
                 items:
@@ -5999,6 +6004,7 @@ definitions:
             archived: false
             archived_at: "2026-10-16T09:30:00Z"
             body: Veritatis enim nobis.
+            body_format: Exercitationem natus inventore maiores nihil et.
             body_highlights:
                 - end: 9063689078350173992
                   start: 5812498383206549952
@@ -6065,8 +6071,12 @@ definitions:
                 format: date-time
             body:
                 type: string
-                description: Body in Markdown
+                description: Body in Markdown, or an HTML document when body_format is html
                 example: Sequi magni ut sed.
+            body_format:
+                type: string
+                description: 'Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text'
+                example: Soluta mollitia sed fuga et.
             body_highlights:
                 type: array
                 items:
@@ -6192,6 +6202,7 @@ definitions:
             archived: false
             archived_at: "2026-10-16T09:30:00Z"
             body: Sequi magni ut sed.
+            body_format: Soluta mollitia sed fuga et.
             body_highlights:
                 - end: 9063689078350173992
                   start: 5812498383206549952
@@ -6302,6 +6313,7 @@ definitions:
                 description: Notes from offset, at most limit; fewer than total when the list goes on
                 example:
                     - archived: true
+                      body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
                       created_at: "2026-10-16T09:30:00Z"
                       created_by: ai
                       id: be4c1193735ee1
@@ -6342,6 +6354,7 @@ definitions:
                         type: tech
                         url: https://zenn.dev/you/articles/5d22fdc56c57a0
                     - archived: true
+                      body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
                       created_at: "2026-10-16T09:30:00Z"
                       created_by: ai
                       id: be4c1193735ee1
@@ -6382,6 +6395,7 @@ definitions:
                         type: tech
                         url: https://zenn.dev/you/articles/5d22fdc56c57a0
                     - archived: true
+                      body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
                       created_at: "2026-10-16T09:30:00Z"
                       created_by: ai
                       id: be4c1193735ee1
@@ -6447,6 +6461,7 @@ definitions:
         example:
             notes:
                 - archived: true
+                  body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
                   created_at: "2026-10-16T09:30:00Z"
                   created_by: ai
                   id: be4c1193735ee1
@@ -6487,6 +6502,7 @@ definitions:
                     type: tech
                     url: https://zenn.dev/you/articles/5d22fdc56c57a0
                 - archived: true
+                  body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
                   created_at: "2026-10-16T09:30:00Z"
                   created_by: ai
                   id: be4c1193735ee1
@@ -6527,6 +6543,7 @@ definitions:
                     type: tech
                     url: https://zenn.dev/you/articles/5d22fdc56c57a0
                 - archived: true
+                  body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
                   created_at: "2026-10-16T09:30:00Z"
                   created_by: ai
                   id: be4c1193735ee1
@@ -6591,6 +6608,10 @@ definitions:
                 type: boolean
                 description: 'Whether the note is in the archive, put there on its own or with its notebook: kept, but left out of lists and searches unless they ask for it; absent when it is not'
                 example: true
+            body_format:
+                type: string
+                description: 'Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text'
+                example: Quaerat rerum corrupti expedita ipsa tempora doloribus.
             created_at:
                 type: string
                 description: Creation time
@@ -6713,6 +6734,7 @@ definitions:
                 $ref: '#/definitions/ZennArticle'
         example:
             archived: true
+            body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
             created_at: "2026-10-16T09:30:00Z"
             created_by: ai
             id: be4c1193735ee1
@@ -15390,6 +15412,7 @@ definitions:
                 description: Matched notes
                 example:
                     - archived: true
+                      body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
                       created_at: "2026-10-16T09:30:00Z"
                       created_by: ai
                       id: be4c1193735ee1
@@ -15430,6 +15453,7 @@ definitions:
                         type: tech
                         url: https://zenn.dev/you/articles/5d22fdc56c57a0
                     - archived: true
+                      body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
                       created_at: "2026-10-16T09:30:00Z"
                       created_by: ai
                       id: be4c1193735ee1
@@ -15470,6 +15494,7 @@ definitions:
                         type: tech
                         url: https://zenn.dev/you/articles/5d22fdc56c57a0
                     - archived: true
+                      body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
                       created_at: "2026-10-16T09:30:00Z"
                       created_by: ai
                       id: be4c1193735ee1
@@ -15520,6 +15545,7 @@ definitions:
             mode: ja
             notes:
                 - archived: true
+                  body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
                   created_at: "2026-10-16T09:30:00Z"
                   created_by: ai
                   id: be4c1193735ee1
@@ -15560,6 +15586,7 @@ definitions:
                     type: tech
                     url: https://zenn.dev/you/articles/5d22fdc56c57a0
                 - archived: true
+                  body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
                   created_at: "2026-10-16T09:30:00Z"
                   created_by: ai
                   id: be4c1193735ee1
@@ -15600,6 +15627,7 @@ definitions:
                     type: tech
                     url: https://zenn.dev/you/articles/5d22fdc56c57a0
                 - archived: true
+                  body_format: Quaerat rerum corrupti expedita ipsa tempora doloribus.
                   created_at: "2026-10-16T09:30:00Z"
                   created_by: ai
                   id: be4c1193735ee1
@@ -16142,6 +16170,7 @@ definitions:
                 archived: true
                 archived_at: "2026-10-16T09:30:00Z"
                 body: Et libero.
+                body_format: Impedit tempora.
                 body_highlights:
                     - end: 9063689078350173992
                       start: 5812498383206549952

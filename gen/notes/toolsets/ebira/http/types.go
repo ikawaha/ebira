@@ -108,8 +108,11 @@ type (
 		Title *string `json:"title"`
 		// Tags
 		Tags []string `json:"tags,omitempty"`
-		// Body in Markdown
+		// Body in Markdown, or an HTML document when body_format is html
 		Body *string `json:"body,omitempty"`
+		// markdown (the default) or html. Set when the note is created; it cannot be
+		// changed later
+		BodyFormat *string `json:"body_format,omitempty"`
 	}
 	// CreateAiNoteResultTransport is the internal JSON transport type for CreateAiNoteResult.
 	// It lives in the toolset-local http package and is used only for JSON
@@ -148,7 +151,11 @@ type (
 		Archived *bool `json:"archived,omitempty"`
 		// The article of Zenn the user wrote the note as; absent when it was not
 		Zenn *ZennArticleTransport `json:"zenn,omitempty"`
-		// Body in Markdown
+		// Format of the body: html for an HTML document shown as a page in a sandbox;
+		// absent for Markdown. Other values may come from newer versions: show such a
+		// body as plain text
+		BodyFormat *string `json:"body_format,omitempty"`
+		// Body in Markdown, or an HTML document when body_format is html
 		Body *string `json:"body"`
 		// Strong entity tag of the note file. Sent as the ETag header over HTTP
 		Version *string `json:"version"`
@@ -340,7 +347,11 @@ type (
 		Archived *bool `json:"archived,omitempty"`
 		// The article of Zenn the user wrote the note as; absent when it was not
 		Zenn *ZennArticleTransport `json:"zenn,omitempty"`
-		// Body in Markdown
+		// Format of the body: html for an HTML document shown as a page in a sandbox;
+		// absent for Markdown. Other values may come from newer versions: show such a
+		// body as plain text
+		BodyFormat *string `json:"body_format,omitempty"`
+		// Body in Markdown, or an HTML document when body_format is html
 		Body *string `json:"body"`
 		// Strong entity tag of the note file. Sent as the ETag header over HTTP
 		Version *string `json:"version"`
@@ -532,7 +543,11 @@ type (
 		Archived *bool `json:"archived,omitempty"`
 		// The article of Zenn the user wrote the note as; absent when it was not
 		Zenn *ZennArticleTransport `json:"zenn,omitempty"`
-		// Body in Markdown
+		// Format of the body: html for an HTML document shown as a page in a sandbox;
+		// absent for Markdown. Other values may come from newer versions: show such a
+		// body as plain text
+		BodyFormat *string `json:"body_format,omitempty"`
+		// Body in Markdown, or an HTML document when body_format is html
 		Body *string `json:"body"`
 		// Strong entity tag of the note file. Sent as the ETag header over HTTP
 		Version *string `json:"version"`
@@ -790,7 +805,11 @@ type (
 		Archived *bool `json:"archived,omitempty"`
 		// The article of Zenn the user wrote the note as; absent when it was not
 		Zenn *ZennArticleTransport `json:"zenn,omitempty"`
-		// Body in Markdown
+		// Format of the body: html for an HTML document shown as a page in a sandbox;
+		// absent for Markdown. Other values may come from newer versions: show such a
+		// body as plain text
+		BodyFormat *string `json:"body_format,omitempty"`
+		// Body in Markdown, or an HTML document when body_format is html
 		Body *string `json:"body"`
 		// Strong entity tag of the note file. Sent as the ETag header over HTTP
 		Version *string `json:"version"`
@@ -914,6 +933,10 @@ type (
 		Archived *bool `json:"archived,omitempty"`
 		// The article of Zenn the user wrote the note as; absent when it was not
 		Zenn *ZennArticleTransport `json:"zenn,omitempty"`
+		// Format of the body: html for an HTML document shown as a page in a sandbox;
+		// absent for Markdown. Other values may come from newer versions: show such a
+		// body as plain text
+		BodyFormat *string `json:"body_format,omitempty"`
 		// Excerpt around the matched terms (search only)
 		Snippet *string `json:"snippet,omitempty"`
 		// Ranges of the title matched by the query, sorted and not overlapping (search
@@ -960,7 +983,11 @@ type (
 		Archived *bool `json:"archived,omitempty"`
 		// The article of Zenn the user wrote the note as; absent when it was not
 		Zenn *ZennArticleTransport `json:"zenn,omitempty"`
-		// Body in Markdown
+		// Format of the body: html for an HTML document shown as a page in a sandbox;
+		// absent for Markdown. Other values may come from newer versions: show such a
+		// body as plain text
+		BodyFormat *string `json:"body_format,omitempty"`
+		// Body in Markdown, or an HTML document when body_format is html
 		Body *string `json:"body"`
 		// Strong entity tag of the note file. Sent as the ETag header over HTTP
 		Version *string `json:"version"`
