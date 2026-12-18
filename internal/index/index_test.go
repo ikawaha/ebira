@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -614,5 +615,107 @@ func TestOnReplace(t *testing.T) {
 	}
 	if len(got) != 1 {
 		t.Errorf("an unchanged content was reported replaced: %+v", got[1:])
+	}
+}
+
+func TestHTMLNotes(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	st, err := store.New(filepath.Join(dir, "notes"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := `<!DOCTYPE html><html><head><style>.secretstyle{color:red}</style>` +
+		`<script>var hiddenscript=1</script></head><body><p>authentication flow</p>` +
+		`<svg><text>tokenrefresh</text></svg></body></html>`
+	now := time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC)
+	for _, n := range []*store.Note{
+		{ID: "fig", Notebook: store.Inbox, Title: "図", BodyFormat: store.BodyHTML, Body: doc, CreatedAt: now, UpdatedAt: now},
+		{ID: "md", Notebook: store.Inbox, Title: "md", Body: "authentication in Markdown <b>DOCTYPE</b>", CreatedAt: now, UpdatedAt: now},
+	} {
+		if err := st.Create(n); err != nil {
+			t.Fatal(err)
+		}
+	}
+	db := filepath.Join(dir, "index.sqlite")
+	for _, mode := range []Mode{ModeLike, ModeBigram, ModeTrigram, ModeEn, ModeJa} {
+		t.Run(string(mode), func(t *testing.T) {
+			ix, err := Open(ctx, db, Config{Mode: mode})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer ix.Close()
+			if _, err := ix.Sync(ctx, st); err != nil {
+				t.Fatal(err)
+			}
+			search := func(q string) []*Summary {
+				t.Helper()
+				res, _, err := ix.Search(ctx, q, "", "", Archive{}, 10)
+				if err != nil {
+					t.Fatalf("Search(%q): %v", q, err)
+				}
+				return res
+			}
+			for _, q := range []string{"authentication", "tokenrefresh"} {
+				var fig *Summary
+				for _, s := range search(q) {
+					if s.ID == "fig" {
+						fig = s
+					}
+				}
+				if fig == nil {
+					t.Errorf("Search(%q) did not find the HTML note", q)
+					continue
+				}
+				if strings.Contains(fig.Snippet, "<") || fig.BodyFormat != store.BodyHTML {
+					t.Errorf("Search(%q): snippet %q, format %q", q, fig.Snippet, fig.BodyFormat)
+				}
+			}
+			for _, q := range []string{"secretstyle", "hiddenscript"} {
+				if res := search(q); len(res) != 0 {
+					t.Errorf("Search(%q) = %d notes", q, len(res))
+				}
+			}
+			for _, s := range search("DOCTYPE") {
+				if s.ID == "fig" {
+					t.Errorf("Search(DOCTYPE) found the tags of the HTML note")
+				}
+			}
+			found := false
+			for _, s := range search("authentication") {
+				if s.ID == "md" {
+					found = true
+					if s.BodyFormat != "" {
+						t.Errorf("Markdown note: format %q", s.BodyFormat)
+					}
+				}
+			}
+			if !found {
+				t.Error("the Markdown note is not found")
+			}
+		})
+	}
+
+	ix, err := Open(ctx, db, Config{Mode: ModeBigram})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ix.Close()
+	var got []Replaced
+	ix.OnReplace(func(r Replaced) { got = append(got, r) })
+	n, err := st.Load("fig")
+	if err != nil {
+		t.Fatal(err)
+	}
+	n.Body = strings.Replace(n.Body, "authentication", "authorization", 1)
+	n.UpdatedAt = now.Add(time.Hour)
+	if err := st.Save(n); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ix.Sync(ctx, st); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || !strings.HasPrefix(got[0].Body, "<!DOCTYPE html>") {
+		t.Errorf("replaced: %+v", got)
 	}
 }
