@@ -19,6 +19,13 @@ import (
 //     (http.CrossOriginProtection, which checks Sec-Fetch-Site and Origin).
 //     Reads from other origins are not readable by their pages anyway, as the
 //     server sends no CORS headers.
+//   - Pages may not be loaded into frames from other origins
+//     (Sec-Fetch-Dest iframe or frame). The frame of an HTML note has no
+//     origin, so this keeps its script from moving the frame to an address of
+//     the server that does something on a read, such as GET /ask, which may
+//     run the command that reads an API key. The page itself loads the frame
+//     from its own origin, and no page of the server may be framed by
+//     another site anyway (frame-ancestors 'none').
 //   - Responses carry Cross-Origin-Resource-Policy: same-origin, so that
 //     pages of other sites cannot load them either, such as the images of
 //     notes with <img>, whose sizes they could read; and
@@ -42,11 +49,30 @@ func Guard(next http.Handler, listenHost string) http.Handler {
 			http.Error(w, "unexpected Host header", http.StatusMisdirectedRequest)
 			return
 		}
+		if framedFromAnotherOrigin(r) {
+			http.Error(w, "loading into a frame of another origin rejected", http.StatusForbidden)
+			return
+		}
 		h := w.Header()
 		h.Set("Cross-Origin-Resource-Policy", "same-origin")
 		h.Set("X-Content-Type-Options", "nosniff")
 		protected.ServeHTTP(w, r)
 	})
+}
+
+// framedFromAnotherOrigin reports whether r loads a page into a frame for
+// another origin, or for a frame without an origin.
+func framedFromAnotherOrigin(r *http.Request) bool {
+	switch r.Header.Get("Sec-Fetch-Dest") {
+	case "iframe", "frame":
+	default:
+		return false
+	}
+	switch r.Header.Get("Sec-Fetch-Site") {
+	case "", "same-origin":
+		return false
+	}
+	return true
 }
 
 // hostname returns the lower-cased host of a Host header, without the port and
