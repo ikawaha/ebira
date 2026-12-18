@@ -721,6 +721,9 @@ func (m *Model) save(d *draft, force bool) tea.Cmd {
 			return savedMsg{d: d, note: n, err: err}
 		}
 		p := &gennotes.UpdatePayload{ID: d.id, Title: &d.title, Tags: d.tags, Body: &d.body}
+		if d.keepBody {
+			p.Body = nil
+		}
 		if p.Tags == nil {
 			p.Tags = []string{}
 		}
@@ -1898,6 +1901,10 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "N":
 		return m, m.startEdit(nil)
 	case "E":
+		if bodyLocked(m.note) {
+			m.setStatus(statusInfo, "status.htmlEdit")
+			return m, nil
+		}
 		if m.note != nil {
 			return m, m.startEdit(m.note)
 		}
