@@ -263,3 +263,19 @@ func TestExtraNodes(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestFrontMatterBodyFormat(t *testing.T) {
+	n := parse(t, "a.md", "---\ntitle: a\nformat: html\nbody_format: html\n---\n<p>x</p>\n", time.Now())
+	keys := extraKeys(n)
+	if !slices.Contains(keys, "format=html") {
+		t.Errorf("format is not kept: %q", keys)
+	}
+	for _, k := range keys {
+		if strings.HasPrefix(k, "body_format=") {
+			t.Errorf("body_format is kept: %q", keys)
+		}
+	}
+	if len(n.Warnings) != 1 || !strings.Contains(n.Warnings[0], "body_format") {
+		t.Errorf("Warnings = %q", n.Warnings)
+	}
+}

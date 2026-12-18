@@ -597,6 +597,18 @@ func TestConflictCopy(t *testing.T) {
 	if !strings.Contains(string(b), "# kept") || !strings.Contains(string(b), "mine: 1") {
 		t.Errorf("comments or keys lost:\n%s", b)
 	}
+	html := "title: Fig\ntags: []\ncreated_at: 2026-10-18T10:00:00Z\nupdated_at: 2026-10-18T11:00:00Z\nbody_format: html\nbody: |\n  <p>x</p>\n"
+	hp, err := s.ConflictCopy("dev/y.yaml", []byte(html), "c")
+	if err != nil {
+		t.Fatal(err)
+	}
+	hn, err := s.Load(strings.TrimSuffix(filepath.Base(hp), Ext))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !hn.IsHTML() {
+		t.Errorf("copy of an HTML note: BodyFormat = %q", hn.BodyFormat)
+	}
 	if _, err := s.ConflictCopy("dev/_notebook.yaml", []byte(theirs), "c"); err == nil {
 		t.Error("not a note: no error")
 	}
@@ -662,5 +674,60 @@ body: |
 	}
 	if got, err := s.Load("memo"); err != nil || got.Zenn != nil && got.Zenn.Slug != "" {
 		t.Errorf("zenn = %+v, %v", got, err)
+	}
+}
+
+func TestBodyFormat(t *testing.T) {
+	dir := t.TempDir()
+	s, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := &Note{ID: "fig", Notebook: Inbox, Title: "図", CreatedBy: CreatedByAI, BodyFormat: BodyHTML, Body: "<p>x</p>\n"}
+	if err := s.Create(n); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, Inbox, n.ID+Ext)
+	b, _ := os.ReadFile(file)
+	if !strings.Contains(string(b), "created_by: ai\nbody_format: html\nbody: |\n") {
+		t.Errorf("file:\n%s", b)
+	}
+	got, err := s.Load(n.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.BodyFormat != BodyHTML || !got.IsHTML() {
+		t.Errorf("BodyFormat = %q", got.BodyFormat)
+	}
+	got.Title = "図2"
+	if err := s.Save(got); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(file); !strings.Contains(string(b), "body_format: html") {
+		t.Errorf("body_format lost on save:\n%s", b)
+	}
+
+	md := &Note{ID: "md", Notebook: Inbox, Title: "md", Body: "x\n"}
+	if err := s.Create(md); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, Inbox, md.ID+Ext)); strings.Contains(string(b), "body_format") {
+		t.Errorf("Markdown note has body_format:\n%s", b)
+	}
+
+	raw := "title: p\ntags: []\ncreated_at: 2026-12-18T10:00:00.000Z\nupdated_at: 2026-12-18T10:00:00.000Z\nbody_format: pdf\nbody: |\n  <b>x</b>\n"
+	if err := os.WriteFile(filepath.Join(dir, Inbox, "pdfnote"+Ext), []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	p, err := s.Load("pdfnote")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.BodyFormat != "pdf" || p.IsHTML() {
+		t.Errorf("unknown format: %q", p.BodyFormat)
+	}
+	h := &Note{BodyFormat: "HTML"}
+	if h.IsHTML() {
+		t.Error("HTML in capitals counts as html")
 	}
 }

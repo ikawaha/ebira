@@ -39,6 +39,13 @@ var (
 // CreatedByAI is Note.CreatedBy for a note created by an AI client.
 const CreatedByAI = "ai"
 
+// Formats of the body of a note (Note.BodyFormat). A note without the key is
+// in Markdown, and a note created in Markdown does not write it.
+const (
+	BodyMarkdown = "markdown"
+	BodyHTML     = "html"
+)
+
 // Ext is the extension of note files.
 const Ext = ".yaml"
 
@@ -81,6 +88,10 @@ type Note struct {
 	// people can tell such notes apart, such as in an inbox of the drop kind;
 	// empty for people.
 	CreatedBy string `yaml:"created_by,omitempty"`
+	// BodyFormat is the format of the body: BodyHTML for one HTML document,
+	// empty or BodyMarkdown for Markdown. Other values, from newer versions
+	// or written by hand, are kept as they are.
+	BodyFormat string `yaml:"body_format,omitempty"`
 	// ImportedFrom is the name of the file a note was imported from, and
 	// ImportHash a hash of its content, to tell a file imported before.
 	ImportedFrom string `yaml:"imported_from,omitempty"`
@@ -1306,6 +1317,11 @@ func encode(old []byte, n *Note) ([]byte, error) {
 	} else {
 		unset(m, "created_by")
 	}
+	if n.BodyFormat != "" {
+		setBefore(m, "body_format", str(n.BodyFormat, 0), "body")
+	} else {
+		unset(m, "body_format")
+	}
 	if n.Zenn != nil && n.Zenn.Slug != "" {
 		var z yaml.Node
 		if err := z.Encode(n.Zenn); err != nil {
@@ -1370,8 +1386,12 @@ func setBefore(m *yaml.Node, key string, v *yaml.Node, next string) {
 	set(m, key, v)
 }
 
+// IsHTML reports whether the body of the note is an HTML document. Only the
+// value BodyHTML counts: other spellings are unknown formats.
+func (n *Note) IsHTML() bool { return n.BodyFormat == BodyHTML }
+
 // noteKeys are the keys of note files that Note sets.
-var noteKeys = []string{"title", "tags", "marks", "created_at", "updated_at", "archived_at", "trashed_from", "order", "created_by", "imported_from", "import_hash", "zenn", "body"}
+var noteKeys = []string{"title", "tags", "marks", "created_at", "updated_at", "archived_at", "trashed_from", "order", "created_by", "body_format", "imported_from", "import_hash", "zenn", "body"}
 
 // has reports whether the mapping node m has key.
 func has(m *yaml.Node, key string) bool {
