@@ -3067,6 +3067,7 @@ async function loadNote() {
   if (seq !== noteSeq || state.editing) return;
   const keepScroll = pv.dataset.id === id ? pv.scrollTop : 0;
   state.note = n;
+  const format = bodyFormat(n);
   const meta = el("div", "meta",
     el("span", "", notebookName(n.notebook) + (n.trashed_notebook ? " / " + trashedName(n.trashed_notebook) : "")
       + (n.trashed_from ? t("trashedFrom", { notebook: notebookName(n.trashed_from) }) : "")),
@@ -3076,10 +3077,14 @@ async function loadNote() {
   if (isPinned(n)) meta.append(el("span", "pinned", PIN_EMOJI + " " + t("pinnedNote")));
   const mark = aiMark(n, t("createdByAI"));
   if (mark) meta.append(mark);
+  if (format === "html") meta.append(el("span", "html-note", t("htmlNote")));
   const za = zennArticle(n);
   if (za) meta.append(za);
   const copyButton = iconButton("document", t("copyTitle"), copyNote);
-  const actions = el("div", "actions", iconButton("find", t("findTitle"), () => (find.open ? closeFind() : openFind())), copyButton);
+  // The find, the matches of the search and the copy of sections look in the
+  // Markdown drawn, which a note of another format does not have.
+  const actions = el("div", "actions", copyButton);
+  if (format === "markdown") actions.prepend(iconButton("find", t("findTitle"), () => (find.open ? closeFind() : openFind())));
   if (n.notebook !== "trash") {
     copyButton.before(iconButton("edit", t("editTitle"), () => startEdit(n)));
     const markButton = iconButton("flag", t("markTitle"), () => openMarkMenu(n, markButton));
@@ -3093,7 +3098,7 @@ async function loadNote() {
       button(t("deletePermanently"), deleteNote, { cls: "danger" }));
   } else {
     actions.append(iconButton("history", t("historyTitle"), openHistory));
-    if (zenn.configured) {
+    if (zenn.configured && format === "markdown") {
       const b = iconButton("zenn", t("zennTitle"), () => openZenn(n));
       if (n.zenn?.changed) b.append(zennDot());
       actions.append(b);
@@ -3101,11 +3106,22 @@ async function loadNote() {
     if (n.notebook !== "inbox") actions.append(iconButton(n.archived_at ? "archiveOff" : "archive", t(n.archived_at ? "unarchiveTitle" : "toArchiveTitle"), () => archiveNotes([n.id], !n.archived_at)));
     actions.append(iconButton("trash", t("toTrashTitle"), deleteNote));
   }
-  const body = el("div", "body");
-  renderBody(body, n.body || "", n.body_highlights);
-  addSectionCopy(body, n.body || "");
-  if (n.notebook !== "trash") enableTasks(body, n.body || "", (at, checked) => toggleTask(n, at, checked));
-  addCodeFolds(body, n.id);
+  let body;
+  if (format === "html") {
+    body = el("div", "html-body");
+    renderHTMLNote(body, n.body || "");
+  } else if (format !== "markdown") {
+    // A format this page does not know, as from a newer version: the body
+    // as it is, drawn neither as Markdown nor as HTML.
+    body = el("pre", "body unknown-format");
+    body.textContent = n.body || "";
+  } else {
+    body = el("div", "body");
+    renderBody(body, n.body || "", n.body_highlights);
+    addSectionCopy(body, n.body || "");
+    if (n.notebook !== "trash") enableTasks(body, n.body || "", (at, checked) => toggleTask(n, at, checked));
+    addCodeFolds(body, n.id);
+  }
   const title = el("h2", "", ...noteMarks(n), highlighted(n.title || t("untitled"), n.title_highlights));
   if (n.title) {
     const copy = button(kindSVG("copy"), copyTitle, { title: t("copyNoteTitle"), cls: "title-copy" });
@@ -3122,6 +3138,7 @@ async function loadNote() {
   showPreview(el("header", "note-head",
     el("div", "head-row", title, actions),
     meta, findBar()), body);
+  pv.classList.toggle("html-view", format === "html");
   if (typing) {
     $("find-q").focus();
     $("find-q").setSelectionRange(...typing);
@@ -3139,8 +3156,80 @@ async function loadNote() {
     updateMarkCount();
   }
   pv.scrollTop = keepScroll;
-  if (find.open) runFind(false);
+  if (find.open && format === "markdown") runFind(false);
 }
+
+// HTML notes: an AI client writes the body as one HTML document (body_format
+// html), as artifacts are, and the page shows it in a frame. The frame is a
+// page of its own (frame.html), sandboxed without allow-same-origin and sent
+// with a CSP that loads nothing, so the HTML and its scripts run without an
+// origin: they cannot read the page, call the API as people, or reach the
+// network. The page gives it the HTML once, and takes from it only the links
+// clicked (see onFrameMessage).
+
+// bodyFormat returns the format of the body of note n: markdown, html, or
+// another value as it is, from a newer version.
+function bodyFormat(n) {
+  return !n?.body_format || n.body_format === "markdown" ? "markdown" : n.body_format;
+}
+
+// htmlFrame is the frame of the HTML note shown, whose messages are taken.
+let htmlFrame = null;
+
+// renderHTMLNote draws html, the body of an HTML note, saved or not, in a
+// frame in container. The frame takes the theme of the page through its
+// color-scheme, which the document in it sees as prefers-color-scheme.
+function renderHTMLNote(container, html) {
+  const f = document.createElement("iframe");
+  f.setAttribute("sandbox", "allow-scripts");
+  f.title = t("htmlFrameTitle");
+  f.style.colorScheme = isDark() ? "dark" : "light";
+  f.addEventListener("load", () => f.contentWindow?.postMessage({ type: "render", html }, "*"), { once: true });
+  f.src = "assets/frame.html";
+  container.replaceChildren(f);
+  htmlFrame = f;
+}
+
+// The frame follows the system's dark mode when the page does.
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (htmlFrame?.isConnected) htmlFrame.style.colorScheme = isDark() ? "dark" : "light";
+});
+
+// asking is set while the question about a link to outside is open, so that
+// a frame does not stack them.
+let askingOutside = false;
+
+// onFrameMessage takes a link clicked in the frame of an HTML note. A script
+// of the note can send the same message as a click, so only messages from
+// the frame shown, sent while the person is acting on the page, are taken:
+// a link to a note opens it, and a link to a web page asks first, as the
+// note chose the address; anything else is dropped.
+function onFrameMessage(e) {
+  if (!htmlFrame?.isConnected || e.source !== htmlFrame.contentWindow) return;
+  const d = e.data;
+  if (!d || d.type !== "open" || typeof d.href !== "string") return;
+  if (navigator.userActivation && !navigator.userActivation.isActive) return;
+  const id = noteLink(d.href);
+  if (id) {
+    if (ID_PATTERN.test(id)) selectNote(id);
+    return;
+  }
+  let url;
+  try {
+    url = new URL(d.href);
+  } catch (_) {
+    return; // a relative address, which means nothing in the frame
+  }
+  if ((url.protocol !== "http:" && url.protocol !== "https:") || askingOutside) return;
+  askingOutside = true;
+  try {
+    if (confirm(t("openOutsideConfirm", { url: url.href }))) openOutside(url.href);
+  } finally {
+    askingOutside = false;
+  }
+}
+
+window.addEventListener("message", onFrameMessage);
 
 // Marks: a note has one at most for now, a color drawn as a dot or a symbol
 // drawn as an emoji, to tell it at a glance. Their names, which say what they
@@ -3979,6 +4068,7 @@ function findBar() {
 function openFind() {
   const bar = $("find-bar");
   if (!bar) return; // no note shown
+  if (state.editing ? bodyLocked(state.editing.note) : bodyFormat(state.note) !== "markdown") return; // nothing to find in
   if (state.editing?.preview) togglePreview(); // the find is in the source
   find.open = true;
   bar.hidden = false;
@@ -4196,6 +4286,7 @@ function closeEditorFind(view) {
 // noteMarkdown returns note n as Markdown to copy: its title as a heading,
 // then its body. The paths of its images are left as they are.
 function noteMarkdown(n) {
+  if (bodyFormat(n) !== "markdown") return n.body || ""; // the source, as an AI client takes it
   return n.title ? `# ${n.title}\n\n${n.body || ""}` : n.body || "";
 }
 
@@ -4209,7 +4300,7 @@ async function copyNote() {
     alert(t("copyFailed", { error: e.message }));
     return;
   }
-  showToast(t("copiedMarkdown", { title: n.title || t("untitled") }));
+  showToast(t(bodyFormat(n) === "html" ? "copiedHTML" : "copiedMarkdown", { title: n.title || t("untitled") }));
 }
 
 // copyTitle copies the title of the note in the preview to the clipboard.
@@ -4394,7 +4485,7 @@ $("link-menu").addEventListener("keydown", (e) => {
 
 function showPreview(...children) {
   const pv = $("preview");
-  pv.classList.remove("editing");
+  pv.classList.remove("editing", "html-view");
   pv.replaceChildren(...children);
   delete pv.dataset.id;
   showNoteHash(null);
@@ -4525,11 +4616,36 @@ function yank(view) {
   return true;
 }
 
-// bodyExtensions returns the extensions of the editor of the body: Markdown
-// with its code blocks colored, Tab and Shift+Tab to indent, Enter to continue
-// a list or a quote, undo history, Cmd+F or Ctrl+F to find, and images pasted
-// or dropped.
-function bodyExtensions() {
+// bodyLocked reports whether the body of note n is not edited here: one of a
+// format other than Markdown, such as an HTML note. Its title, tags and
+// notebook still are.
+function bodyLocked(n) {
+  return !!n && bodyFormat(n) !== "markdown";
+}
+
+// htmlLanguage is the support of HTML for the editor, loaded with the first
+// HTML note edited.
+let htmlLanguage = null;
+
+// lockedExtensions returns the extensions of the editor of a body that is
+// shown but not edited: the source of an HTML note colored, or the body of an
+// unknown format as plain text.
+function lockedExtensions(note) {
+  return [
+    CM.EditorState.readOnly.of(true),
+    CM.EditorView.editable.of(false),
+    ...(bodyFormat(note) === "html" && htmlLanguage ? [htmlLanguage] : []),
+    CM.syntaxHighlighting(CM.classHighlighter),
+    CM.EditorView.contentAttributes.of({ "aria-label": t("bodyPlaceholder") }),
+  ];
+}
+
+// bodyExtensions returns the extensions of the editor of the body of note:
+// Markdown with its code blocks colored, Tab and Shift+Tab to indent, Enter
+// to continue a list or a quote, undo history, Cmd+F or Ctrl+F to find, and
+// images pasted or dropped; for a body not edited, see lockedExtensions.
+function bodyExtensions(note) {
+  if (bodyLocked(note)) return lockedExtensions(note);
   const markup = CM.tagHighlighter([
     { tag: CM.tags.monospace, class: "tok-monospace" },
     { tag: CM.tags.quote, class: "tok-quote" },
@@ -4662,12 +4778,12 @@ function bodyState(note) {
   const h = note && editHistories.get(note.id);
   if (h && h.version === note.version && h.json.doc === note.body) {
     try {
-      return CM.EditorState.fromJSON(h.json, { extensions: bodyExtensions() }, { history: CM.historyField });
+      return CM.EditorState.fromJSON(h.json, { extensions: bodyExtensions(note) }, { history: CM.historyField });
     } catch (e) {
       editHistories.delete(note.id);
     }
   }
-  return CM.EditorState.create({ doc: note ? note.body : "", extensions: bodyExtensions() });
+  return CM.EditorState.create({ doc: note ? note.body : "", extensions: bodyExtensions(note) });
 }
 
 function startEdit(note, nb = null) {
@@ -4682,6 +4798,16 @@ function startEdit(note, nb = null) {
       editorLoading = false;
       editorReady = null;
       alert(t("actionFailed", { error: e.message }));
+    });
+    return;
+  }
+  if (bodyFormat(note) === "html" && !htmlLanguage) {
+    editorLoading = true;
+    CM.codeLanguages.find((d) => d.name === "HTML").load().then((support) => {
+      htmlLanguage = support;
+    }, () => {}).finally(() => {
+      editorLoading = false;
+      startEdit(note, nb);
     });
     return;
   }
@@ -4720,6 +4846,7 @@ function startEdit(note, nb = null) {
   f.find = findBar();
   f.msg = el("span", "msg");
   f.toggle = button(t("preview"), togglePreview, { title: t("previewTitle") });
+  f.toggle.hidden = bodyLocked(note); // the preview draws Markdown
 
   const fields = el("div", "fields",
     el("label", "", el("span", "", t("notebook")), f.notebook),
@@ -4815,6 +4942,7 @@ function cancelEdit() {
 
 function togglePreview() {
   const ed = state.editing;
+  if (bodyLocked(ed?.note)) return;
   const f = ed.elems;
   ed.preview = !ed.preview;
   if (ed.preview) {
@@ -4913,6 +5041,7 @@ async function saveNote(overwrite = false) {
       saved = await api("/notes", { method: "POST", body: { id: v.id || undefined, notebook: v.notebook, title: v.title, tags: v.tags, body: v.body } });
     } else {
       const patch = { title: v.title, tags: v.tags, body: v.body };
+      if (bodyLocked(ed.note)) delete patch.body; // not edited here, so not sent
       if (v.notebook !== ed.note.notebook) patch.notebook = v.notebook;
       saved = await api(noteURL(ed.note.id), { method: "PATCH", body: patch, ifMatch: overwrite ? undefined : ed.version });
     }
