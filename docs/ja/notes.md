@@ -74,7 +74,7 @@ tags: [guide, basics]
 ```
 
 - ノートブックはフォルダで、サブノートブックはその中のフォルダです。
-- ノートは YAML のファイルで、`title`・`tags`・`created_at`・`updated_at` と Markdown の `body` を持ちます。手で並べ替えると `order` が、マークを付けると `marks` が、アーカイブへ移すと `archived_at` が、AI が書いたノートには `created_by: ai` が付きます。ebira が保存しても、コメントや ebira の知らないキーはそのまま残ります。
+- ノートは YAML のファイルで、`title`・`tags`・`created_at`・`updated_at` と Markdown の `body` を持ちます。手で並べ替えると `order` が、マークを付けると `marks` が、アーカイブへ移すと `archived_at` が、AI が書いたノートには `created_by: ai` が、AI が書いた HTML のノートには `body_format: html` が付きます（[HTML のノート](html.md)）。ebira が保存しても、コメントや ebira の知らないキーはそのまま残ります。
 - 画像とファイルは、ノートの隣の `<ID>.assets/` に置きます（[画像とファイル](images.md)）。
 
 ファイルは、どのエディタで書いても直しても、`git pull` で変わってもかまいません。ebira が気づいて追いかけます。ノートのディレクトリに置くのはノートだけです。検索の索引、サーバーの状態、ノートの前の版（[履歴](history.md)）は、各端末の `~/.cache/ebira` と `~/.local/state/ebira` に置きます。索引はファイルから作るものなので、消しても作り直されます。

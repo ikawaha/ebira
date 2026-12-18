@@ -146,7 +146,7 @@ Claude Desktop (`claude_desktop_config.json`), which starts servers as commands,
 | `list_marks` | List the marks, with the names you gave them |
 | `search_notes` | Search the notes, in Japanese or English; the results come with snippets |
 | `get_note` | Get a note, with its body and its version |
-| `create_ai_note` | Write a new note in a collab notebook, or drop one in a drop notebook |
+| `create_ai_note` | Write a new note in a collab notebook, or drop one in a drop notebook; with `body_format: html`, an HTML note ([HTML notes](html.md)) |
 | `import_ai_note` | Import a Markdown file, with its front matter and the images it refers to, as a new note, the same way |
 | `add_ai_file` / `start_ai_upload` | Add an image or another file to a note in a collab notebook, as base64 or by a URL for one upload; `replace` replaces the file of the same name |
 | `delete_ai_file` | Delete a file of a note in a collab notebook |
