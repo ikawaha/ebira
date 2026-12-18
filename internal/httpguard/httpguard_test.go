@@ -27,6 +27,8 @@ func TestGuard(t *testing.T) {
 		{name: "same origin", method: "POST", host: "localhost:8080", headers: map[string]string{"Sec-Fetch-Site": "same-origin", "Origin": "http://localhost:8080"}, want: http.StatusNoContent},
 		{name: "cross site", method: "POST", host: "localhost:8080", headers: map[string]string{"Sec-Fetch-Site": "cross-site", "Origin": "https://evil.example"}, want: http.StatusForbidden},
 		{name: "other port on localhost", method: "DELETE", host: "localhost:8080", headers: map[string]string{"Origin": "http://localhost:3000"}, want: http.StatusForbidden},
+		{name: "opaque origin", method: "POST", host: "localhost:8080", headers: map[string]string{"Origin": "null"}, want: http.StatusForbidden},
+		{name: "sandboxed frame", method: "PATCH", host: "localhost:8080", headers: map[string]string{"Sec-Fetch-Site": "cross-site", "Origin": "null"}, want: http.StatusForbidden},
 		{name: "cross site read", method: "GET", host: "localhost:8080", headers: map[string]string{"Sec-Fetch-Site": "cross-site"}, want: http.StatusNoContent},
 	}
 	for _, tt := range tests {

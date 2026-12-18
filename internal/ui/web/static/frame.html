@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body><script>
+// The frame of an HTML note. The page opens it in a sandboxed iframe without
+// allow-same-origin, and the server sends it with its own CSP (frameCSP), so
+// the HTML of the note runs without an origin and cannot reach the API or
+// the network. The page sends the HTML once; links clicked in it are asked
+// of the page, which decides what to open.
+(function () {
+  var done = false;
+  window.addEventListener("message", function (e) {
+    if (done || e.source !== window.parent || !e.data || e.data.type !== "render") return;
+    done = true;
+    document.open();
+    document.write(String(e.data.html));
+    document.close();
+    // document.open removed the listeners, so this one is added after it.
+    document.addEventListener("click", function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+      if (!a) return;
+      ev.preventDefault();
+      parent.postMessage({ type: "open", href: a.getAttribute("href") }, "*");
+    }, true);
+  });
+})();
+</script></body></html>

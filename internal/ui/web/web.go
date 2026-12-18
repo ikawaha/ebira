@@ -40,7 +40,16 @@ const LegacyPrefix = "/ui/"
 // Mermaid set them; the sanitizer removes style elements and attributes from
 // notes, so that notes cannot add CSS. Images may come from anywhere over
 // HTTPS, as notes link them.
-const contentSecurityPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+const contentSecurityPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+
+// FrameFile is the page that HTML notes are shown in, under AssetsPrefix.
+const FrameFile = "frame.html"
+
+// frameCSP is the policy of FrameFile. sandbox takes the origin away even
+// when the page is opened on its own, so that the HTML of a note cannot read
+// or write as people; it may run its own inline scripts and styles but load
+// nothing, so that opening a note sends nothing outside.
+const frameCSP = "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'"
 
 // Langs are the languages of the UI, each with static/i18n/<lang>.json.
 // English is the base: a message missing in another language is shown in
@@ -155,6 +164,9 @@ func Handler(o Options) http.Handler {
 		switch {
 		case r.URL.Path == Prefix:
 			http.ServeContent(w, r, "index.html", time.Time{}, bytes.NewReader(pageOf()))
+		case r.URL.Path == AssetsPrefix+FrameFile:
+			h.Set("Content-Security-Policy", frameCSP)
+			files.ServeHTTP(w, r)
 		case r.URL.Path == AssetsPrefix+PreviewCSSFile:
 			servePreviewCSS(w, o.PreviewCSS)
 		case strings.HasPrefix(r.URL.Path, AssetsPrefix+stylesDir):
