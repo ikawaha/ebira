@@ -15,6 +15,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
 
 	"github.com/google/uuid"
 	mcpnotes "github.com/ikawaha/ebira/gen/mcp_notes"
@@ -27,6 +28,9 @@ import (
 // and path set to call the "mcp_notes" service "server/discover" endpoint
 func (c *Client) BuildServerDiscoverRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ServerDiscoverMcpNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("mcp_notes", "server/discover", u.String(), err)
@@ -128,6 +132,9 @@ func DecodeServerDiscoverResponse(decoder func(*http.Response) goahttp.Decoder, 
 // path set to call the "mcp_notes" service "tools/list" endpoint
 func (c *Client) BuildToolsListRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ToolsListMcpNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("mcp_notes", "tools/list", u.String(), err)
@@ -256,6 +263,9 @@ func DecodeToolsListResponse(decoder func(*http.Response) goahttp.Decoder, resto
 // path set to call the "mcp_notes" service "tools/call" endpoint
 func (c *Client) BuildToolsCallRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ToolsCallMcpNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("mcp_notes", "tools/call", u.String(), err)
@@ -460,6 +470,9 @@ func DecodeToolsCallResponse(decoder func(*http.Response) goahttp.Decoder, resto
 // endpoint
 func (c *Client) BuildSubscriptionsListenRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: SubscriptionsListenMcpNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("mcp_notes", "subscriptions/listen", u.String(), err)

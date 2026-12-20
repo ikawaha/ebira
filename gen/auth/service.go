@@ -631,34 +631,34 @@ func checkPasskeyInfoValue(in *PasskeyInfo) error {
 		return fmt.Errorf("missing root value")
 	}
 	active := make(map[any]bool)
-	if err := checkPasskeyInfoPasskeyInfoValue(in, "$", active); err != nil {
-		return err
+	if suffix, err := checkPasskeyInfoPasskeyInfoValue(in, active); err != nil {
+		return fmt.Errorf("%s%s: %w", "$", suffix, err)
 	}
 	return nil
 }
 
-// checkPasskeyInfoPasskeyInfoValue checks one generated value on the active path.
-func checkPasskeyInfoPasskeyInfoValue(in *PasskeyInfo, field string, active map[any]bool) error {
+// checkPasskeyInfoPasskeyInfoValue checks one generated value on the active path, returning the failing JSON path suffix only on error.
+func checkPasskeyInfoPasskeyInfoValue(in *PasskeyInfo, active map[any]bool) (string, error) {
 	if in == nil {
-		return nil
+		return "", nil
 	}
 	if active[in] {
-		return fmt.Errorf("%s: cyclic Go value", field)
+		return "", fmt.Errorf("cyclic Go value")
 	}
 	active[in] = true
 	defer delete(active, in)
 	if in != nil {
 		if !utf8.ValidString(string(in.ID)) {
-			return fmt.Errorf("%s: invalid UTF-8", generatedJSONChildPath(field, "id", false))
+			return generatedJSONChildPath("", "id", false), fmt.Errorf("invalid UTF-8")
 		}
 		if !utf8.ValidString(string(in.CreatedAt)) {
-			return fmt.Errorf("%s: invalid UTF-8", generatedJSONChildPath(field, "created_at", false))
+			return generatedJSONChildPath("", "created_at", false), fmt.Errorf("invalid UTF-8")
 		}
 		if in.UsedAt != nil {
 			if !utf8.ValidString(string(*in.UsedAt)) {
-				return fmt.Errorf("%s: invalid UTF-8", generatedJSONChildPath(field, "used_at", false))
+				return generatedJSONChildPath("", "used_at", false), fmt.Errorf("invalid UTF-8")
 			}
 		}
 	}
-	return nil
+	return "", nil
 }
