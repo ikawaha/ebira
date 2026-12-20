@@ -5647,6 +5647,7 @@ definitions:
                 archived: true
                 archived_at: "2026-10-16T09:30:00Z"
                 body: Et libero.
+                body_bytes: 75012
                 body_format: Impedit tempora.
                 body_highlights:
                     - end: 9063689078350173992
@@ -5655,6 +5656,7 @@ definitions:
                       start: 5812498383206549952
                     - end: 9063689078350173992
                       start: 5812498383206549952
+                body_sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
                 created_at: "2026-10-16T09:30:00Z"
                 created_by: ai
                 id: be4c1193735ee1
@@ -5871,6 +5873,11 @@ definitions:
                 type: string
                 description: Body in Markdown, or an HTML document when body_format is html
                 example: Veritatis enim nobis.
+            body_bytes:
+                type: integer
+                description: Length of the body as saved, in bytes of UTF-8. Sent even when the body is left out of the result
+                example: 75012
+                format: int64
             body_format:
                 type: string
                 description: 'Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text'
@@ -5889,6 +5896,11 @@ definitions:
                       start: 5812498383206549952
                     - end: 9063689078350173992
                       start: 5812498383206549952
+            body_sha256:
+                type: string
+                description: 'SHA-256 of the body as saved, in lower-case hex. Sent even when the body is left out of the result: compare it with the hash of what was meant to be saved (such as shasum -a 256 of a local file) instead of reading the body back'
+                example: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+                pattern: ^[0-9a-f]{64}$
             created_at:
                 type: string
                 description: Creation time
@@ -6004,6 +6016,7 @@ definitions:
             archived: false
             archived_at: "2026-10-16T09:30:00Z"
             body: Veritatis enim nobis.
+            body_bytes: 75012
             body_format: Exercitationem natus inventore maiores nihil et.
             body_highlights:
                 - end: 9063689078350173992
@@ -6014,6 +6027,7 @@ definitions:
                   start: 5812498383206549952
                 - end: 9063689078350173992
                   start: 5812498383206549952
+            body_sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
             created_at: "2026-10-16T09:30:00Z"
             created_by: ai
             id: be4c1193735ee1
@@ -6073,6 +6087,11 @@ definitions:
                 type: string
                 description: Body in Markdown, or an HTML document when body_format is html
                 example: Sequi magni ut sed.
+            body_bytes:
+                type: integer
+                description: Length of the body as saved, in bytes of UTF-8. Sent even when the body is left out of the result
+                example: 75012
+                format: int64
             body_format:
                 type: string
                 description: 'Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text'
@@ -6087,6 +6106,11 @@ definitions:
                       start: 5812498383206549952
                     - end: 9063689078350173992
                       start: 5812498383206549952
+            body_sha256:
+                type: string
+                description: 'SHA-256 of the body as saved, in lower-case hex. Sent even when the body is left out of the result: compare it with the hash of what was meant to be saved (such as shasum -a 256 of a local file) instead of reading the body back'
+                example: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+                pattern: ^[0-9a-f]{64}$
             created_at:
                 type: string
                 description: Creation time
@@ -6202,12 +6226,14 @@ definitions:
             archived: false
             archived_at: "2026-10-16T09:30:00Z"
             body: Sequi magni ut sed.
+            body_bytes: 75012
             body_format: Soluta mollitia sed fuga et.
             body_highlights:
                 - end: 9063689078350173992
                   start: 5812498383206549952
                 - end: 9063689078350173992
                   start: 5812498383206549952
+            body_sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
             created_at: "2026-10-16T09:30:00Z"
             created_by: ai
             id: be4c1193735ee1
@@ -16170,6 +16196,7 @@ definitions:
                 archived: true
                 archived_at: "2026-10-16T09:30:00Z"
                 body: Et libero.
+                body_bytes: 75012
                 body_format: Impedit tempora.
                 body_highlights:
                     - end: 9063689078350173992
@@ -16178,6 +16205,7 @@ definitions:
                       start: 5812498383206549952
                     - end: 9063689078350173992
                       start: 5812498383206549952
+                body_sha256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
                 created_at: "2026-10-16T09:30:00Z"
                 created_by: ai
                 id: be4c1193735ee1

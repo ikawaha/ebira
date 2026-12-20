@@ -24,43 +24,43 @@ func ToolSchema(name tools.Ident) (*genregistry.ToolSchema, bool) {
 	case "ebira.create_ai_note":
 		return declarations.schema42(), true
 	case "ebira.create_ai_notebook":
-		return declarations.schema96(), true
+		return declarations.schema98(), true
 	case "ebira.create_ai_separator":
-		return declarations.schema119(), true
+		return declarations.schema121(), true
 	case "ebira.delete_ai_file":
-		return declarations.schema142(), true
+		return declarations.schema144(), true
 	case "ebira.delete_ai_note":
-		return declarations.schema151(), true
+		return declarations.schema153(), true
 	case "ebira.delete_ai_separator":
-		return declarations.schema160(), true
+		return declarations.schema162(), true
 	case "ebira.get_note":
-		return declarations.schema169(), true
+		return declarations.schema171(), true
 	case "ebira.import_ai_note":
-		return declarations.schema215(), true
+		return declarations.schema219(), true
 	case "ebira.list_marks":
-		return declarations.schema278(), true
+		return declarations.schema284(), true
 	case "ebira.list_notebooks":
-		return declarations.schema289(), true
+		return declarations.schema295(), true
 	case "ebira.list_notes":
-		return declarations.schema309(), true
+		return declarations.schema315(), true
 	case "ebira.list_tags":
-		return declarations.schema375(), true
+		return declarations.schema381(), true
 	case "ebira.make_notebook_private":
-		return declarations.schema389(), true
+		return declarations.schema395(), true
 	case "ebira.move_ai_note":
-		return declarations.schema396(), true
+		return declarations.schema402(), true
 	case "ebira.move_ai_separator":
-		return declarations.schema442(), true
+		return declarations.schema450(), true
 	case "ebira.rename_ai_notebook":
-		return declarations.schema461(), true
+		return declarations.schema469(), true
 	case "ebira.search_notes":
-		return declarations.schema484(), true
+		return declarations.schema492(), true
 	case "ebira.start_ai_upload":
-		return declarations.schema539(), true
+		return declarations.schema547(), true
 	case "ebira.update_ai_note":
-		return declarations.schema555(), true
+		return declarations.schema563(), true
 	case "ebira.update_ai_separator":
-		return declarations.schema631(), true
+		return declarations.schema641(), true
 	default:
 		return nil, false
 	}

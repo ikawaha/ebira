@@ -139,6 +139,14 @@ type (
 		BodyFormat *string
 		// Body in Markdown, or an HTML document when body_format is html
 		Body string
+		// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+		// left out of the result
+		BodyBytes *int
+		// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+		// left out of the result: compare it with the hash of what was meant to be
+		// saved (such as shasum -a 256 of a local file) instead of reading the body
+		// back
+		BodySha256 *string
 		// Strong entity tag of the note file. Sent as the ETag header over HTTP
 		Version string
 		// Notebook the note was in before it was moved to the trash
@@ -308,6 +316,14 @@ type (
 		BodyFormat *string
 		// Body in Markdown, or an HTML document when body_format is html
 		Body string
+		// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+		// left out of the result
+		BodyBytes *int
+		// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+		// left out of the result: compare it with the hash of what was meant to be
+		// saved (such as shasum -a 256 of a local file) instead of reading the body
+		// back
+		BodySha256 *string
 		// Strong entity tag of the note file. Sent as the ETag header over HTTP
 		Version string
 		// Notebook the note was in before it was moved to the trash
@@ -465,6 +481,14 @@ type (
 		BodyFormat *string
 		// Body in Markdown, or an HTML document when body_format is html
 		Body string
+		// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+		// left out of the result
+		BodyBytes *int
+		// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+		// left out of the result: compare it with the hash of what was meant to be
+		// saved (such as shasum -a 256 of a local file) instead of reading the body
+		// back
+		BodySha256 *string
 		// Strong entity tag of the note file. Sent as the ETag header over HTTP
 		Version string
 		// Notebook the note was in before it was moved to the trash
@@ -654,7 +678,8 @@ type (
 		// for notes in the inbox
 		Archived *bool
 		// Leave the body out of the result (it comes back empty), as for a long note:
-		// the new version, the update time and the other attributes still come back
+		// the new version, the update time and the other attributes still come back,
+		// and body_bytes and body_sha256 tell what was saved
 		Brief *bool
 	}
 	// UpdateAiNoteResult defines the JSON result for the ebira.update_ai_note tool.
@@ -697,6 +722,14 @@ type (
 		BodyFormat *string
 		// Body in Markdown, or an HTML document when body_format is html
 		Body string
+		// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+		// left out of the result
+		BodyBytes *int
+		// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+		// left out of the result: compare it with the hash of what was meant to be
+		// saved (such as shasum -a 256 of a local file) instead of reading the body
+		// back
+		BodySha256 *string
 		// Strong entity tag of the note file. Sent as the ETag header over HTTP
 		Version string
 		// Notebook the note was in before it was moved to the trash
@@ -798,6 +831,14 @@ type (
 		BodyFormat *string
 		// Body in Markdown, or an HTML document when body_format is html
 		Body string
+		// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+		// left out of the result
+		BodyBytes *int
+		// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+		// left out of the result: compare it with the hash of what was meant to be
+		// saved (such as shasum -a 256 of a local file) instead of reading the body
+		// back
+		BodySha256 *string
 		// Strong entity tag of the note file. Sent as the ETag header over HTTP
 		Version string
 		// Notebook the note was in before it was moved to the trash

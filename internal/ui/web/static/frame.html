@@ -7,6 +7,14 @@
 // of the page, which decides what to open.
 (function () {
   var done = false;
+  // jump scrolls to the element a fragment names: by id, else an anchor by
+  // name, as a browser does; the empty fragment and #top go to the top.
+  function jump(frag) {
+    try { frag = decodeURIComponent(frag); } catch (err) { /* keep it as written */ }
+    var el = frag ? document.getElementById(frag) || document.getElementsByName(frag)[0] : null;
+    if (el) el.scrollIntoView();
+    else if (frag === "" || frag.toLowerCase() === "top") window.scrollTo(0, 0);
+  }
   window.addEventListener("message", function (e) {
     if (done || e.source !== window.parent || !e.data || e.data.type !== "render") return;
     done = true;
@@ -18,7 +26,14 @@
       var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
       if (!a) return;
       ev.preventDefault();
-      parent.postMessage({ type: "open", href: a.getAttribute("href") }, "*");
+      var href = a.getAttribute("href");
+      // A link to a part of this page scrolls to it here: the document has no
+      // URL of its own to resolve it against, and the page has nothing to open.
+      if (href.charAt(0) === "#" && href.indexOf("#note/") !== 0) {
+        jump(href.slice(1));
+        return;
+      }
+      parent.postMessage({ type: "open", href: href }, "*");
     }, true);
   });
 })();

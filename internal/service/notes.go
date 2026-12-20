@@ -5,6 +5,8 @@ package service
 import (
 	"cmp"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -1774,6 +1776,9 @@ func toNote(n *store.Note) *gennotes.Note {
 		UpdatedAt: store.FormatTime(n.UpdatedAt),
 		Version:   n.Version,
 	}
+	sum := sha256.Sum256([]byte(n.Body))
+	res.BodyBytes = ptr(len(n.Body))
+	res.BodySha256 = ptr(hex.EncodeToString(sum[:]))
 	if n.TrashedFrom != "" {
 		res.TrashedFrom = &n.TrashedFrom
 	}

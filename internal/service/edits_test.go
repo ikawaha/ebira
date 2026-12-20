@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"strings"
 	"testing"
 
@@ -22,6 +24,9 @@ func TestUpdateAiNoteParts(t *testing.T) {
 	// The result of create leaves out the body, which the note has.
 	if n.Body != "" || n.Version == "" {
 		t.Errorf("create: body %q, version %q", n.Body, n.Version)
+	}
+	if want := sha256.Sum256([]byte("- 一つ目\n- 二つ目\n- [ ] 試す\n- [ ] 試す（2）")); n.BodySha256 == nil || *n.BodySha256 != hex.EncodeToString(want[:]) {
+		t.Errorf("create: body_sha256 %v, want %x", n.BodySha256, want)
 	}
 	if cur, _ := svc.Get(ai, &gennotes.GetPayload{ID: n.ID}); !strings.HasPrefix(cur.Body, "- 一つ目\n") || cur.Version != n.Version {
 		t.Errorf("after create: %q (version %s, result %s)", cur.Body, cur.Version, n.Version)
@@ -61,6 +66,16 @@ func TestUpdateAiNoteParts(t *testing.T) {
 	}
 	if cur, _ := svc.Get(ai, &gennotes.GetPayload{ID: n.ID}); !strings.HasSuffix(cur.Body, "- brief") || cur.Version != got.Version {
 		t.Errorf("after brief: %q (version %s, result %s)", cur.Body, cur.Version, got.Version)
+	}
+	// The length and the hash of the body come back even without it, and
+	// tell what was saved.
+	cur, _ := svc.Get(ai, &gennotes.GetPayload{ID: n.ID})
+	sum := sha256.Sum256([]byte(cur.Body))
+	if got.BodyBytes == nil || *got.BodyBytes != len(cur.Body) || got.BodySha256 == nil || *got.BodySha256 != hex.EncodeToString(sum[:]) {
+		t.Errorf("brief: body_bytes %v, body_sha256 %v; want %d, %x", got.BodyBytes, got.BodySha256, len(cur.Body), sum)
+	}
+	if cur.BodySha256 == nil || *cur.BodySha256 != *got.BodySha256 {
+		t.Errorf("get: body_sha256 %v, want %s", cur.BodySha256, *got.BodySha256)
 	}
 	// edits and append together: the edits first, then the text appended.
 	got, err = svc.UpdateAiNote(ai, &gennotes.UpdateAiNotePayload{ID: n.ID, Version: got.Version, Edits: []*gennotes.NoteEdit{edit("- brief", "- 短く")}, Append: ptr("- 四つ目")})

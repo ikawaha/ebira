@@ -173,13 +173,16 @@ type Service interface {
 	// are read-only for AI clients: use list_notebooks to find the notebooks whose
 	// kind is collab or drop. The note gets a random ID, which the result has, and
 	// is marked as created by AI (created_by). The result leaves out the body (it
-	// comes back empty), as the client sent it. Set body_format to html to write
-	// the body as one HTML document, which people see as a page in a sandbox: keep
-	// it self-contained, with styles, SVG and scripts inline, and load nothing
-	// from outside (no CDN, remote images or fonts, no fetch); put images in as
-	// SVG or data: URLs; follow prefers-color-scheme for dark and light; link to
-	// other notes with #note/<ID>. update_ai_note changes such a body as text, as
-	// for Markdown.
+	// comes back empty), as the client sent it; its body_bytes and body_sha256
+	// tell what was saved. Set body_format to html to write the body as one HTML
+	// document, which people see as a page in a sandbox: keep it self-contained,
+	// with styles, SVG and scripts inline, and load nothing from outside (no CDN,
+	// remote images or fonts, no fetch); put images in as SVG or data: URLs;
+	// follow prefers-color-scheme for dark and light; it is shown in a column of
+	// the window that may be only about 700px wide, so rely on no fixed width and
+	// let text, tables and rows of buttons wrap or shrink; link to other notes
+	// with #note/<ID>, and to a part of the page with #<id of an element>.
+	// update_ai_note changes such a body as text, as for Markdown.
 	CreateAiNote(context.Context, *CreateAiNotePayload) (res *Note, err error)
 	// Import a Markdown file as a new note in a notebook of the collab or drop
 	// kind, as create_ai_note does, converting it as people's imports do: the
@@ -1224,6 +1227,14 @@ type Note struct {
 	BodyFormat *string
 	// Body in Markdown, or an HTML document when body_format is html
 	Body string
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version string
 	// Notebook the note was in before it was moved to the trash
@@ -1860,7 +1871,8 @@ type UpdateAiNotePayload struct {
 	// for notes in the inbox
 	Archived *bool
 	// Leave the body out of the result (it comes back empty), as for a long note:
-	// the new version, the update time and the other attributes still come back
+	// the new version, the update time and the other attributes still come back,
+	// and body_bytes and body_sha256 tell what was saved
 	Brief *bool
 }
 
@@ -2890,6 +2902,14 @@ type jsonNoteTransport struct {
 	BodyFormat *string `json:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `json:"body"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *importResultIntTransport `json:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `json:"body_sha256,omitempty"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `json:"version"`
 	// Notebook the note was in before it was moved to the trash
@@ -2964,6 +2984,9 @@ func validatejsonNoteTransport(value *jsonNoteTransport) (err error) {
 		if err2 := validatejsonZennArticleTransport(value.Zenn); err2 != nil {
 			err = goa.MergeErrors(err, err2)
 		}
+	}
+	if value.BodySha256 != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.body_sha256", *value.BodySha256, "^[0-9a-f]{64}$"))
 	}
 	if value.TrashedFrom != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern("body.trashed_from", *value.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
@@ -4091,6 +4114,9 @@ func validateNoteOriginal(value *Note) (err error) {
 		if err2 := validateZennArticleOriginal(value.Zenn); err2 != nil {
 			err = goa.MergeErrors(err, err2)
 		}
+	}
+	if value.BodySha256 != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("value.body_sha256", *value.BodySha256, "^[0-9a-f]{64}$"))
 	}
 	if value.TrashedFrom != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern("value.trashed_from", *value.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
@@ -5955,9 +5981,14 @@ func EncodeNote(in *Note) ([]byte, error) {
 			Archived:        in.Archived,
 			BodyFormat:      in.BodyFormat,
 			Body:            &in.Body,
+			BodySha256:      in.BodySha256,
 			Version:         &in.Version,
 			TrashedFrom:     in.TrashedFrom,
 			ArchivedAt:      in.ArchivedAt,
+		}
+		if in.BodyBytes != nil {
+			bodyBytes := importResultIntTransport(*in.BodyBytes)
+			body.BodyBytes = &bodyBytes
 		}
 		body.Tags = make([]string, len(in.Tags))
 		for i, val := range in.Tags {
@@ -6032,9 +6063,14 @@ func ValidateNoteValue(in *Note) error {
 			Archived:        in.Archived,
 			BodyFormat:      in.BodyFormat,
 			Body:            &in.Body,
+			BodySha256:      in.BodySha256,
 			Version:         &in.Version,
 			TrashedFrom:     in.TrashedFrom,
 			ArchivedAt:      in.ArchivedAt,
+		}
+		if in.BodyBytes != nil {
+			bodyBytes := importResultIntTransport(*in.BodyBytes)
+			body.BodyBytes = &bodyBytes
 		}
 		body.Tags = make([]string, len(in.Tags))
 		for i, val := range in.Tags {
@@ -6113,9 +6149,14 @@ func DecodeNote(data []byte) (out *Note, err error) {
 			Archived:        body.Archived,
 			BodyFormat:      body.BodyFormat,
 			Body:            *body.Body,
+			BodySha256:      body.BodySha256,
 			Version:         *body.Version,
 			TrashedFrom:     body.TrashedFrom,
 			ArchivedAt:      body.ArchivedAt,
+		}
+		if body.BodyBytes != nil {
+			bodyBytes := int(*body.BodyBytes)
+			out.BodyBytes = &bodyBytes
 		}
 		out.Tags = make([]string, len(body.Tags))
 		for i, val := range body.Tags {
@@ -8820,9 +8861,14 @@ func decodeNoteTransportToNote(v *jsonNoteTransport) *Note {
 		Archived:        v.Archived,
 		BodyFormat:      v.BodyFormat,
 		Body:            *v.Body,
+		BodySha256:      v.BodySha256,
 		Version:         *v.Version,
 		TrashedFrom:     v.TrashedFrom,
 		ArchivedAt:      v.ArchivedAt,
+	}
+	if v.BodyBytes != nil {
+		bodyBytes := int(*v.BodyBytes)
+		res.BodyBytes = &bodyBytes
 	}
 	res.Tags = make([]string, len(v.Tags))
 	for i, val := range v.Tags {
@@ -9095,9 +9141,14 @@ func encodeNoteToNoteTransport(v *Note) *jsonNoteTransport {
 		Archived:        v.Archived,
 		BodyFormat:      v.BodyFormat,
 		Body:            &v.Body,
+		BodySha256:      v.BodySha256,
 		Version:         &v.Version,
 		TrashedFrom:     v.TrashedFrom,
 		ArchivedAt:      v.ArchivedAt,
+	}
+	if v.BodyBytes != nil {
+		bodyBytes := importResultIntTransport(*v.BodyBytes)
+		res.BodyBytes = &bodyBytes
 	}
 	res.Tags = make([]string, len(v.Tags))
 	for i, val := range v.Tags {
@@ -9149,9 +9200,14 @@ func encodeNoteToNoteTransport2(v *Note) *jsonNoteTransport {
 		Archived:        v.Archived,
 		BodyFormat:      v.BodyFormat,
 		Body:            &v.Body,
+		BodySha256:      v.BodySha256,
 		Version:         &v.Version,
 		TrashedFrom:     v.TrashedFrom,
 		ArchivedAt:      v.ArchivedAt,
+	}
+	if v.BodyBytes != nil {
+		bodyBytes := importResultIntTransport(*v.BodyBytes)
+		res.BodyBytes = &bodyBytes
 	}
 	res.Tags = make([]string, len(v.Tags))
 	for i, val := range v.Tags {
@@ -10122,6 +10178,13 @@ func validateImportResultJSONValue2(path string, value any, description string) 
 			); err != nil {
 				return err
 			}
+		case "body_bytes":
+			if err := validateGitSyncResultJSONValue2(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Length of the body as saved, in bytes of UTF-8. Sent even when the body is left out of the result",
+			); err != nil {
+				return err
+			}
 		case "body_format":
 			if err := validateAIImportFileJSONValue3(
 				generatedJSONChildPath(path, key, false),
@@ -10133,6 +10196,13 @@ func validateImportResultJSONValue2(path string, value any, description string) 
 			if err := validateImportResultJSONValue3(
 				generatedJSONChildPath(path, key, false),
 				typed[key], "Ranges of the body matched by the query of get, sorted and not overlapping",
+			); err != nil {
+				return err
+			}
+		case "body_sha256":
+			if err := validateAIImportFileJSONValue3(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "SHA-256 of the body as saved, in lower-case hex. Sent even when the body is left out of the result: compare it with the hash of what was meant to be saved (such as shasum -a 256 of a local file) instead of reading the body back",
 			); err != nil {
 				return err
 			}
@@ -10239,8 +10309,10 @@ func validateImportResultJSONValue2(path string, value any, description string) 
 				"archived",
 				"archived_at",
 				"body",
+				"body_bytes",
 				"body_format",
 				"body_highlights",
+				"body_sha256",
 				"created_at",
 				"created_by",
 				"id",
@@ -13222,6 +13294,11 @@ func checkImportResultNoteValue(in *Note, active map[any]bool) (string, error) {
 		}
 		if !utf8.ValidString(string(in.Body)) {
 			return generatedJSONChildPath("", "body", false), fmt.Errorf("invalid UTF-8")
+		}
+		if in.BodySha256 != nil {
+			if !utf8.ValidString(string(*in.BodySha256)) {
+				return generatedJSONChildPath("", "body_sha256", false), fmt.Errorf("invalid UTF-8")
+			}
 		}
 		if !utf8.ValidString(string(in.Version)) {
 			return generatedJSONChildPath("", "version", false), fmt.Errorf("invalid UTF-8")

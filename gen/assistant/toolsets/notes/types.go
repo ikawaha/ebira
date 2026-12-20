@@ -53,6 +53,14 @@ type (
 		BodyFormat *string
 		// Body in Markdown, or an HTML document when body_format is html
 		Body string
+		// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+		// left out of the result
+		BodyBytes *int
+		// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+		// left out of the result: compare it with the hash of what was meant to be
+		// saved (such as shasum -a 256 of a local file) instead of reading the body
+		// back
+		BodySha256 *string
 		// Strong entity tag of the note file. Sent as the ETag header over HTTP
 		Version string
 		// Notebook the note was in before it was moved to the trash

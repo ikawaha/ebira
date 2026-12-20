@@ -8002,6 +8002,8 @@ func unmarshalNoteResponseBodyToNotesNote(v *NoteResponseBody) *notes.Note {
 		Archived:        v.Archived,
 		BodyFormat:      v.BodyFormat,
 		Body:            *v.Body,
+		BodyBytes:       v.BodyBytes,
+		BodySha256:      v.BodySha256,
 		Version:         *v.Version,
 		TrashedFrom:     v.TrashedFrom,
 		ArchivedAt:      v.ArchivedAt,
