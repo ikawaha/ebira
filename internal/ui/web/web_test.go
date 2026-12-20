@@ -227,3 +227,42 @@ func TestStyleScale(t *testing.T) {
 		}
 	}
 }
+
+func TestFrame(t *testing.T) {
+	srv := httptest.NewServer(Handler(Options{}))
+	defer srv.Close()
+	res, err := http.Get(srv.URL + AssetsPrefix + FrameFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(res.Body)
+	res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("status %d", res.StatusCode)
+	}
+	if csp := res.Header.Get("Content-Security-Policy"); csp != frameCSP {
+		t.Errorf("Content-Security-Policy = %q", csp)
+	}
+	if v := res.Header.Get("X-Content-Type-Options"); v != "nosniff" {
+		t.Errorf("X-Content-Type-Options = %q", v)
+	}
+	if !strings.Contains(string(body), "document.write") || strings.Contains(string(body), "<script src") {
+		t.Errorf("body:\n%s", body)
+	}
+}
+
+func TestPageFrameSrc(t *testing.T) {
+	srv := httptest.NewServer(Handler(Options{}))
+	defer srv.Close()
+	for _, path := range []string{Prefix, AssetsPrefix + "app.js"} {
+		res, err := http.Get(srv.URL + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+		csp := res.Header.Get("Content-Security-Policy")
+		if csp != contentSecurityPolicy || !strings.Contains(csp, "frame-src 'self'") || !strings.Contains(csp, "frame-ancestors 'none'") {
+			t.Errorf("%s: Content-Security-Policy = %q", path, csp)
+		}
+	}
+}

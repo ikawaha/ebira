@@ -17,6 +17,7 @@ items:
     color: green
   - note: markdown.md
   - note: math.md
+  - note: html.md
   - note: images.md
   - note: editor.md
   - separator: 整理する

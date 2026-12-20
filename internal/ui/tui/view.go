@@ -13,6 +13,7 @@ import (
 	"charm.land/glamour/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/ikawaha/ebira/internal/htmltext"
 
 	gennotes "github.com/ikawaha/ebira/gen/notes"
 )
@@ -264,6 +265,9 @@ func (m *Model) renderPreview(keepOffset bool) {
 	if createdByAI(m.note.CreatedBy) {
 		meta = append(meta, aiMark+" AI")
 	}
+	if isHTMLNote(m.note) {
+		meta = append(meta, "HTML")
+	}
 	if z := m.note.Zenn; z != nil && m.zenn {
 		key := "preview.zennDraft"
 		if z.Published {
@@ -279,7 +283,22 @@ func (m *Model) renderPreview(keepOffset bool) {
 	b.WriteString("  " + m.th.style(m.th.border).Render(strings.Repeat("─", max(0, width-4))) + "\n")
 	header := strings.Count(b.String(), "\n")
 	m.pvHead, m.pvHeadLines = b.String(), header
-	text := m.md.render(showImages(bodyText), max(20, width-2))
+	var text string
+	switch {
+	case raw:
+	case isHTMLNote(m.note):
+		// The text of the page: the TUI cannot show it as a page, and the
+		// matches of the search fall on the HTML, not on this text.
+		bodyText, bodyHL = htmltext.Extract(m.note.Body), nil
+		text = "  " + m.th.style(m.th.dim).Render(m.tr.t("preview.html")) + "\n\n" +
+			lipgloss.NewStyle().PaddingLeft(2).Width(max(20, width-1)).Render(bodyText)
+	case bodyLocked(m.note):
+		// A format the TUI does not know: the body as it is.
+		bodyHL = nil
+		raw = true
+	default:
+		text = m.md.render(showImages(bodyText), max(20, width-2))
+	}
 	if raw {
 		// The Markdown itself, as the source editor shows it, of a note
 		// that cannot be edited there, such as one in the trash.

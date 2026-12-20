@@ -27,6 +27,12 @@ func TestGuard(t *testing.T) {
 		{name: "same origin", method: "POST", host: "localhost:8080", headers: map[string]string{"Sec-Fetch-Site": "same-origin", "Origin": "http://localhost:8080"}, want: http.StatusNoContent},
 		{name: "cross site", method: "POST", host: "localhost:8080", headers: map[string]string{"Sec-Fetch-Site": "cross-site", "Origin": "https://evil.example"}, want: http.StatusForbidden},
 		{name: "other port on localhost", method: "DELETE", host: "localhost:8080", headers: map[string]string{"Origin": "http://localhost:3000"}, want: http.StatusForbidden},
+		{name: "opaque origin", method: "POST", host: "localhost:8080", headers: map[string]string{"Origin": "null"}, want: http.StatusForbidden},
+		{name: "sandboxed frame", method: "PATCH", host: "localhost:8080", headers: map[string]string{"Sec-Fetch-Site": "cross-site", "Origin": "null"}, want: http.StatusForbidden},
+		{name: "frame moved by a sandboxed note", method: "GET", host: "localhost:8080", headers: map[string]string{"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Dest": "iframe", "Sec-Fetch-Mode": "navigate"}, want: http.StatusForbidden},
+		{name: "framed by another port", method: "GET", host: "localhost:8080", headers: map[string]string{"Sec-Fetch-Site": "same-site", "Sec-Fetch-Dest": "frame"}, want: http.StatusForbidden},
+		{name: "frame of the page", method: "GET", host: "localhost:8080", headers: map[string]string{"Sec-Fetch-Site": "same-origin", "Sec-Fetch-Dest": "iframe"}, want: http.StatusNoContent},
+		{name: "link from another site", method: "GET", host: "localhost:8080", headers: map[string]string{"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Dest": "document", "Sec-Fetch-Mode": "navigate"}, want: http.StatusNoContent},
 		{name: "cross site read", method: "GET", host: "localhost:8080", headers: map[string]string{"Sec-Fetch-Site": "cross-site"}, want: http.StatusNoContent},
 	}
 	for _, tt := range tests {

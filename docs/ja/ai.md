@@ -146,7 +146,7 @@ Claude Desktop（`claude_desktop_config.json`）のように、サーバーを�
 | `list_marks` | マークを、付けた名前と一緒に一覧する |
 | `search_notes` | ノートを日本語でも英語でも検索する。結果には該当箇所の抜粋が付く |
 | `get_note` | ノートを、本文と版（version）と一緒に取得する |
-| `create_ai_note` | collab のノートブックに新しいノートを書く。drop のノートブックには置くだけ |
+| `create_ai_note` | collab のノートブックに新しいノートを書く。drop のノートブックには置くだけ。`body_format: html` で HTML のノート（[HTML のノート](html.md)） |
 | `import_ai_note` | Markdown のファイルを、front matter と参照する画像ごと、新しいノートとして同じように取り込む |
 | `add_ai_file` / `start_ai_upload` | collab のノートブックのノートに画像やファイルを足す（base64 か、1 回だけのアップロードの URL で）。`replace` で同じ名前のファイルを置き換える |
 | `delete_ai_file` | collab のノートブックのノートのファイルを消す |
