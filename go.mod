@@ -4,7 +4,7 @@ go 1.27.3
 
 require (
 	charm.land/bubbles/v2 v2.2.2
-	charm.land/bubbletea/v2 v2.2.0
+	charm.land/bubbletea/v2 v2.3.0
 	charm.land/glamour/v2 v2.1.0
 	charm.land/lipgloss/v2 v2.1.1
 	github.com/charmbracelet/x/ansi v0.12.0
@@ -16,14 +16,14 @@ require (
 	github.com/ikawaha/kagome/v2 v2.11.1
 	github.com/kljensen/snowball v0.10.0
 	github.com/openai/openai-go/v3 v3.111.0
-	go.opentelemetry.io/otel v1.47.0
+	go.opentelemetry.io/otel v1.48.0
 	goa.design/goa-ai v0.90.0
 	goa.design/goa/v3 v3.36.0
 	golang.org/x/net v0.63.0
-	golang.org/x/sys v0.50.0
-	golang.org/x/term v0.48.0
-	golang.org/x/text v0.44.0
-	google.golang.org/genai v1.80.0
+	golang.org/x/sys v0.51.0
+	golang.org/x/term v0.49.0
+	golang.org/x/text v0.45.0
+	google.golang.org/genai v1.82.0
 	gopkg.in/yaml.v3 v3.0.1
 	modernc.org/sqlite v1.64.0
 )
@@ -58,7 +58,7 @@ require (
 	github.com/buger/jsonparser v1.6.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
-	github.com/charmbracelet/ultraviolet v0.0.0-20261008173134-6b8d4baf91b4 // indirect
+	github.com/charmbracelet/ultraviolet v0.0.0-20261204153200-39a299002c94 // indirect
 	github.com/charmbracelet/x/exp/slice v0.0.0-20250327172914-2fdc97757edf // indirect
 	github.com/charmbracelet/x/term v0.2.2 // indirect
 	github.com/charmbracelet/x/termios v0.1.1 // indirect
@@ -126,12 +126,12 @@ require (
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
 	github.com/yuin/goldmark v1.8.5 // indirect
 	github.com/yuin/goldmark-emoji v1.0.5 // indirect
-	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
+	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 // indirect
-	go.opentelemetry.io/otel/log v1.47.0 // indirect
-	go.opentelemetry.io/otel/metric v1.47.0 // indirect
-	go.opentelemetry.io/otel/trace v1.47.0 // indirect
+	go.opentelemetry.io/otel/log v1.48.0 // indirect
+	go.opentelemetry.io/otel/metric v1.48.0 // indirect
+	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.temporal.io/api v1.64.0 // indirect
 	go.temporal.io/sdk v1.50.0 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
