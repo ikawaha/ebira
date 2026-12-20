@@ -13,6 +13,7 @@ import (
 	"fmt"
 
 	notes "github.com/ikawaha/ebira/gen/notes"
+	planner "goa.design/goa-ai/runtime/agent/planner"
 	run "goa.design/goa-ai/runtime/agent/run"
 	"goa.design/goa-ai/runtime/toolregistry"
 	goa "goa.design/goa/v3/pkg"
@@ -98,7 +99,27 @@ func (p *Provider) HandleToolCall(ctx context.Context, msg toolregistry.ToolCall
 		methodIn := InitGetMethodPayload(args)
 		methodOut, err := p.svc.Get(ctx, methodIn)
 		if err != nil {
-			return toolregistry.NewToolResultServiceErrorMessage(msg.RegistrationToken, msg.ToolUseID, msg.Tool, toolErrorCode(err), err), nil
+			return toolregistry.NewToolResultDeclaredServiceErrorMessage(
+				msg.RegistrationToken,
+				msg.ToolUseID,
+				msg.Tool,
+				toolErrorCode(err),
+				err,
+				func(name string) (planner.FailureKind, bool) {
+					switch name {
+					case "not_found":
+						return planner.FailureDomainRejection, true
+					case "bad_request":
+						return planner.FailureDomainRejection, true
+					case "unauthorized":
+						return planner.FailureDomainRejection, true
+					case "verification_required":
+						return planner.FailureDomainRejection, true
+					default:
+						return "", false
+					}
+				},
+			), nil
 		}
 		result := InitGetToolResult(methodOut)
 		resultJSON, err := GetResultCodec().ToJSON(result)
@@ -151,7 +172,23 @@ func (p *Provider) HandleToolCall(ctx context.Context, msg toolregistry.ToolCall
 		methodIn := InitSearchMethodPayload(args)
 		methodOut, err := p.svc.Search(ctx, methodIn)
 		if err != nil {
-			return toolregistry.NewToolResultServiceErrorMessage(msg.RegistrationToken, msg.ToolUseID, msg.Tool, toolErrorCode(err), err), nil
+			return toolregistry.NewToolResultDeclaredServiceErrorMessage(
+				msg.RegistrationToken,
+				msg.ToolUseID,
+				msg.Tool,
+				toolErrorCode(err),
+				err,
+				func(name string) (planner.FailureKind, bool) {
+					switch name {
+					case "unauthorized":
+						return planner.FailureDomainRejection, true
+					case "verification_required":
+						return planner.FailureDomainRejection, true
+					default:
+						return "", false
+					}
+				},
+			), nil
 		}
 		result := InitSearchToolResult(methodOut)
 		resultJSON, err := SearchResultCodec().ToJSON(result)
