@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"strconv"
 
 	notes "github.com/ikawaha/ebira/gen/notes"
@@ -27,6 +28,9 @@ import (
 // to call the "notes" service "list" endpoint
 func (c *Client) BuildListRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ListNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "list", u.String(), err)
@@ -189,6 +193,10 @@ func (c *Client) BuildGetRequest(ctx context.Context, v any) (*http.Request, err
 
 	rawPath := fmt.Sprintf("/notes/%v", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: GetNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "get", u.String(), err)
@@ -350,6 +358,9 @@ func DecodeGetResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody
 // set to call the "notes" service "create" endpoint
 func (c *Client) BuildCreateRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: CreateNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "create", u.String(), err)
@@ -522,6 +533,10 @@ func (c *Client) BuildUpdateRequest(ctx context.Context, v any) (*http.Request, 
 
 	rawPath := fmt.Sprintf("/notes/%v", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UpdateNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("PATCH", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "update", u.String(), err)
@@ -713,6 +728,10 @@ func (c *Client) BuildDeleteRequest(ctx context.Context, v any) (*http.Request, 
 
 	rawPath := fmt.Sprintf("/notes/%v", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeleteNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("DELETE", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "delete", u.String(), err)
@@ -864,6 +883,9 @@ func DecodeDeleteResponse(decoder func(*http.Response) goahttp.Decoder, restoreB
 // path set to call the "notes" service "move_notes" endpoint
 func (c *Client) BuildMoveNotesRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: MoveNotesNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("PATCH", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "move_notes", u.String(), err)
@@ -1000,6 +1022,9 @@ func DecodeMoveNotesResponse(decoder func(*http.Response) goahttp.Decoder, resto
 // path set to call the "notes" service "trash_notes" endpoint
 func (c *Client) BuildTrashNotesRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: TrashNotesNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "trash_notes", u.String(), err)
@@ -1136,6 +1161,9 @@ func DecodeTrashNotesResponse(decoder func(*http.Response) goahttp.Decoder, rest
 // set to call the "notes" service "search" endpoint
 func (c *Client) BuildSearchRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: SearchNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "search", u.String(), err)
@@ -1274,6 +1302,10 @@ func (c *Client) BuildRestoreRequest(ctx context.Context, v any) (*http.Request,
 
 	rawPath := fmt.Sprintf("/notes/%v/restore", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: RestoreNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "restore", u.String(), err)
@@ -1461,6 +1493,10 @@ func (c *Client) BuildMoveRequest(ctx context.Context, v any) (*http.Request, er
 
 	rawPath := fmt.Sprintf("/notes/%v/move", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: MoveNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "move", u.String(), err)
@@ -1621,6 +1657,9 @@ func DecodeMoveResponse(decoder func(*http.Response) goahttp.Decoder, restoreBod
 // and path set to call the "notes" service "create_separator" endpoint
 func (c *Client) BuildCreateSeparatorRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: CreateSeparatorNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "create_separator", u.String(), err)
@@ -1782,6 +1821,10 @@ func (c *Client) BuildUpdateSeparatorRequest(ctx context.Context, v any) (*http.
 
 	rawPath := fmt.Sprintf("/separators/%v", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UpdateSeparatorNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("PUT", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "update_separator", u.String(), err)
@@ -1928,6 +1971,10 @@ func (c *Client) BuildDeleteSeparatorRequest(ctx context.Context, v any) (*http.
 
 	rawPath := fmt.Sprintf("/separators/%v", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeleteSeparatorNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("DELETE", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "delete_separator", u.String(), err)
@@ -2060,6 +2107,10 @@ func (c *Client) BuildMoveSeparatorRequest(ctx context.Context, v any) (*http.Re
 
 	rawPath := fmt.Sprintf("/separators/%v/move", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: MoveSeparatorNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "move_separator", u.String(), err)
@@ -2209,6 +2260,9 @@ func DecodeMoveSeparatorResponse(decoder func(*http.Response) goahttp.Decoder, r
 // path set to call the "notes" service "notebooks" endpoint
 func (c *Client) BuildNotebooksRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: NotebooksNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "notebooks", u.String(), err)
@@ -2330,6 +2384,9 @@ func DecodeNotebooksResponse(decoder func(*http.Response) goahttp.Decoder, resto
 // to call the "notes" service "tags" endpoint
 func (c *Client) BuildTagsRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: TagsNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "tags", u.String(), err)
@@ -2457,6 +2514,9 @@ func DecodeTagsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBod
 // set to call the "notes" service "marks" endpoint
 func (c *Client) BuildMarksRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: MarksNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "marks", u.String(), err)
@@ -2590,6 +2650,10 @@ func (c *Client) BuildSetMarksRequest(ctx context.Context, v any) (*http.Request
 
 	rawPath := fmt.Sprintf("/notes/%v/marks", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: SetMarksNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("PUT", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "set_marks", u.String(), err)
@@ -2751,6 +2815,10 @@ func (c *Client) BuildSetPinnedRequest(ctx context.Context, v any) (*http.Reques
 
 	rawPath := fmt.Sprintf("/notes/%v/pinned", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: SetPinnedNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("PUT", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "set_pinned", u.String(), err)
@@ -2900,6 +2968,9 @@ func DecodeSetPinnedResponse(decoder func(*http.Response) goahttp.Decoder, resto
 // path set to call the "notes" service "archive_notes" endpoint
 func (c *Client) BuildArchiveNotesRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ArchiveNotesNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "archive_notes", u.String(), err)
@@ -3036,6 +3107,9 @@ func DecodeArchiveNotesResponse(decoder func(*http.Response) goahttp.Decoder, re
 // and path set to call the "notes" service "archive_candidates" endpoint
 func (c *Client) BuildArchiveCandidatesRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ArchiveCandidatesNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "archive_candidates", u.String(), err)
@@ -3156,6 +3230,9 @@ func DecodeArchiveCandidatesResponse(decoder func(*http.Response) goahttp.Decode
 // path set to call the "notes" service "save_mark_names" endpoint
 func (c *Client) BuildSaveMarkNamesRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: SaveMarkNamesNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("PUT", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "save_mark_names", u.String(), err)
@@ -3281,6 +3358,9 @@ func DecodeSaveMarkNamesResponse(decoder func(*http.Response) goahttp.Decoder, r
 // and path set to call the "notes" service "create_notebook" endpoint
 func (c *Client) BuildCreateNotebookRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: CreateNotebookNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "create_notebook", u.String(), err)
@@ -3457,6 +3537,10 @@ func (c *Client) BuildSaveNotebookRequest(ctx context.Context, v any) (*http.Req
 
 	rawPath := fmt.Sprintf("/notebooks/%v", (&url.URL{Path: fmt.Sprint(id)}).EscapedPath())
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: SaveNotebookNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("PUT", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "save_notebook", u.String(), err)
@@ -3618,6 +3702,10 @@ func (c *Client) BuildMoveNotebookRequest(ctx context.Context, v any) (*http.Req
 
 	rawPath := fmt.Sprintf("/notebooks/move/%v", (&url.URL{Path: fmt.Sprint(id)}).EscapedPath())
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: MoveNotebookNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "move_notebook", u.String(), err)
@@ -3794,6 +3882,10 @@ func (c *Client) BuildDeleteNotebookRequest(ctx context.Context, v any) (*http.R
 
 	rawPath := fmt.Sprintf("/notebooks/%v", (&url.URL{Path: fmt.Sprint(id)}).EscapedPath())
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeleteNotebookNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("DELETE", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "delete_notebook", u.String(), err)
@@ -3939,6 +4031,9 @@ func DecodeDeleteNotebookResponse(decoder func(*http.Response) goahttp.Decoder, 
 // and path set to call the "notes" service "trashed_notebooks" endpoint
 func (c *Client) BuildTrashedNotebooksRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: TrashedNotebooksNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "trashed_notebooks", u.String(), err)
@@ -4072,6 +4167,10 @@ func (c *Client) BuildRestoreNotebookRequest(ctx context.Context, v any) (*http.
 
 	rawPath := fmt.Sprintf("/trash/notebooks/restore/%v", (&url.URL{Path: fmt.Sprint(id)}).EscapedPath())
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: RestoreNotebookNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "restore_notebook", u.String(), err)
@@ -4230,6 +4329,10 @@ func (c *Client) BuildDeleteTrashedNotebookRequest(ctx context.Context, v any) (
 
 	rawPath := fmt.Sprintf("/trash/notebooks/%v", (&url.URL{Path: fmt.Sprint(id)}).EscapedPath())
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeleteTrashedNotebookNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("DELETE", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "delete_trashed_notebook", u.String(), err)
@@ -4362,6 +4465,9 @@ func DecodeDeleteTrashedNotebookResponse(decoder func(*http.Response) goahttp.De
 // path set to call the "notes" service "empty_trash" endpoint
 func (c *Client) BuildEmptyTrashRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: EmptyTrashNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("DELETE", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "empty_trash", u.String(), err)
@@ -4472,6 +4578,9 @@ func (c *Client) BuildImportRequest(ctx context.Context, v any) (*http.Request, 
 	}
 	body = rd.Body
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ImportNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), body)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "import", u.String(), err)
@@ -4643,6 +4752,10 @@ func (c *Client) BuildUploadAiFileRequest(ctx context.Context, v any) (*http.Req
 
 	rawPath := fmt.Sprintf("/uploads/%v", url.PathEscape(fmt.Sprint(token)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UploadAiFileNotesPath(token), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("PUT", u.String(), body)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "upload_ai_file", u.String(), err)
@@ -4857,6 +4970,10 @@ func (c *Client) BuildAddFileRequest(ctx context.Context, v any) (*http.Request,
 
 	rawPath := fmt.Sprintf("/notes/%v/files", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: AddFileNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("POST", u.String(), body)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "add_file", u.String(), err)
@@ -5048,6 +5165,10 @@ func (c *Client) BuildGetFileRequest(ctx context.Context, v any) (*http.Request,
 
 	rawPath := fmt.Sprintf("/notes/%v/files/%v", url.PathEscape(fmt.Sprint(id)), url.PathEscape(fmt.Sprint(name)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: GetFileNotesPath(id, name), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "get_file", u.String(), err)
@@ -5207,6 +5328,10 @@ func (c *Client) BuildDeleteFileRequest(ctx context.Context, v any) (*http.Reque
 
 	rawPath := fmt.Sprintf("/notes/%v/files/%v", url.PathEscape(fmt.Sprint(id)), url.PathEscape(fmt.Sprint(name)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeleteFileNotesPath(id, name), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("DELETE", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "delete_file", u.String(), err)
@@ -5351,6 +5476,10 @@ func (c *Client) BuildHistoryRequest(ctx context.Context, v any) (*http.Request,
 
 	rawPath := fmt.Sprintf("/notes/%v/history", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: HistoryNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "history", u.String(), err)
@@ -5516,6 +5645,10 @@ func (c *Client) BuildHistoryVersionRequest(ctx context.Context, v any) (*http.R
 
 	rawPath := fmt.Sprintf("/notes/%v/history/%v", url.PathEscape(fmt.Sprint(id)), url.PathEscape(fmt.Sprint(rev)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: HistoryVersionNotesPath(id, rev), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "history_version", u.String(), err)
@@ -5673,6 +5806,10 @@ func (c *Client) BuildFileHistoryRequest(ctx context.Context, v any) (*http.Requ
 
 	rawPath := fmt.Sprintf("/notes/%v/file-history", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: FileHistoryNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "file_history", u.String(), err)
@@ -5838,6 +5975,10 @@ func (c *Client) BuildRestoreFileRequest(ctx context.Context, v any) (*http.Requ
 
 	rawPath := fmt.Sprintf("/notes/%v/file-history/%v/restore", url.PathEscape(fmt.Sprint(id)), url.PathEscape(fmt.Sprint(rev)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: RestoreFileNotesPath(id, rev), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "restore_file", u.String(), err)
@@ -5983,6 +6124,9 @@ func DecodeRestoreFileResponse(decoder func(*http.Response) goahttp.Decoder, res
 // path set to call the "notes" service "check_files" endpoint
 func (c *Client) BuildCheckFilesRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: CheckFilesNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "check_files", u.String(), err)
@@ -6098,6 +6242,9 @@ func DecodeCheckFilesResponse(decoder func(*http.Response) goahttp.Decoder, rest
 // set to call the "notes" service "events" endpoint
 func (c *Client) BuildEventsRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: EventsNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "events", u.String(), err)
@@ -6213,6 +6360,9 @@ func DecodeEventsResponse(decoder func(*http.Response) goahttp.Decoder, restoreB
 // path set to call the "notes" service "git_status" endpoint
 func (c *Client) BuildGitStatusRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: GitStatusNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "git_status", u.String(), err)
@@ -6328,6 +6478,9 @@ func DecodeGitStatusResponse(decoder func(*http.Response) goahttp.Decoder, resto
 // set to call the "notes" service "git_sync" endpoint
 func (c *Client) BuildGitSyncRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: GitSyncNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "git_sync", u.String(), err)
@@ -6487,6 +6640,9 @@ func DecodeGitSyncResponse(decoder func(*http.Response) goahttp.Decoder, restore
 // path set to call the "notes" service "zenn_status" endpoint
 func (c *Client) BuildZennStatusRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ZennStatusNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "zenn_status", u.String(), err)
@@ -6614,6 +6770,10 @@ func (c *Client) BuildExportZennRequest(ctx context.Context, v any) (*http.Reque
 
 	rawPath := fmt.Sprintf("/notes/%v/zenn", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ExportZennNotesPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "export_zenn", u.String(), err)
@@ -6778,6 +6938,9 @@ func DecodeExportZennResponse(decoder func(*http.Response) goahttp.Decoder, rest
 // set to call the "notes" service "add_guide" endpoint
 func (c *Client) BuildAddGuideRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: AddGuideNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "add_guide", u.String(), err)
@@ -6897,6 +7060,9 @@ func DecodeAddGuideResponse(decoder func(*http.Response) goahttp.Decoder, restor
 // path set to call the "notes" service "preview_style" endpoint
 func (c *Client) BuildPreviewStyleRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: PreviewStyleNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "preview_style", u.String(), err)
@@ -7012,6 +7178,9 @@ func DecodePreviewStyleResponse(decoder func(*http.Response) goahttp.Decoder, re
 // and path set to call the "notes" service "set_preview_style" endpoint
 func (c *Client) BuildSetPreviewStyleRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: SetPreviewStyleNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("PUT", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "set_preview_style", u.String(), err)
@@ -7131,6 +7300,9 @@ func DecodeSetPreviewStyleResponse(decoder func(*http.Response) goahttp.Decoder,
 // set to call the "notes" service "settings" endpoint
 func (c *Client) BuildSettingsRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: SettingsNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "settings", u.String(), err)
@@ -7246,6 +7418,9 @@ func DecodeSettingsResponse(decoder func(*http.Response) goahttp.Decoder, restor
 // path set to call the "notes" service "save_settings" endpoint
 func (c *Client) BuildSaveSettingsRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: SaveSettingsNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("PUT", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "save_settings", u.String(), err)
@@ -7420,6 +7595,9 @@ func DecodeSaveSettingsResponse(decoder func(*http.Response) goahttp.Decoder, re
 // path set to call the "notes" service "restart_server" endpoint
 func (c *Client) BuildRestartServerRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: RestartServerNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "restart_server", u.String(), err)
@@ -7537,6 +7715,9 @@ func DecodeRestartServerResponse(decoder func(*http.Response) goahttp.Decoder, r
 // to call the "notes" service "sync" endpoint
 func (c *Client) BuildSyncRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: SyncNotesPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("notes", "sync", u.String(), err)

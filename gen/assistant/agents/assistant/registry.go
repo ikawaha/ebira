@@ -61,6 +61,7 @@ func NewAssistantAgentRegistration(rt *agentsruntime.Runtime, cfg AssistantAgent
 			MaxToolCalls:     6,
 			MaxRecoveryTurns: 2,
 			TimeBudget:       time.Duration(60000000000),
+			Thinking:         cfg.Thinking,
 		},
 	}, nil
 }

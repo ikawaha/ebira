@@ -14,6 +14,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
 
 	assistant "github.com/ikawaha/ebira/gen/assistant"
 	goahttp "goa.design/goa/v3/http"
@@ -23,6 +24,9 @@ import (
 // set to call the "assistant" service "status" endpoint
 func (c *Client) BuildStatusRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: StatusAssistantPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("assistant", "status", u.String(), err)
@@ -138,6 +142,9 @@ func DecodeStatusResponse(decoder func(*http.Response) goahttp.Decoder, restoreB
 // to call the "assistant" service "ask" endpoint
 func (c *Client) BuildAskRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: AskAssistantPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("assistant", "ask", u.String(), err)

@@ -15,6 +15,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
 
 	auth "github.com/ikawaha/ebira/gen/auth"
 	goahttp "goa.design/goa/v3/http"
@@ -25,6 +26,9 @@ import (
 // set to call the "auth" service "status" endpoint
 func (c *Client) BuildStatusRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: StatusAuthPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "status", u.String(), err)
@@ -108,6 +112,9 @@ func DecodeStatusResponse(decoder func(*http.Response) goahttp.Decoder, restoreB
 // path set to call the "auth" service "register_begin" endpoint
 func (c *Client) BuildRegisterBeginRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: RegisterBeginAuthPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "register_begin", u.String(), err)
@@ -237,6 +244,9 @@ func DecodeRegisterBeginResponse(decoder func(*http.Response) goahttp.Decoder, r
 // and path set to call the "auth" service "register_finish" endpoint
 func (c *Client) BuildRegisterFinishRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: RegisterFinishAuthPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "register_finish", u.String(), err)
@@ -321,6 +331,9 @@ func DecodeRegisterFinishResponse(decoder func(*http.Response) goahttp.Decoder, 
 // path set to call the "auth" service "login_begin" endpoint
 func (c *Client) BuildLoginBeginRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: LoginBeginAuthPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "login_begin", u.String(), err)
@@ -402,6 +415,9 @@ func DecodeLoginBeginResponse(decoder func(*http.Response) goahttp.Decoder, rest
 // path set to call the "auth" service "login_finish" endpoint
 func (c *Client) BuildLoginFinishRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: LoginFinishAuthPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "login_finish", u.String(), err)
@@ -507,6 +523,9 @@ func DecodeLoginFinishResponse(decoder func(*http.Response) goahttp.Decoder, res
 // path set to call the "auth" service "device_start" endpoint
 func (c *Client) BuildDeviceStartRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeviceStartAuthPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "device_start", u.String(), err)
@@ -588,6 +607,9 @@ func DecodeDeviceStartResponse(decoder func(*http.Response) goahttp.Decoder, res
 // path set to call the "auth" service "device_token" endpoint
 func (c *Client) BuildDeviceTokenRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeviceTokenAuthPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "device_token", u.String(), err)
@@ -680,6 +702,10 @@ func (c *Client) BuildDeviceRequestRequest(ctx context.Context, v any) (*http.Re
 
 	rawPath := fmt.Sprintf("/auth/device/%v", url.PathEscape(fmt.Sprint(userCode)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeviceRequestAuthPath(userCode), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "device_request", u.String(), err)
@@ -795,6 +821,9 @@ func DecodeDeviceRequestResponse(decoder func(*http.Response) goahttp.Decoder, r
 // path set to call the "auth" service "device_approve" endpoint
 func (c *Client) BuildDeviceApproveRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeviceApproveAuthPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "device_approve", u.String(), err)
@@ -916,6 +945,9 @@ func DecodeDeviceApproveResponse(decoder func(*http.Response) goahttp.Decoder, r
 // set to call the "auth" service "passkeys" endpoint
 func (c *Client) BuildPasskeysRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: PasskeysAuthPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "passkeys", u.String(), err)
@@ -1034,6 +1066,10 @@ func (c *Client) BuildDeletePasskeyRequest(ctx context.Context, v any) (*http.Re
 
 	rawPath := fmt.Sprintf("/auth/passkeys/%v", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeletePasskeyAuthPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("DELETE", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "delete_passkey", u.String(), err)
@@ -1166,6 +1202,9 @@ func DecodeDeletePasskeyResponse(decoder func(*http.Response) goahttp.Decoder, r
 // and path set to call the "auth" service "revoke_sessions" endpoint
 func (c *Client) BuildRevokeSessionsRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: RevokeSessionsAuthPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "revoke_sessions", u.String(), err)
@@ -1289,6 +1328,9 @@ func DecodeRevokeSessionsResponse(decoder func(*http.Response) goahttp.Decoder, 
 // set to call the "auth" service "logout" endpoint
 func (c *Client) BuildLogoutRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: LogoutAuthPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("auth", "logout", u.String(), err)
