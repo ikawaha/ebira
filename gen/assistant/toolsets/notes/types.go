@@ -47,7 +47,11 @@ type (
 		Archived *bool
 		// The article of Zenn the user wrote the note as; absent when it was not
 		Zenn *ZennArticle
-		// Body in Markdown
+		// Format of the body: html for an HTML document shown as a page in a sandbox;
+		// absent for Markdown. Other values may come from newer versions: show such a
+		// body as plain text
+		BodyFormat *string
+		// Body in Markdown, or an HTML document when body_format is html
 		Body string
 		// Strong entity tag of the note file. Sent as the ETag header over HTTP
 		Version string
@@ -142,6 +146,10 @@ type (
 		Archived *bool
 		// The article of Zenn the user wrote the note as; absent when it was not
 		Zenn *ZennArticle
+		// Format of the body: html for an HTML document shown as a page in a sandbox;
+		// absent for Markdown. Other values may come from newer versions: show such a
+		// body as plain text
+		BodyFormat *string
 		// Excerpt around the matched terms (search only)
 		Snippet *string
 		// Ranges of the title matched by the query, sorted and not overlapping (search

@@ -181,9 +181,10 @@ func (s *shell) onMessage(from application.Window, message string, origin *appli
 // of the server, or of the one it switches to: a link could take the window
 // to another site, whose page could send the app messages too. The webview
 // gives the URL of the frame that sent it (and on Windows of the top one),
-// which the page of the server always has.
+// which the page of the server always has. Frames are refused, the frame of
+// HTML notes above all (see fromFrame).
 func (s *shell) fromServer(origin *application.OriginInfo) bool {
-	if origin == nil {
+	if origin == nil || fromFrame(origin) {
 		return false
 	}
 	s.mu.Lock()
@@ -196,6 +197,24 @@ func (s *shell) fromServer(origin *application.OriginInfo) bool {
 		return slices.ContainsFunc(servers, func(server string) bool { return sameOrigin(u, server) })
 	}
 	return from(origin.Origin) && (origin.TopOrigin == "" || from(origin.TopOrigin))
+}
+
+// framePath is the path of the page that the web UI shows HTML notes in
+// (web.FrameFile under web.AssetsPrefix, which this module does not import).
+const framePath = "/assets/frame.html"
+
+// fromFrame reports whether a message comes from a frame rather than from the
+// page itself. The HTML of a note runs in a frame loaded from the server,
+// whose URL has its origin, so the origin alone would let its scripts send
+// the app messages, such as to restart the server. The frame is told by its
+// path, and on macOS, where Wails gives IsMainFrame but no TopOrigin, by not
+// being the main frame. On Windows, Wails gives TopOrigin but not
+// IsMainFrame, and WebView2 is thought not to pass messages of frames at all.
+func fromFrame(origin *application.OriginInfo) bool {
+	if u, err := url.Parse(origin.Origin); err == nil && u.Path == framePath {
+		return true
+	}
+	return origin.TopOrigin == "" && !origin.IsMainFrame
 }
 
 // sameOrigin reports whether the URLs a and b have the same scheme, host and

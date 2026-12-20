@@ -31,6 +31,9 @@ type editor struct {
 	orig        string // snapshot to detect unsaved changes
 	outside     bool   // the note was changed outside while editing
 	idFixed     string // shown after the ID of an existing note
+	// bodyFixed is set for a note whose body is not in Markdown, such as an
+	// HTML note: the body is shown but not edited, nor sent when saved.
+	bodyFixed bool
 	// undo and redo hold earlier and undone states of the body, for ctrl+z
 	// and ctrl+y; typing is the kind of the last change, so that the letters
 	// of a word typed in a row are undone together.
@@ -77,6 +80,9 @@ func newEditor(th theme, tr *catalog, n *gennotes.Note, notebook string) *editor
 		e.body.SetValue(n.Body)
 		e.body.MoveToBegin()
 		e.field = fieldBody
+		if bodyLocked(n) {
+			e.bodyFixed, e.field = true, fieldTitle
+		}
 	} else {
 		e.field = fieldTitle
 	}
@@ -102,6 +108,9 @@ func (e *editor) focus(f int) tea.Cmd {
 		f = fieldTitle
 	}
 	f = max(0, min(f, numFields-1))
+	if e.bodyFixed && f == fieldBody {
+		f = fieldTags
+	}
 	e.field = f
 	for i := range e.inputs {
 		e.inputs[i].Blur()
@@ -170,7 +179,7 @@ func (e *editor) busy() bool { return e.saving != "" || e.dirty() }
 
 // draft returns the edited values as a draft to save.
 func (e *editor) draft() (*draft, error) {
-	d := &draft{id: e.id, notebook: e.notebook, version: e.version}
+	d := &draft{id: e.id, notebook: e.notebook, version: e.version, keepBody: e.bodyFixed}
 	var tags []string
 	for _, t := range strings.Split(e.inputs[fieldTags].Value(), ",") {
 		if t = strings.TrimSpace(t); t != "" {
@@ -307,6 +316,9 @@ func (e *editor) view(th theme, w int) []string {
 		" " + th.style(th.border).Render(strings.Repeat("─", max(0, w-2))),
 	}
 	for _, l := range strings.Split(e.body.View(), "\n") {
+		if e.bodyFixed {
+			l = th.style(th.dim).Render(l)
+		}
 		lines = append(lines, " "+l)
 	}
 	return lines

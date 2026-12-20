@@ -16,6 +16,7 @@
 
 - [Markdown の書き方](markdown.md): ノートに書ける Markdown
 - [数式と図](math.md): KaTeX の数式と Mermaid の図
+- [HTML のノート](html.md): AI が書いた HTML をページとして見る
 - [画像とファイル](images.md): 画像やファイルを貼り付け・ドロップでノートに入れる、使われていないものを探す
 - [編集欄の便利な操作](editor.md): 編集欄のリスト・字下げ・絵文字・取り消し
 

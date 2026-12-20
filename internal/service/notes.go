@@ -146,6 +146,11 @@ func (s *Notes) Get(ctx context.Context, p *gennotes.GetPayload) (*gennotes.Note
 	res := s.note(n)
 	if q := deref(p.Q); strings.TrimSpace(q) != "" {
 		title, body := s.index.Highlight(q, n.Title, n.Body)
+		if n.IsHTML() {
+			// Ranges of the text found in the page do not fall on the
+			// HTML of the body.
+			body = nil
+		}
 		res.TitleHighlights, res.BodyHighlights = textRanges(title), textRanges(body)
 	}
 	return res, nil
@@ -155,11 +160,20 @@ func (s *Notes) Create(ctx context.Context, p *gennotes.CreatePayload) (*gennote
 	if err := peopleOnly(ctx); err != nil {
 		return nil, err
 	}
-	return s.create(ctx, p, "")
+	return s.create(ctx, p, "", "")
 }
 
-// create creates a note; createdBy is store.CreatedByAI for AI clients.
-func (s *Notes) create(ctx context.Context, p *gennotes.CreatePayload, createdBy string) (*gennotes.Note, error) {
+// create creates a note; createdBy is store.CreatedByAI for AI clients, and
+// bodyFormat the format of the body: empty or store.BodyMarkdown for
+// Markdown, or store.BodyHTML.
+func (s *Notes) create(ctx context.Context, p *gennotes.CreatePayload, createdBy, bodyFormat string) (*gennotes.Note, error) {
+	switch bodyFormat {
+	case store.BodyMarkdown:
+		bodyFormat = "" // a Markdown note does not write the key
+	case "", store.BodyHTML:
+	default:
+		return nil, gennotes.MakeBadRequest(fmt.Errorf("unknown format of the body %q (markdown, html)", bodyFormat))
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	now := s.now()
@@ -172,6 +186,8 @@ func (s *Notes) create(ctx context.Context, p *gennotes.CreatePayload, createdBy
 		CreatedAt: now,
 		UpdatedAt: now,
 		CreatedBy: createdBy,
+
+		BodyFormat: bodyFormat,
 	}
 	if n.ID == "" {
 		n.ID = store.NewID()
@@ -1361,7 +1377,7 @@ func (s *Notes) CreateAiNote(ctx context.Context, p *gennotes.CreateAiNotePayloa
 	if err := s.requireKind(p.Notebook, store.KindCollab, store.KindDrop); err != nil {
 		return nil, err
 	}
-	res, err := s.create(ctx, &gennotes.CreatePayload{Notebook: &p.Notebook, Title: p.Title, Tags: p.Tags, Body: p.Body}, store.CreatedByAI)
+	res, err := s.create(ctx, &gennotes.CreatePayload{Notebook: &p.Notebook, Title: p.Title, Tags: p.Tags, Body: p.Body}, store.CreatedByAI, deref(p.BodyFormat))
 	if err != nil {
 		return nil, err
 	}
@@ -1765,6 +1781,9 @@ func toNote(n *store.Note) *gennotes.Note {
 		res.TrashedNotebook = &n.TrashedNotebook
 	}
 	res.CreatedBy = createdBy(n.CreatedBy)
+	if n.BodyFormat != "" {
+		res.BodyFormat = &n.BodyFormat
+	}
 	res.Marks = store.CleanMarks(n.Marks)
 	if n.Pinned {
 		res.Pinned = ptr(true)
@@ -1802,6 +1821,9 @@ func summaries(ss []*index.Summary, withSnippet bool) []*gennotes.NoteSummary {
 			r.TrashedNotebook = &s.TrashedNotebook
 		}
 		r.CreatedBy = createdBy(s.CreatedBy)
+		if s.BodyFormat != "" {
+			r.BodyFormat = &s.BodyFormat
+		}
 		r.Marks = store.CleanMarks(s.Marks)
 		if s.Pinned {
 			r.Pinned = ptr(true)

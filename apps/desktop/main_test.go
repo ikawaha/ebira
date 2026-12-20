@@ -50,8 +50,12 @@ func TestFromServer(t *testing.T) {
 		{"frame of another site", &application.OriginInfo{Origin: "http://localhost:13579/", TopOrigin: "https://example.com/"}, false, false},
 		{"no URL", &application.OriginInfo{}, false, false},
 		{"no origin", nil, false, false},
-		{"the next server", &application.OriginInfo{Origin: "http://localhost:13600/"}, true, true},
-		{"the next server not chosen", &application.OriginInfo{Origin: "http://localhost:13600/"}, false, false},
+		{"the next server", &application.OriginInfo{Origin: "http://localhost:13600/", IsMainFrame: true}, true, true},
+		{"the next server not chosen", &application.OriginInfo{Origin: "http://localhost:13600/", IsMainFrame: true}, false, false},
+		{"frame of the server (macOS)", &application.OriginInfo{Origin: "http://localhost:13579/assets/frame.html", IsMainFrame: false}, false, false},
+		{"child frame of the server (macOS)", &application.OriginInfo{Origin: "http://localhost:13579/", IsMainFrame: false}, false, false},
+		{"frame page as main (macOS)", &application.OriginInfo{Origin: "http://localhost:13579/assets/frame.html", IsMainFrame: true}, false, false},
+		{"frame of the server (Windows)", &application.OriginInfo{Origin: "http://localhost:13579/assets/frame.html", TopOrigin: "http://localhost:13579/"}, false, false},
 	} {
 		s.next = nil
 		if tc.next {

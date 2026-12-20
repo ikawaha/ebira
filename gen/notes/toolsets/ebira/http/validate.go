@@ -132,6 +132,11 @@ func ValidateCreateAiNotePayloadTransport(body *CreateAiNotePayloadTransport) (e
 			err = goa.MergeErrors(err, goa.InvalidLengthError("body.title", *body.Title, utf8.RuneCountInString(*body.Title), 1, true))
 		}
 	}
+	if body.BodyFormat != nil {
+		if !(*body.BodyFormat == "markdown" || *body.BodyFormat == "html") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.body_format", *body.BodyFormat, []any{"markdown", "html"}))
+		}
+	}
 	return
 }
 

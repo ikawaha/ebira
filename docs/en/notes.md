@@ -74,7 +74,7 @@ Notes are files in the notes directory:
 ```
 
 - A notebook is a folder, and a sub notebook a folder in it.
-- A note is a YAML file with `title`, `tags`, `created_at`, `updated_at` and a Markdown `body`. ebira adds `order` when you reorder notes by hand, `marks` for a mark, `archived_at` in the archive and `created_by: ai` when an AI wrote the note. Comments and keys ebira does not know stay as they are when it saves the note.
+- A note is a YAML file with `title`, `tags`, `created_at`, `updated_at` and a Markdown `body`. ebira adds `order` when you reorder notes by hand, `marks` for a mark, `archived_at` in the archive, `created_by: ai` when an AI wrote the note, and `body_format: html` for an HTML note an AI wrote ([HTML notes](html.md)). Comments and keys ebira does not know stay as they are when it saves the note.
 - Images and files go in `<ID>.assets/` next to the note ([Images and files](images.md)).
 
 You may write or change the files with any editor, or with `git pull`: ebira notices and follows. Only the notes are in the notes directory: the search index, the state of the server and the earlier versions of the notes ([History](history.md)) stay on each machine, in `~/.cache/ebira` and `~/.local/state/ebira`. The index is made from the files, so it can be deleted, and is made again.

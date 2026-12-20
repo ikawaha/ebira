@@ -143,6 +143,9 @@ func (s *Notes) zennArticle(ctx context.Context, p *gennotes.ExportZennPayload, 
 			return nil, "", nil, gennotes.MakeBadRequest(errors.New("the note is in a private notebook: allow it with private"))
 		}
 	}
+	if n.IsHTML() {
+		return nil, "", nil, gennotes.MakeBadRequest(errors.New("an HTML note cannot be written to Zenn"))
+	}
 	old := n.Zenn
 	if old == nil {
 		old = &store.Zenn{}

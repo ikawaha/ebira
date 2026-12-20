@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS notes (
 	zenn_published INTEGER NOT NULL DEFAULT 0, -- 1 when that article is published, not a draft
 	zenn_changed INTEGER NOT NULL DEFAULT 0, -- 1 when the note changed since it was written to Zenn last
 	pinned     INTEGER NOT NULL DEFAULT 0, -- 1 for a pinned note (store.Note.Pinned), first in the lists of its notebook
+	body_format TEXT NOT NULL DEFAULT '', -- format of the body (store.Note.BodyFormat), empty for Markdown
+	text       TEXT NOT NULL DEFAULT '', -- text taken out of the body of an HTML note, which searches use; empty for others
 	file_mtime INTEGER NOT NULL, -- used by Sync to skip unchanged files
 	file_size  INTEGER NOT NULL
 );

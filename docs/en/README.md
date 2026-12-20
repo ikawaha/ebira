@@ -16,6 +16,7 @@ These pages are also the guide that ebira puts in a new notes directory, as a no
 
 - [Writing Markdown](markdown.md): the Markdown that notes take
 - [Math and diagrams](math.md): math with KaTeX, and diagrams with Mermaid
+- [HTML notes](html.md): view HTML an AI wrote as a page
 - [Images and files](images.md): paste or drop images and files into notes, and find those no note uses
 - [Handy keys of the editor](editor.md): lists, indents, emoji and undo in the editor
 

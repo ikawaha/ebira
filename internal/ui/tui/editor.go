@@ -22,6 +22,7 @@ type draft struct {
 	version  string // version the edit is based on
 	path     string // temporary file
 	source   bool   // from the source editor of the preview (see source.go)
+	keepBody bool   // the body is not sent, as for an HTML note
 	orig     []byte // file content before editing
 
 	newID       string // ID written in the front matter

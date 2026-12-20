@@ -43,7 +43,8 @@ var clipboardCommands = func() [][]string {
 // noteMarkdown returns note n as Markdown to copy: its title as a heading,
 // then its body. The paths of its images are left as they are.
 func noteMarkdown(n *gennotes.Note) string {
-	if n.Title == "" {
+	if n.Title == "" || bodyLocked(n) {
+		// The source of an HTML note as it is, as an AI client takes it.
 		return n.Body
 	}
 	return "# " + n.Title + "\n\n" + n.Body
@@ -68,6 +69,9 @@ func noteLinkMarkdown(web string, n *gennotes.Note) string {
 
 // copyNote copies note n to the clipboard as Markdown.
 func copyNote(n *gennotes.Note) tea.Cmd {
+	if isHTMLNote(n) {
+		return copyText(noteMarkdown(n), "status.copiedHTML")
+	}
 	return copyText(noteMarkdown(n), "status.copied")
 }
 

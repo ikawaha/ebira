@@ -223,8 +223,11 @@ type CreateAiNotePayloadTransport struct {
 	Title *string `json:"title"`
 	// Tags
 	Tags []string `json:"tags,omitempty"`
-	// Body in Markdown
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `json:"body,omitempty"`
+	// markdown (the default) or html. Set when the note is created; it cannot be
+	// changed later
+	BodyFormat *string `json:"body_format,omitempty"`
 }
 
 // ValidateCreateAiNotePayloadTransport checks decoded JSON before it becomes a service value.
@@ -244,6 +247,11 @@ func ValidateCreateAiNotePayloadTransport(value *CreateAiNotePayloadTransport) (
 	if value.Title != nil {
 		if utf8.RuneCountInString(*value.Title) < 1 {
 			err = goa.MergeErrors(err, goa.InvalidLengthError("body.title", *value.Title, utf8.RuneCountInString(*value.Title), 1, true))
+		}
+	}
+	if value.BodyFormat != nil {
+		if !(*value.BodyFormat == "markdown" || *value.BodyFormat == "html") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.body_format", *value.BodyFormat, []any{"markdown", "html"}))
 		}
 	}
 	return err
@@ -305,7 +313,11 @@ type CreateAiNoteResultTransport struct {
 	Archived *bool `json:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *CreateAiNoteResultZennArticleTransport `json:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `json:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `json:"body"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `json:"version"`
@@ -871,7 +883,11 @@ type GetResultTransport struct {
 	Archived *bool `json:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *GetResultZennArticleTransport `json:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `json:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `json:"body"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `json:"version"`
@@ -1141,7 +1157,11 @@ type ImportAiNoteResultNoteTransport struct {
 	Archived *bool `json:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ImportAiNoteResultZennArticleTransport `json:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `json:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `json:"body"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `json:"version"`
@@ -1546,6 +1566,10 @@ type ListResultNoteSummaryTransport struct {
 	Archived *bool `json:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *ListResultZennArticleTransport `json:"zenn,omitempty"`
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `json:"body_format,omitempty"`
 	// Excerpt around the matched terms (search only)
 	Snippet *string `json:"snippet,omitempty"`
 	// Ranges of the title matched by the query, sorted and not overlapping (search
@@ -2062,7 +2086,11 @@ type MoveAiNoteResultTransport struct {
 	Archived *bool `json:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *MoveAiNoteResultZennArticleTransport `json:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `json:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `json:"body"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `json:"version"`
@@ -2750,6 +2778,10 @@ type SearchResultNoteSummaryTransport struct {
 	Archived *bool `json:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *SearchResultZennArticleTransport `json:"zenn,omitempty"`
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `json:"body_format,omitempty"`
 	// Excerpt around the matched terms (search only)
 	Snippet *string `json:"snippet,omitempty"`
 	// Ranges of the title matched by the query, sorted and not overlapping (search
@@ -3279,7 +3311,11 @@ type UpdateAiNoteResultTransport struct {
 	Archived *bool `json:"archived,omitempty"`
 	// The article of Zenn the user wrote the note as; absent when it was not
 	Zenn *UpdateAiNoteResultZennArticleTransport `json:"zenn,omitempty"`
-	// Body in Markdown
+	// Format of the body: html for an HTML document shown as a page in a sandbox;
+	// absent for Markdown. Other values may come from newer versions: show such a
+	// body as plain text
+	BodyFormat *string `json:"body_format,omitempty"`
+	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `json:"body"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `json:"version"`
@@ -3716,9 +3752,10 @@ func DecodeCreateAiNotePayload(data []byte) (out *notes.CreateAiNotePayload, err
 	}
 	{
 		out = &notes.CreateAiNotePayload{
-			Notebook: *body.Notebook,
-			Title:    *body.Title,
-			Body:     body.Body,
+			Notebook:   *body.Notebook,
+			Title:      *body.Title,
+			Body:       body.Body,
+			BodyFormat: body.BodyFormat,
 		}
 		if body.Tags != nil {
 			out.Tags = make([]string, len(body.Tags))
@@ -3744,6 +3781,7 @@ func EncodeCreateAiNoteResult(in *notes.Note) ([]byte, error) {
 			CreatedBy:       in.CreatedBy,
 			Pinned:          in.Pinned,
 			Archived:        in.Archived,
+			BodyFormat:      in.BodyFormat,
 			Body:            &in.Body,
 			Version:         &in.Version,
 			TrashedFrom:     in.TrashedFrom,
@@ -4040,6 +4078,7 @@ func EncodeGetResult(in *notes.Note) ([]byte, error) {
 			CreatedBy:       in.CreatedBy,
 			Pinned:          in.Pinned,
 			Archived:        in.Archived,
+			BodyFormat:      in.BodyFormat,
 			Body:            &in.Body,
 			Version:         &in.Version,
 			TrashedFrom:     in.TrashedFrom,
@@ -4486,6 +4525,7 @@ func EncodeMoveAiNoteResult(in *notes.Note) ([]byte, error) {
 			CreatedBy:       in.CreatedBy,
 			Pinned:          in.Pinned,
 			Archived:        in.Archived,
+			BodyFormat:      in.BodyFormat,
 			Body:            &in.Body,
 			Version:         &in.Version,
 			TrashedFrom:     in.TrashedFrom,
@@ -4991,6 +5031,7 @@ func EncodeUpdateAiNoteResult(in *notes.Note) ([]byte, error) {
 			CreatedBy:       in.CreatedBy,
 			Pinned:          in.Pinned,
 			Archived:        in.Archived,
+			BodyFormat:      in.BodyFormat,
 			Body:            &in.Body,
 			Version:         &in.Version,
 			TrashedFrom:     in.TrashedFrom,
@@ -5140,6 +5181,7 @@ func encodeNoteSummaryToListResultNoteSummaryTransport(v *notes.NoteSummary) *Li
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Snippet:         v.Snippet,
 	}
 	res.Tags = make([]string, len(v.Tags))
@@ -5190,6 +5232,7 @@ func encodeNoteSummaryToSearchResultNoteSummaryTransport(v *notes.NoteSummary) *
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Snippet:         v.Snippet,
 	}
 	res.Tags = make([]string, len(v.Tags))
@@ -5240,6 +5283,7 @@ func encodeNoteToImportAiNoteResultNoteTransport(v *notes.Note) *ImportAiNoteRes
 		CreatedBy:       v.CreatedBy,
 		Pinned:          v.Pinned,
 		Archived:        v.Archived,
+		BodyFormat:      v.BodyFormat,
 		Body:            &v.Body,
 		Version:         &v.Version,
 		TrashedFrom:     v.TrashedFrom,

@@ -19,6 +19,7 @@ import (
 	"golang.org/x/text/unicode/norm"
 	_ "modernc.org/sqlite"
 
+	"github.com/ikawaha/ebira/internal/htmltext"
 	"github.com/ikawaha/ebira/internal/store"
 )
 
@@ -92,7 +93,12 @@ type Summary struct {
 	// last (store.Note.ZennChanged).
 	ZennChanged bool
 	Pinned      bool // see store.Note.Pinned
-	Snippet     string
+	// BodyFormat is the format of the body (store.Note.BodyFormat), empty for
+	// Markdown.
+	BodyFormat string
+	// Snippet is the text the excerpt of a search comes from: the body, or
+	// for an HTML note the text taken out of it.
+	Snippet string
 	// TitleHighlights and SnippetHighlights are the ranges of Title and
 	// Snippet matched by the query of a search.
 	TitleHighlights   []Span
@@ -212,7 +218,7 @@ func (ix *Index) Mode() Mode { return ix.mode }
 
 // schemaVersion is stored as the database's user_version. When it differs,
 // all tables are dropped and rebuilt from the YAML files by the next Sync.
-const schemaVersion = 15 // 3: notes.seq, contentless full-text tables; 4: notes.trashed_notebook; 5: notes.sort_key, title_key; 6: notes.created_by; 7: notes.import_hash; 8: notes.marks; 9: times in milliseconds; 10: notes.archived; 11: no archive in the inbox; 12: notes.zenn_slug, zenn_published; 13: notes.zenn_changed; 14: notes.pinned; 15: pinned apart from the marks
+const schemaVersion = 16 // 3: notes.seq, contentless full-text tables; 4: notes.trashed_notebook; 5: notes.sort_key, title_key; 6: notes.created_by; 7: notes.import_hash; 8: notes.marks; 9: times in milliseconds; 10: notes.archived; 11: no archive in the inbox; 12: notes.zenn_slug, zenn_published; 13: notes.zenn_changed; 14: notes.pinned; 15: pinned apart from the marks; 16: notes.body_format, text
 
 func (ix *Index) migrate(ctx context.Context) error {
 	var v int
@@ -278,7 +284,7 @@ func (ix *Index) migrateFTS(ctx context.Context, t ftsTable, cur string) error {
 		if _, err := tx.ExecContext(ctx, strings.ReplaceAll(ftsSQL, "{{table}}", t.name)); err != nil {
 			return fmt.Errorf("create %s: %w", t.name, err)
 		}
-		rows, err := tx.QueryContext(ctx, `SELECT seq, title, body FROM notes`)
+		rows, err := tx.QueryContext(ctx, `SELECT n.seq, n.title, `+searchText+` FROM notes n`)
 		if err != nil {
 			return err
 		}
@@ -340,6 +346,14 @@ func (ix *Index) Upsert(ctx context.Context, n *store.Note, f store.File) error 
 		zennSlug, zennPublished = n.Zenn.Slug, n.Zenn.Published
 	}
 	zennChanged := n.ZennChanged()
+	// The body stays as it is, HTML and all, as the history takes the body
+	// before a change from it; the search uses the text of an HTML note.
+	var text string
+	searched := n.Body
+	if n.IsHTML() {
+		text = htmltext.Extract(n.Body)
+		searched = text
+	}
 	tx, err := ix.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -354,14 +368,14 @@ func (ix *Index) Upsert(ctx context.Context, n *store.Note, f store.File) error 
 	// An update keeps the note's seq, and so its rowid in the full-text tables.
 	var seq int64
 	if err := tx.QueryRowContext(ctx, `
-INSERT INTO notes (id, notebook, trashed_notebook, title, tags, marks, body, created_at, updated_at, sort_key, title_key, created_by, archived, import_hash, zenn_slug, zenn_published, zenn_changed, pinned, file_mtime, file_size)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO notes (id, notebook, trashed_notebook, title, tags, marks, body, created_at, updated_at, sort_key, title_key, created_by, archived, import_hash, zenn_slug, zenn_published, zenn_changed, pinned, body_format, text, file_mtime, file_size)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (id) DO UPDATE SET
 	notebook = excluded.notebook, trashed_notebook = excluded.trashed_notebook, title = excluded.title, tags = excluded.tags, marks = excluded.marks, body = excluded.body,
 	created_at = excluded.created_at, updated_at = excluded.updated_at, sort_key = excluded.sort_key, title_key = excluded.title_key,
-	created_by = excluded.created_by, archived = excluded.archived, import_hash = excluded.import_hash, zenn_slug = excluded.zenn_slug, zenn_published = excluded.zenn_published, zenn_changed = excluded.zenn_changed, pinned = excluded.pinned, file_mtime = excluded.file_mtime, file_size = excluded.file_size
+	created_by = excluded.created_by, archived = excluded.archived, import_hash = excluded.import_hash, zenn_slug = excluded.zenn_slug, zenn_published = excluded.zenn_published, zenn_changed = excluded.zenn_changed, pinned = excluded.pinned, body_format = excluded.body_format, text = excluded.text, file_mtime = excluded.file_mtime, file_size = excluded.file_size
 RETURNING seq`,
-		n.ID, n.Notebook, n.TrashedNotebook, n.Title, string(tags), string(marks), n.Body, formatTime(n.CreatedAt), formatTime(n.UpdatedAt), n.SortKey(), titleKey(n.Title), n.CreatedBy, n.InArchive(), n.ImportHash, zennSlug, zennPublished, zennChanged, n.Pinned, f.ModTime.UnixNano(), f.Size,
+		n.ID, n.Notebook, n.TrashedNotebook, n.Title, string(tags), string(marks), n.Body, formatTime(n.CreatedAt), formatTime(n.UpdatedAt), n.SortKey(), titleKey(n.Title), n.CreatedBy, n.InArchive(), n.ImportHash, zennSlug, zennPublished, zennChanged, n.Pinned, n.BodyFormat, text, f.ModTime.UnixNano(), f.Size,
 	).Scan(&seq); err != nil {
 		return err
 	}
@@ -377,7 +391,7 @@ RETURNING seq`,
 		if _, err := tx.ExecContext(ctx, `DELETE FROM `+t.name+` WHERE rowid = ?`, seq); err != nil {
 			return err
 		}
-		if err := insertFTS(ctx, tx, t, seq, n.Title, n.Body); err != nil {
+		if err := insertFTS(ctx, tx, t, seq, n.Title, searched); err != nil {
 			return err
 		}
 	}
@@ -665,7 +679,12 @@ func (ix *Index) Tags(ctx context.Context, notebook string, a Archive, exclude .
 }
 
 // summaryColumns are the columns that query scans.
-const summaryColumns = `n.id, n.notebook, n.trashed_notebook, n.title, n.tags, n.marks, n.created_at, n.updated_at, n.created_by, n.archived, n.zenn_slug, n.zenn_published, n.zenn_changed, n.pinned`
+const summaryColumns = `n.id, n.notebook, n.trashed_notebook, n.title, n.tags, n.marks, n.created_at, n.updated_at, n.created_by, n.archived, n.zenn_slug, n.zenn_published, n.zenn_changed, n.pinned, n.body_format`
+
+// searchText is the text of a note (with the alias n) that searches match
+// and excerpts come from: the body, or for an HTML note the text taken out of
+// it, so that tags, styles and scripts are not found.
+const searchText = `(CASE WHEN n.body_format = 'html' THEN n.text ELSE n.body END)`
 
 // orderBy returns the ORDER BY clause of a list in the order sort (one of
 // store.Sorts; empty for store.SortOrder), with the pinned notes first if pin
@@ -1000,7 +1019,7 @@ func (ix *Index) termConds(t ftsTable, terms []string, or [][]Alt, forms map[str
 				continue
 			}
 		}
-		where = append(where, `(n.title LIKE ? ESCAPE '\' OR n.body LIKE ? ESCAPE '\')`)
+		where = append(where, `(n.title LIKE ? ESCAPE '\' OR `+searchText+` LIKE ? ESCAPE '\')`)
 		p := "%" + escapeLike(term) + "%"
 		args = append(args, p, p)
 	}
@@ -1088,7 +1107,7 @@ func (ix *Index) altCond(t ftsTable, forms map[string][]any, a Alt) (string, []a
 		}
 	}
 	p := "%" + escapeLike(a.Value) + "%"
-	return `(n.title LIKE ? ESCAPE '\' OR n.body LIKE ? ESCAPE '\')`, []any{p, p}
+	return `(n.title LIKE ? ESCAPE '\' OR ` + searchText + ` LIKE ? ESCAPE '\')`, []any{p, p}
 }
 
 // SetMarkNames sets the names of the marks, by their IDs (store.Config.Marks),
@@ -1213,7 +1232,7 @@ func (ix *Index) notTermCond(terms []string) (string, []any) {
 	var args []any
 	like := func() (string, []any) {
 		p := "%" + escapeLike(terms[0]) + "%"
-		return `n.title LIKE ? ESCAPE '\' OR n.body LIKE ? ESCAPE '\'`, []any{p, p}
+		return `n.title LIKE ? ESCAPE '\' OR ` + searchText + ` LIKE ? ESCAPE '\'`, []any{p, p}
 	}
 	for ; len(terms) > 0; terms = terms[1:] {
 		var parts []string
@@ -1250,7 +1269,7 @@ func (ix *Index) summaries(ctx context.Context, ids []string) ([]*Summary, error
 	for i, id := range ids {
 		args[i] = id
 	}
-	got, err := ix.query(ctx, `SELECT `+summaryColumns+`, n.body FROM notes n WHERE n.id IN (?`+strings.Repeat(", ?", len(ids)-1)+`)`, args...)
+	got, err := ix.query(ctx, `SELECT `+summaryColumns+`, `+searchText+` FROM notes n WHERE n.id IN (?`+strings.Repeat(", ?", len(ids)-1)+`)`, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -1299,7 +1318,7 @@ func (ix *Index) query(ctx context.Context, q string, args ...any) ([]*Summary, 
 	for rows.Next() {
 		var s Summary
 		var tags, marks, created, updated string
-		if err := rows.Scan(&s.ID, &s.Notebook, &s.TrashedNotebook, &s.Title, &tags, &marks, &created, &updated, &s.CreatedBy, &s.Archived, &s.ZennSlug, &s.ZennPublished, &s.ZennChanged, &s.Pinned, &s.Snippet); err != nil {
+		if err := rows.Scan(&s.ID, &s.Notebook, &s.TrashedNotebook, &s.Title, &tags, &marks, &created, &updated, &s.CreatedBy, &s.Archived, &s.ZennSlug, &s.ZennPublished, &s.ZennChanged, &s.Pinned, &s.BodyFormat, &s.Snippet); err != nil {
 			return nil, err
 		}
 		if s.CreatedAt, err = time.Parse(time.RFC3339, created); err != nil {

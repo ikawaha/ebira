@@ -45,7 +45,7 @@ func (m *Model) toggleSource() tea.Cmd {
 // sourceEditable reports whether the note can be edited in the source mode:
 // the notes in the trash are read only, as is the answer of the assistant.
 func (m *Model) sourceEditable(n *gennotes.Note) bool {
-	return n != nil && n.Notebook != trashNotebook && !m.answerOn
+	return n != nil && n.Notebook != trashNotebook && !m.answerOn && !bodyLocked(n)
 }
 
 // hasSource reports whether the source editor holds the note of the pane.
