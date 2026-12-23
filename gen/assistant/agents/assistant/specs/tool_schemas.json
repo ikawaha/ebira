@@ -121,6 +121,12 @@
               "description": "Body in Markdown, or an HTML document when body_format is html",
               "type": "string"
             },
+            "body_bytes": {
+              "description": "Length of the body as saved, in bytes of UTF-8. Sent even when the body is left out of the result",
+              "example": 75012,
+              "format": "int64",
+              "type": "integer"
+            },
             "body_format": {
               "description": "Format of the body: html for an HTML document shown as a page in a sandbox; absent for Markdown. Other values may come from newer versions: show such a body as plain text",
               "type": "string"
@@ -131,6 +137,12 @@
                 "$ref": "#/$defs/TextRange"
               },
               "type": "array"
+            },
+            "body_sha256": {
+              "description": "SHA-256 of the body as saved, in lower-case hex. Sent even when the body is left out of the result: compare it with the hash of what was meant to be saved (such as shasum -a 256 of a local file) instead of reading the body back",
+              "example": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
             },
             "created_at": {
               "description": "Creation time",

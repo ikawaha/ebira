@@ -16,7 +16,7 @@ A note cannot change between Markdown and HTML after it is made.
 
 - In the web UI and the desktop app, the preview shows it as a page, scripts and all, with "HTML" under the title.
 - The page follows the theme of ebira (light or dark): HTML that picks its colors with `prefers-color-scheme` changes with it.
-- A link to a note in the page (`#note/<ID>`) opens the note. A link to a page outside asks first, showing its URL, and opens in a new tab.
+- A link to a note in the page (`#note/<ID>`) opens the note. A link to a page outside asks first, showing its URL, and opens in a new tab. A link to a part of the same page (`#<id>`) scrolls to it.
 - The TUI shows the text taken out of the HTML.
 - Searches look in the text of the page, not in its tags or scripts.
 - Titles, tags, marks, pins, the archive, the trash, moves and the history work as for Markdown notes.

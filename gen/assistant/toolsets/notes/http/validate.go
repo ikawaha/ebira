@@ -83,6 +83,9 @@ func ValidateGetResultTransport(body *GetResultTransport) (err error) {
 			err = goa.MergeErrors(err, err2)
 		}
 	}
+	if body.BodySha256 != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.body_sha256", *body.BodySha256, "^[0-9a-f]{64}$"))
+	}
 	if body.TrashedFrom != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern("body.trashed_from", *body.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
 	}

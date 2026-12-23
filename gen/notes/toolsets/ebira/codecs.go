@@ -1149,6 +1149,16 @@ var createAiNoteResultFields = []tools.FieldMetadata{
 		Description: "Body in Markdown, or an HTML document when body_format is html",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_bytes")},
+		JSONType:    "integer",
+		Description: "Length of the body as saved, in bytes of UTF-8. Sent even when the body is left out of the result",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_sha256")},
+		JSONType:    "string",
+		Description: "SHA-256 of the body as saved, in lower-case hex. Sent even when the body is left out of the result: compare it with the hash of what was meant to be saved (such as shasum -a 256 of a local file) instead of reading the body back",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("version")},
 		JSONType:    "string",
 		Description: "Strong entity tag of the note file. Sent as the ETag header over HTTP",
@@ -1535,6 +1545,16 @@ var getNoteResultFields = []tools.FieldMetadata{
 		Description: "Body in Markdown, or an HTML document when body_format is html",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_bytes")},
+		JSONType:    "integer",
+		Description: "Length of the body as saved, in bytes of UTF-8. Sent even when the body is left out of the result",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_sha256")},
+		JSONType:    "string",
+		Description: "SHA-256 of the body as saved, in lower-case hex. Sent even when the body is left out of the result: compare it with the hash of what was meant to be saved (such as shasum -a 256 of a local file) instead of reading the body back",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("version")},
 		JSONType:    "string",
 		Description: "Strong entity tag of the note file. Sent as the ETag header over HTTP",
@@ -1768,6 +1788,16 @@ var importAiNoteResultFields = []tools.FieldMetadata{
 		Path:        []tools.FieldPathSegment{tools.FixedField("note"), tools.FixedField("body")},
 		JSONType:    "string",
 		Description: "Body in Markdown, or an HTML document when body_format is html",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("note"), tools.FixedField("body_bytes")},
+		JSONType:    "integer",
+		Description: "Length of the body as saved, in bytes of UTF-8. Sent even when the body is left out of the result",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("note"), tools.FixedField("body_sha256")},
+		JSONType:    "string",
+		Description: "SHA-256 of the body as saved, in lower-case hex. Sent even when the body is left out of the result: compare it with the hash of what was meant to be saved (such as shasum -a 256 of a local file) instead of reading the body back",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("note"), tools.FixedField("version")},
@@ -2392,6 +2422,16 @@ var moveAiNoteResultFields = []tools.FieldMetadata{
 		Description: "Body in Markdown, or an HTML document when body_format is html",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_bytes")},
+		JSONType:    "integer",
+		Description: "Length of the body as saved, in bytes of UTF-8. Sent even when the body is left out of the result",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_sha256")},
+		JSONType:    "string",
+		Description: "SHA-256 of the body as saved, in lower-case hex. Sent even when the body is left out of the result: compare it with the hash of what was meant to be saved (such as shasum -a 256 of a local file) instead of reading the body back",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("version")},
 		JSONType:    "string",
 		Description: "Strong entity tag of the note file. Sent as the ETag header over HTTP",
@@ -2935,7 +2975,7 @@ var updateAiNotePayloadFields = []tools.FieldMetadata{
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("brief")},
 		JSONType:    "boolean",
-		Description: "Leave the body out of the result (it comes back empty), as for a long note: the new version, the update time and the other attributes still come back",
+		Description: "Leave the body out of the result (it comes back empty), as for a long note: the new version, the update time and the other attributes still come back, and body_bytes and body_sha256 tell what was saved",
 	},
 }
 var updateAiNoteResultFields = []tools.FieldMetadata{
@@ -3061,6 +3101,16 @@ var updateAiNoteResultFields = []tools.FieldMetadata{
 		Path:        []tools.FieldPathSegment{tools.FixedField("body")},
 		JSONType:    "string",
 		Description: "Body in Markdown, or an HTML document when body_format is html",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_bytes")},
+		JSONType:    "integer",
+		Description: "Length of the body as saved, in bytes of UTF-8. Sent even when the body is left out of the result",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_sha256")},
+		JSONType:    "string",
+		Description: "SHA-256 of the body as saved, in lower-case hex. Sent even when the body is left out of the result: compare it with the hash of what was meant to be saved (such as shasum -a 256 of a local file) instead of reading the body back",
 	},
 	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("version")},
@@ -5375,6 +5425,8 @@ func MarshalCreateAiNoteResult(v *CreateAiNoteResult) ([]byte, error) {
 		Archived:        in.Archived,
 		BodyFormat:      in.BodyFormat,
 		Body:            &in.Body,
+		BodyBytes:       in.BodyBytes,
+		BodySha256:      in.BodySha256,
 		Version:         &in.Version,
 		TrashedFrom:     in.TrashedFrom,
 		ArchivedAt:      in.ArchivedAt,
@@ -5447,6 +5499,8 @@ func UnmarshalCreateAiNoteResult(data []byte) (*CreateAiNoteResult, error) {
 		Archived:        in.Archived,
 		BodyFormat:      in.BodyFormat,
 		Body:            *in.Body,
+		BodyBytes:       in.BodyBytes,
+		BodySha256:      in.BodySha256,
 		Version:         *in.Version,
 		TrashedFrom:     in.TrashedFrom,
 		ArchivedAt:      in.ArchivedAt,
@@ -5877,6 +5931,8 @@ func MarshalGetNoteResult(v *GetNoteResult) ([]byte, error) {
 		Archived:        in.Archived,
 		BodyFormat:      in.BodyFormat,
 		Body:            &in.Body,
+		BodyBytes:       in.BodyBytes,
+		BodySha256:      in.BodySha256,
 		Version:         &in.Version,
 		TrashedFrom:     in.TrashedFrom,
 		ArchivedAt:      in.ArchivedAt,
@@ -5949,6 +6005,8 @@ func UnmarshalGetNoteResult(data []byte) (*GetNoteResult, error) {
 		Archived:        in.Archived,
 		BodyFormat:      in.BodyFormat,
 		Body:            *in.Body,
+		BodyBytes:       in.BodyBytes,
+		BodySha256:      in.BodySha256,
 		Version:         *in.Version,
 		TrashedFrom:     in.TrashedFrom,
 		ArchivedAt:      in.ArchivedAt,
@@ -6611,6 +6669,8 @@ func MarshalMoveAiNoteResult(v *MoveAiNoteResult) ([]byte, error) {
 		Archived:        in.Archived,
 		BodyFormat:      in.BodyFormat,
 		Body:            &in.Body,
+		BodyBytes:       in.BodyBytes,
+		BodySha256:      in.BodySha256,
 		Version:         &in.Version,
 		TrashedFrom:     in.TrashedFrom,
 		ArchivedAt:      in.ArchivedAt,
@@ -6683,6 +6743,8 @@ func UnmarshalMoveAiNoteResult(data []byte) (*MoveAiNoteResult, error) {
 		Archived:        in.Archived,
 		BodyFormat:      in.BodyFormat,
 		Body:            *in.Body,
+		BodyBytes:       in.BodyBytes,
+		BodySha256:      in.BodySha256,
 		Version:         *in.Version,
 		TrashedFrom:     in.TrashedFrom,
 		ArchivedAt:      in.ArchivedAt,
@@ -7249,6 +7311,8 @@ func MarshalUpdateAiNoteResult(v *UpdateAiNoteResult) ([]byte, error) {
 		Archived:        in.Archived,
 		BodyFormat:      in.BodyFormat,
 		Body:            &in.Body,
+		BodyBytes:       in.BodyBytes,
+		BodySha256:      in.BodySha256,
 		Version:         &in.Version,
 		TrashedFrom:     in.TrashedFrom,
 		ArchivedAt:      in.ArchivedAt,
@@ -7321,6 +7385,8 @@ func UnmarshalUpdateAiNoteResult(data []byte) (*UpdateAiNoteResult, error) {
 		Archived:        in.Archived,
 		BodyFormat:      in.BodyFormat,
 		Body:            *in.Body,
+		BodyBytes:       in.BodyBytes,
+		BodySha256:      in.BodySha256,
 		Version:         *in.Version,
 		TrashedFrom:     in.TrashedFrom,
 		ArchivedAt:      in.ArchivedAt,
@@ -8637,6 +8703,13 @@ func validateGetNoteResultJSONValue(path string, value any, description string) 
 			); err != nil {
 				return err
 			}
+		case "body_bytes":
+			if err := validateIntJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Length of the body as saved, in bytes of UTF-8. Sent even when the body is left out of the result",
+			); err != nil {
+				return err
+			}
 		case "body_format":
 			if err := validateStringJSONValue(
 				generatedJSONChildPath(path, key, false),
@@ -8648,6 +8721,13 @@ func validateGetNoteResultJSONValue(path string, value any, description string) 
 			if err := validateListNotesResultNoteSummaryTransportSnippetHighlightsJSONValue(
 				generatedJSONChildPath(path, key, false),
 				typed[key], "Ranges of the body matched by the query of get, sorted and not overlapping",
+			); err != nil {
+				return err
+			}
+		case "body_sha256":
+			if err := validateStringJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "SHA-256 of the body as saved, in lower-case hex. Sent even when the body is left out of the result: compare it with the hash of what was meant to be saved (such as shasum -a 256 of a local file) instead of reading the body back",
 			); err != nil {
 				return err
 			}
@@ -8754,8 +8834,10 @@ func validateGetNoteResultJSONValue(path string, value any, description string) 
 				"archived",
 				"archived_at",
 				"body",
+				"body_bytes",
 				"body_format",
 				"body_highlights",
+				"body_sha256",
 				"created_at",
 				"created_by",
 				"id",
@@ -9862,7 +9944,7 @@ func validateUpdateAiNotePayloadJSONValue(path string, value any, description st
 		case "brief":
 			if err := validateBooleanJSONValue(
 				generatedJSONChildPath(path, key, false),
-				typed[key], "Leave the body out of the result (it comes back empty), as for a long note: the new version, the update time and the other attributes still come back",
+				typed[key], "Leave the body out of the result (it comes back empty), as for a long note: the new version, the update time and the other attributes still come back, and body_bytes and body_sha256 tell what was saved",
 			); err != nil {
 				return err
 			}
@@ -10684,6 +10766,8 @@ func decodeNoteTransportToNote(v *toolhttp.NoteTransport) *Note {
 		Archived:        v.Archived,
 		BodyFormat:      v.BodyFormat,
 		Body:            *v.Body,
+		BodyBytes:       v.BodyBytes,
+		BodySha256:      v.BodySha256,
 		Version:         *v.Version,
 		TrashedFrom:     v.TrashedFrom,
 		ArchivedAt:      v.ArchivedAt,
@@ -10737,6 +10821,8 @@ func encodeNoteToNoteTransport(v *Note) *toolhttp.NoteTransport {
 		Archived:        v.Archived,
 		BodyFormat:      v.BodyFormat,
 		Body:            &v.Body,
+		BodyBytes:       v.BodyBytes,
+		BodySha256:      v.BodySha256,
 		Version:         &v.Version,
 		TrashedFrom:     v.TrashedFrom,
 		ArchivedAt:      v.ArchivedAt,

@@ -310,6 +310,14 @@ type GetResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body string `form:"body" json:"body" xml:"body"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
 	// When the note was put in the archive on its own; absent when it was not,
@@ -362,6 +370,14 @@ type CreateResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body string `form:"body" json:"body" xml:"body"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
 	// When the note was put in the archive on its own; absent when it was not,
@@ -414,6 +430,14 @@ type UpdateResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body string `form:"body" json:"body" xml:"body"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
 	// When the note was put in the archive on its own; absent when it was not,
@@ -485,6 +509,14 @@ type RestoreResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body string `form:"body" json:"body" xml:"body"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
 	// When the note was put in the archive on its own; absent when it was not,
@@ -537,6 +569,14 @@ type MoveResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body string `form:"body" json:"body" xml:"body"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
 	// When the note was put in the archive on its own; absent when it was not,
@@ -655,6 +695,14 @@ type SetMarksResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body string `form:"body" json:"body" xml:"body"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version string `form:"version" json:"version" xml:"version"`
 	// Notebook the note was in before it was moved to the trash
@@ -709,6 +757,14 @@ type SetPinnedResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body string `form:"body" json:"body" xml:"body"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version string `form:"version" json:"version" xml:"version"`
 	// Notebook the note was in before it was moved to the trash
@@ -4747,6 +4803,14 @@ type NoteResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body string `form:"body" json:"body" xml:"body"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version string `form:"version" json:"version" xml:"version"`
 	// Notebook the note was in before it was moved to the trash
@@ -5015,6 +5079,8 @@ func NewGetResponseBody(res *notes.Note) *GetResponseBody {
 		Archived:        res.Archived,
 		BodyFormat:      res.BodyFormat,
 		Body:            res.Body,
+		BodyBytes:       res.BodyBytes,
+		BodySha256:      res.BodySha256,
 		TrashedFrom:     res.TrashedFrom,
 		ArchivedAt:      res.ArchivedAt,
 	}
@@ -5073,6 +5139,8 @@ func NewCreateResponseBody(res *notes.Note) *CreateResponseBody {
 		Archived:        res.Archived,
 		BodyFormat:      res.BodyFormat,
 		Body:            res.Body,
+		BodyBytes:       res.BodyBytes,
+		BodySha256:      res.BodySha256,
 		TrashedFrom:     res.TrashedFrom,
 		ArchivedAt:      res.ArchivedAt,
 	}
@@ -5131,6 +5199,8 @@ func NewUpdateResponseBody(res *notes.Note) *UpdateResponseBody {
 		Archived:        res.Archived,
 		BodyFormat:      res.BodyFormat,
 		Body:            res.Body,
+		BodyBytes:       res.BodyBytes,
+		BodySha256:      res.BodySha256,
 		TrashedFrom:     res.TrashedFrom,
 		ArchivedAt:      res.ArchivedAt,
 	}
@@ -5213,6 +5283,8 @@ func NewRestoreResponseBody(res *notes.Note) *RestoreResponseBody {
 		Archived:        res.Archived,
 		BodyFormat:      res.BodyFormat,
 		Body:            res.Body,
+		BodyBytes:       res.BodyBytes,
+		BodySha256:      res.BodySha256,
 		TrashedFrom:     res.TrashedFrom,
 		ArchivedAt:      res.ArchivedAt,
 	}
@@ -5271,6 +5343,8 @@ func NewMoveResponseBody(res *notes.Note) *MoveResponseBody {
 		Archived:        res.Archived,
 		BodyFormat:      res.BodyFormat,
 		Body:            res.Body,
+		BodyBytes:       res.BodyBytes,
+		BodySha256:      res.BodySha256,
 		TrashedFrom:     res.TrashedFrom,
 		ArchivedAt:      res.ArchivedAt,
 	}
@@ -5413,6 +5487,8 @@ func NewSetMarksResponseBody(res *notes.Note) *SetMarksResponseBody {
 		Archived:        res.Archived,
 		BodyFormat:      res.BodyFormat,
 		Body:            res.Body,
+		BodyBytes:       res.BodyBytes,
+		BodySha256:      res.BodySha256,
 		Version:         res.Version,
 		TrashedFrom:     res.TrashedFrom,
 		ArchivedAt:      res.ArchivedAt,
@@ -5472,6 +5548,8 @@ func NewSetPinnedResponseBody(res *notes.Note) *SetPinnedResponseBody {
 		Archived:        res.Archived,
 		BodyFormat:      res.BodyFormat,
 		Body:            res.Body,
+		BodyBytes:       res.BodyBytes,
+		BodySha256:      res.BodySha256,
 		Version:         res.Version,
 		TrashedFrom:     res.TrashedFrom,
 		ArchivedAt:      res.ArchivedAt,

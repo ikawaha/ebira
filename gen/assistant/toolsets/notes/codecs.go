@@ -243,6 +243,16 @@ var getResultFields = []tools.FieldMetadata{
 		Description: "Body in Markdown, or an HTML document when body_format is html",
 	},
 	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_bytes")},
+		JSONType:    "integer",
+		Description: "Length of the body as saved, in bytes of UTF-8. Sent even when the body is left out of the result",
+	},
+	{
+		Path:        []tools.FieldPathSegment{tools.FixedField("body_sha256")},
+		JSONType:    "string",
+		Description: "SHA-256 of the body as saved, in lower-case hex. Sent even when the body is left out of the result: compare it with the hash of what was meant to be saved (such as shasum -a 256 of a local file) instead of reading the body back",
+	},
+	{
 		Path:        []tools.FieldPathSegment{tools.FixedField("version")},
 		JSONType:    "string",
 		Description: "Strong entity tag of the note file. Sent as the ETag header over HTTP",
@@ -813,6 +823,8 @@ func MarshalGetResult(v *GetResult) ([]byte, error) {
 		Archived:        in.Archived,
 		BodyFormat:      in.BodyFormat,
 		Body:            &in.Body,
+		BodyBytes:       in.BodyBytes,
+		BodySha256:      in.BodySha256,
 		Version:         &in.Version,
 		TrashedFrom:     in.TrashedFrom,
 		ArchivedAt:      in.ArchivedAt,
@@ -885,6 +897,8 @@ func UnmarshalGetResult(data []byte) (*GetResult, error) {
 		Archived:        in.Archived,
 		BodyFormat:      in.BodyFormat,
 		Body:            *in.Body,
+		BodyBytes:       in.BodyBytes,
+		BodySha256:      in.BodySha256,
 		Version:         *in.Version,
 		TrashedFrom:     in.TrashedFrom,
 		ArchivedAt:      in.ArchivedAt,
@@ -1837,6 +1851,13 @@ func validateGetResultJSONValue(path string, value any, description string) erro
 			); err != nil {
 				return err
 			}
+		case "body_bytes":
+			if err := validateIntJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "Length of the body as saved, in bytes of UTF-8. Sent even when the body is left out of the result",
+			); err != nil {
+				return err
+			}
 		case "body_format":
 			if err := validateStringJSONValue(
 				generatedJSONChildPath(path, key, false),
@@ -1848,6 +1869,13 @@ func validateGetResultJSONValue(path string, value any, description string) erro
 			if err := validateSearchResultNoteSummaryTransportSnippetHighlightsJSONValue(
 				generatedJSONChildPath(path, key, false),
 				typed[key], "Ranges of the body matched by the query of get, sorted and not overlapping",
+			); err != nil {
+				return err
+			}
+		case "body_sha256":
+			if err := validateStringJSONValue(
+				generatedJSONChildPath(path, key, false),
+				typed[key], "SHA-256 of the body as saved, in lower-case hex. Sent even when the body is left out of the result: compare it with the hash of what was meant to be saved (such as shasum -a 256 of a local file) instead of reading the body back",
 			); err != nil {
 				return err
 			}
@@ -1954,8 +1982,10 @@ func validateGetResultJSONValue(path string, value any, description string) erro
 				"archived",
 				"archived_at",
 				"body",
+				"body_bytes",
 				"body_format",
 				"body_highlights",
+				"body_sha256",
 				"created_at",
 				"created_by",
 				"id",
