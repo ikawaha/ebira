@@ -308,6 +308,14 @@ type GetResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
 	// When the note was put in the archive on its own; absent when it was not,
@@ -360,6 +368,14 @@ type CreateResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
 	// When the note was put in the archive on its own; absent when it was not,
@@ -412,6 +428,14 @@ type UpdateResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
 	// When the note was put in the archive on its own; absent when it was not,
@@ -483,6 +507,14 @@ type RestoreResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
 	// When the note was put in the archive on its own; absent when it was not,
@@ -535,6 +567,14 @@ type MoveResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Notebook the note was in before it was moved to the trash
 	TrashedFrom *string `form:"trashed_from,omitempty" json:"trashed_from,omitempty" xml:"trashed_from,omitempty"`
 	// When the note was put in the archive on its own; absent when it was not,
@@ -641,6 +681,14 @@ type SetMarksResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `form:"version,omitempty" json:"version,omitempty" xml:"version,omitempty"`
 	// Notebook the note was in before it was moved to the trash
@@ -695,6 +743,14 @@ type SetPinnedResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `form:"version,omitempty" json:"version,omitempty" xml:"version,omitempty"`
 	// Notebook the note was in before it was moved to the trash
@@ -4717,6 +4773,14 @@ type NoteResponseBody struct {
 	BodyFormat *string `form:"body_format,omitempty" json:"body_format,omitempty" xml:"body_format,omitempty"`
 	// Body in Markdown, or an HTML document when body_format is html
 	Body *string `form:"body,omitempty" json:"body,omitempty" xml:"body,omitempty"`
+	// Length of the body as saved, in bytes of UTF-8. Sent even when the body is
+	// left out of the result
+	BodyBytes *int `form:"body_bytes,omitempty" json:"body_bytes,omitempty" xml:"body_bytes,omitempty"`
+	// SHA-256 of the body as saved, in lower-case hex. Sent even when the body is
+	// left out of the result: compare it with the hash of what was meant to be
+	// saved (such as shasum -a 256 of a local file) instead of reading the body
+	// back
+	BodySha256 *string `form:"body_sha256,omitempty" json:"body_sha256,omitempty" xml:"body_sha256,omitempty"`
 	// Strong entity tag of the note file. Sent as the ETag header over HTTP
 	Version *string `form:"version,omitempty" json:"version,omitempty" xml:"version,omitempty"`
 	// Notebook the note was in before it was moved to the trash
@@ -5312,6 +5376,8 @@ func NewGetNoteOK(body *GetResponseBody, version string) *notes.Note {
 		Archived:        body.Archived,
 		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
+		BodyBytes:       body.BodyBytes,
+		BodySha256:      body.BodySha256,
 		TrashedFrom:     body.TrashedFrom,
 		ArchivedAt:      body.ArchivedAt,
 	}
@@ -5425,6 +5491,8 @@ func NewCreateNoteCreated(body *CreateResponseBody, version string) *notes.Note 
 		Archived:        body.Archived,
 		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
+		BodyBytes:       body.BodyBytes,
+		BodySha256:      body.BodySha256,
 		TrashedFrom:     body.TrashedFrom,
 		ArchivedAt:      body.ArchivedAt,
 	}
@@ -5540,6 +5608,8 @@ func NewUpdateNoteOK(body *UpdateResponseBody, version string) *notes.Note {
 		Archived:        body.Archived,
 		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
+		BodyBytes:       body.BodyBytes,
+		BodySha256:      body.BodySha256,
 		TrashedFrom:     body.TrashedFrom,
 		ArchivedAt:      body.ArchivedAt,
 	}
@@ -5913,6 +5983,8 @@ func NewRestoreNoteOK(body *RestoreResponseBody, version string) *notes.Note {
 		Archived:        body.Archived,
 		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
+		BodyBytes:       body.BodyBytes,
+		BodySha256:      body.BodySha256,
 		TrashedFrom:     body.TrashedFrom,
 		ArchivedAt:      body.ArchivedAt,
 	}
@@ -6043,6 +6115,8 @@ func NewMoveNoteOK(body *MoveResponseBody, version string) *notes.Note {
 		Archived:        body.Archived,
 		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
+		BodyBytes:       body.BodyBytes,
+		BodySha256:      body.BodySha256,
 		TrashedFrom:     body.TrashedFrom,
 		ArchivedAt:      body.ArchivedAt,
 	}
@@ -6545,6 +6619,8 @@ func NewSetMarksNoteOK(body *SetMarksResponseBody) *notes.Note {
 		Archived:        body.Archived,
 		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
+		BodyBytes:       body.BodyBytes,
+		BodySha256:      body.BodySha256,
 		Version:         *body.Version,
 		TrashedFrom:     body.TrashedFrom,
 		ArchivedAt:      body.ArchivedAt,
@@ -6661,6 +6737,8 @@ func NewSetPinnedNoteOK(body *SetPinnedResponseBody) *notes.Note {
 		Archived:        body.Archived,
 		BodyFormat:      body.BodyFormat,
 		Body:            *body.Body,
+		BodyBytes:       body.BodyBytes,
+		BodySha256:      body.BodySha256,
 		Version:         *body.Version,
 		TrashedFrom:     body.TrashedFrom,
 		ArchivedAt:      body.ArchivedAt,
@@ -9002,6 +9080,9 @@ func ValidateGetResponseBody(body *GetResponseBody) (err error) {
 			err = goa.MergeErrors(err, err2)
 		}
 	}
+	if body.BodySha256 != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.body_sha256", *body.BodySha256, "^[0-9a-f]{64}$"))
+	}
 	if body.TrashedFrom != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern("body.trashed_from", *body.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
 	}
@@ -9081,6 +9162,9 @@ func ValidateCreateResponseBody(body *CreateResponseBody) (err error) {
 			err = goa.MergeErrors(err, err2)
 		}
 	}
+	if body.BodySha256 != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.body_sha256", *body.BodySha256, "^[0-9a-f]{64}$"))
+	}
 	if body.TrashedFrom != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern("body.trashed_from", *body.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
 	}
@@ -9159,6 +9243,9 @@ func ValidateUpdateResponseBody(body *UpdateResponseBody) (err error) {
 		if err2 := validateZennArticleResponseBody(body.Zenn, "body.zenn"); err2 != nil {
 			err = goa.MergeErrors(err, err2)
 		}
+	}
+	if body.BodySha256 != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.body_sha256", *body.BodySha256, "^[0-9a-f]{64}$"))
 	}
 	if body.TrashedFrom != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern("body.trashed_from", *body.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
@@ -9266,6 +9353,9 @@ func ValidateRestoreResponseBody(body *RestoreResponseBody) (err error) {
 			err = goa.MergeErrors(err, err2)
 		}
 	}
+	if body.BodySha256 != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.body_sha256", *body.BodySha256, "^[0-9a-f]{64}$"))
+	}
 	if body.TrashedFrom != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern("body.trashed_from", *body.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
 	}
@@ -9344,6 +9434,9 @@ func ValidateMoveResponseBody(body *MoveResponseBody) (err error) {
 		if err2 := validateZennArticleResponseBody(body.Zenn, "body.zenn"); err2 != nil {
 			err = goa.MergeErrors(err, err2)
 		}
+	}
+	if body.BodySha256 != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.body_sha256", *body.BodySha256, "^[0-9a-f]{64}$"))
 	}
 	if body.TrashedFrom != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern("body.trashed_from", *body.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
@@ -9515,6 +9608,9 @@ func ValidateSetMarksResponseBody(body *SetMarksResponseBody) (err error) {
 			err = goa.MergeErrors(err, err2)
 		}
 	}
+	if body.BodySha256 != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.body_sha256", *body.BodySha256, "^[0-9a-f]{64}$"))
+	}
 	if body.TrashedFrom != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern("body.trashed_from", *body.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
 	}
@@ -9597,6 +9693,9 @@ func ValidateSetPinnedResponseBody(body *SetPinnedResponseBody) (err error) {
 		if err2 := validateZennArticleResponseBody(body.Zenn, "body.zenn"); err2 != nil {
 			err = goa.MergeErrors(err, err2)
 		}
+	}
+	if body.BodySha256 != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.body_sha256", *body.BodySha256, "^[0-9a-f]{64}$"))
 	}
 	if body.TrashedFrom != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern("body.trashed_from", *body.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
@@ -15166,6 +15265,9 @@ func ValidateNoteResponseBody(body *NoteResponseBody) (err error) {
 			err = goa.MergeErrors(err, err2)
 		}
 	}
+	if body.BodySha256 != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern("body.body_sha256", *body.BodySha256, "^[0-9a-f]{64}$"))
+	}
 	if body.TrashedFrom != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern("body.trashed_from", *body.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))
 	}
@@ -15248,6 +15350,9 @@ func validateNoteResponseBody(body *NoteResponseBody, path string) (err error) {
 		if err2 := validateZennArticleResponseBody(body.Zenn, path+".zenn"); err2 != nil {
 			err = goa.MergeErrors(err, err2)
 		}
+	}
+	if body.BodySha256 != nil {
+		err = goa.MergeErrors(err, goa.ValidatePattern(path+".body_sha256", *body.BodySha256, "^[0-9a-f]{64}$"))
 	}
 	if body.TrashedFrom != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern(path+".trashed_from", *body.TrashedFrom, "^[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_-]{0,63})?$"))

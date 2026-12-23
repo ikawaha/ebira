@@ -20,7 +20,7 @@ func ToolSchema(name tools.Ident) (*genregistry.ToolSchema, bool) {
 	case "notes.get":
 		return declarations.schema1(), true
 	case "notes.search":
-		return declarations.schema45(), true
+		return declarations.schema47(), true
 	default:
 		return nil, false
 	}

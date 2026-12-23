@@ -33,6 +33,8 @@ func InitGetToolResult(in *notes.Note) *GetResult {
 		Archived:        in.Archived,
 		BodyFormat:      in.BodyFormat,
 		Body:            in.Body,
+		BodyBytes:       in.BodyBytes,
+		BodySha256:      in.BodySha256,
 		Version:         in.Version,
 		TrashedFrom:     in.TrashedFrom,
 		ArchivedAt:      in.ArchivedAt,
