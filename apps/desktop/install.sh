@@ -58,8 +58,9 @@ fail() {
 command -v go >/dev/null || fail "go is not found; install Go 1.27 or later from https://go.dev/dl/"
 xcode-select -p >/dev/null 2>&1 || fail "the Xcode Command Line Tools are not installed; run: xcode-select --install"
 
-# The checkout to build: the one of this script, or a clone.
-here=$(cd "$(dirname "$0")" 2>/dev/null && pwd) || here=
+# The checkout to build: the one of this script, or a clone. CDPATH is
+# cleared so that cd does not print the directory into here.
+here=$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd) || here=
 if [ -z "$ref" ] && [ -n "$here" ] && [ -f "$here/build.sh" ] && grep -q "<string>$id</string>" "$here/Info.plist" 2>/dev/null; then
 	src=$here
 else
