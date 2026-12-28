@@ -1260,12 +1260,14 @@ type NoteEdit struct {
 // NoteEvent is the result type of the notes service events method.
 type NoteEvent struct {
 	// Kind of change. ready is sent once when the stream starts; clients should
-	// reload the note list on it. notebooks means the notebook list, names or
-	// order changed, or the separators of a notebook. private_lost means that a
-	// notebook was private and is no longer, as files changed outside the API,
-	// such as by a sync, so that AI clients may now see it
+	// reload the note list on it. ping is sent every 30 seconds while nothing else
+	// is, to tell that the stream is alive; clients that hear nothing for longer
+	// should connect again, and ignore it otherwise. notebooks means the notebook
+	// list, names or order changed, or the separators of a notebook. private_lost
+	// means that a notebook was private and is no longer, as files changed outside
+	// the API, such as by a sync, so that AI clients may now see it
 	Type string
-	// Note ID (absent for ready, notebooks and private_lost)
+	// Note ID (absent for ready, ping, notebooks and private_lost)
 	ID *string
 	// Notebook ID, for private_lost
 	Notebook *string
@@ -2642,12 +2644,14 @@ func validatejsonNoteEditTransport(value *jsonNoteEditTransport) (err error) {
 // jsonNoteEventTransport stores JSON fields until they have been validated.
 type jsonNoteEventTransport struct {
 	// Kind of change. ready is sent once when the stream starts; clients should
-	// reload the note list on it. notebooks means the notebook list, names or
-	// order changed, or the separators of a notebook. private_lost means that a
-	// notebook was private and is no longer, as files changed outside the API,
-	// such as by a sync, so that AI clients may now see it
+	// reload the note list on it. ping is sent every 30 seconds while nothing else
+	// is, to tell that the stream is alive; clients that hear nothing for longer
+	// should connect again, and ignore it otherwise. notebooks means the notebook
+	// list, names or order changed, or the separators of a notebook. private_lost
+	// means that a notebook was private and is no longer, as files changed outside
+	// the API, such as by a sync, so that AI clients may now see it
 	Type *string `json:"type"`
-	// Note ID (absent for ready, notebooks and private_lost)
+	// Note ID (absent for ready, ping, notebooks and private_lost)
 	ID *string `json:"id,omitempty"`
 	// Notebook ID, for private_lost
 	Notebook *string `json:"notebook,omitempty"`
@@ -2662,8 +2666,8 @@ func validatejsonNoteEventTransport(value *jsonNoteEventTransport) (err error) {
 		err = goa.MergeErrors(err, goa.MissingFieldError("type", "body"))
 	}
 	if value.Type != nil {
-		if !(*value.Type == "ready" || *value.Type == "created" || *value.Type == "updated" || *value.Type == "deleted" || *value.Type == "notebooks" || *value.Type == "private_lost") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.type", *value.Type, []any{"ready", "created", "updated", "deleted", "notebooks", "private_lost"}))
+		if !(*value.Type == "ready" || *value.Type == "ping" || *value.Type == "created" || *value.Type == "updated" || *value.Type == "deleted" || *value.Type == "notebooks" || *value.Type == "private_lost") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.type", *value.Type, []any{"ready", "ping", "created", "updated", "deleted", "notebooks", "private_lost"}))
 		}
 	}
 	if value.ID != nil {
@@ -4201,8 +4205,8 @@ func validateNoteEditOriginal(value *NoteEdit) (err error) {
 
 // validateNoteEventOriginal checks the original typed value before JSON conversion.
 func validateNoteEventOriginal(value *NoteEvent) (err error) {
-	if !(value.Type == "ready" || value.Type == "created" || value.Type == "updated" || value.Type == "deleted" || value.Type == "notebooks" || value.Type == "private_lost") {
-		err = goa.MergeErrors(err, goa.InvalidEnumValueError("value.type", value.Type, []any{"ready", "created", "updated", "deleted", "notebooks", "private_lost"}))
+	if !(value.Type == "ready" || value.Type == "ping" || value.Type == "created" || value.Type == "updated" || value.Type == "deleted" || value.Type == "notebooks" || value.Type == "private_lost") {
+		err = goa.MergeErrors(err, goa.InvalidEnumValueError("value.type", value.Type, []any{"ready", "ping", "created", "updated", "deleted", "notebooks", "private_lost"}))
 	}
 	if value.ID != nil {
 		err = goa.MergeErrors(err, goa.ValidatePattern("value.id", *value.ID, "^[a-z0-9][a-z0-9_-]{0,63}$"))
@@ -11013,7 +11017,7 @@ func validateNoteEventJSONValue(path string, value any, description string) erro
 		case "id":
 			if err := validateAIImportFileJSONValue3(
 				generatedJSONChildPath(path, key, false),
-				typed[key], "Note ID (absent for ready, notebooks and private_lost)",
+				typed[key], "Note ID (absent for ready, ping, notebooks and private_lost)",
 			); err != nil {
 				return err
 			}
@@ -11027,7 +11031,7 @@ func validateNoteEventJSONValue(path string, value any, description string) erro
 		case "type":
 			if err := validateAIImportFileJSONValue3(
 				generatedJSONChildPath(path, key, false),
-				typed[key], "Kind of change. ready is sent once when the stream starts; clients should reload the note list on it. notebooks means the notebook list, names or order changed, or the separators of a notebook. private_lost means that a notebook was private and is no longer, as files changed outside the API, such as by a sync, so that AI clients may now see it",
+				typed[key], "Kind of change. ready is sent once when the stream starts; clients should reload the note list on it. ping is sent every 30 seconds while nothing else is, to tell that the stream is alive; clients that hear nothing for longer should connect again, and ignore it otherwise. notebooks means the notebook list, names or order changed, or the separators of a notebook. private_lost means that a notebook was private and is no longer, as files changed outside the API, such as by a sync, so that AI clients may now see it",
 			); err != nil {
 				return err
 			}

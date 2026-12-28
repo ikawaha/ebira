@@ -1085,12 +1085,14 @@ type CheckFilesResponseBody struct {
 // response body.
 type EventsResponseBody struct {
 	// Kind of change. ready is sent once when the stream starts; clients should
-	// reload the note list on it. notebooks means the notebook list, names or
-	// order changed, or the separators of a notebook. private_lost means that a
-	// notebook was private and is no longer, as files changed outside the API,
-	// such as by a sync, so that AI clients may now see it
+	// reload the note list on it. ping is sent every 30 seconds while nothing else
+	// is, to tell that the stream is alive; clients that hear nothing for longer
+	// should connect again, and ignore it otherwise. notebooks means the notebook
+	// list, names or order changed, or the separators of a notebook. private_lost
+	// means that a notebook was private and is no longer, as files changed outside
+	// the API, such as by a sync, so that AI clients may now see it
 	Type string `form:"type" json:"type" xml:"type"`
-	// Note ID (absent for ready, notebooks and private_lost)
+	// Note ID (absent for ready, ping, notebooks and private_lost)
 	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
 	// Notebook ID, for private_lost
 	Notebook *string `form:"notebook,omitempty" json:"notebook,omitempty" xml:"notebook,omitempty"`

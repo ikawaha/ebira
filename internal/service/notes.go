@@ -56,6 +56,7 @@ var _ gennotes.Service = (*Notes)(nil)
 // Event types of NoteEvent.
 const (
 	eventReady     = "ready"
+	eventPing      = "ping" // sent on a quiet stream, to tell clients it is alive
 	eventCreated   = "created"
 	eventUpdated   = "updated"
 	eventDeleted   = "deleted"

@@ -86,8 +86,11 @@ type connMsg struct {
 func WatchEvents(ctx context.Context, api *gennotes.Client, send func(tea.Msg)) {
 	backoff := time.Second
 	for ctx.Err() == nil {
-		err := readEvents(ctx, api, func(ev *gennotes.NoteEvent) {
-			if ev.Type == "ready" {
+		err := readEvents(ctx, api, staleAfter, func(ev *gennotes.NoteEvent) {
+			switch ev.Type {
+			case "ping":
+				return // the stream is alive; nothing changed
+			case "ready":
 				backoff = time.Second
 				send(connMsg{live: true})
 			}
@@ -106,7 +109,22 @@ func WatchEvents(ctx context.Context, api *gennotes.Client, send func(tea.Msg)) 
 	}
 }
 
-func readEvents(ctx context.Context, api *gennotes.Client, fn func(*gennotes.NoteEvent)) error {
+// staleAfter is how long the event stream may stay quiet before it is taken
+// for dead and opened again. The server sends a ping every 30 seconds on a
+// quiet stream, so this leaves room for two to be late.
+const staleAfter = 75 * time.Second
+
+// errStale tells that the event stream was quiet for longer than staleAfter.
+var errStale = errors.New("no event from the server for a while")
+
+func readEvents(ctx context.Context, api *gennotes.Client, stale time.Duration, fn func(*gennotes.NoteEvent)) error {
+	ctx, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
+	// A stream that dies without closing would wait forever; a timer that
+	// each event resets cancels it instead. A server too old to send pings
+	// gets its stream opened again now and then, which costs a reload.
+	timer := time.AfterFunc(stale, func() { cancel(errStale) })
+	defer timer.Stop()
 	stream, err := api.Events(ctx, &gennotes.EventsPayload{})
 	if err != nil {
 		return err
@@ -117,8 +135,12 @@ func readEvents(ctx context.Context, api *gennotes.Client, fn func(*gennotes.Not
 	for {
 		ev, err := stream.RecvWithContext(ctx)
 		if err != nil {
+			if cause := context.Cause(ctx); errors.Is(cause, errStale) {
+				return cause
+			}
 			return err
 		}
+		timer.Reset(stale)
 		fn(ev)
 	}
 }

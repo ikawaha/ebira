@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"sync"
+	"time"
 
 	gennotes "github.com/ikawaha/ebira/gen/notes"
 )
@@ -107,9 +108,18 @@ func (b *broker) close() {
 	}
 }
 
+// pingEvery is how often a quiet event stream gets a ping event. Clients that
+// hear nothing for longer take the stream for dead and connect again: a
+// stream can die without closing, such as when a web view stops the network
+// of a hidden window, and then no change would come until a reload. The ping
+// also lets the server find a client that is gone, as its writes fail.
+var pingEvery = 30 * time.Second
+
 func (s *Notes) Events(ctx context.Context, _ *gennotes.EventsPayload, stream gennotes.EventsServerStream) error {
 	ch, cancel := s.events.subscribe()
 	defer cancel()
+	ping := time.NewTicker(pingEvery)
+	defer ping.Stop()
 	// The response headers are written with the first event, so send one
 	// right away to let the client know the stream is open.
 	if err := stream.SendWithContext(ctx, &gennotes.NoteEvent{Type: eventReady}); err != nil {
@@ -119,6 +129,10 @@ func (s *Notes) Events(ctx context.Context, _ *gennotes.EventsPayload, stream ge
 		select {
 		case <-ctx.Done():
 			return nil
+		case <-ping.C:
+			if err := stream.SendWithContext(ctx, &gennotes.NoteEvent{Type: eventPing}); err != nil {
+				return err
+			}
 		case ev, ok := <-ch:
 			if !ok {
 				return nil
@@ -126,6 +140,7 @@ func (s *Notes) Events(ctx context.Context, _ *gennotes.EventsPayload, stream ge
 			if err := stream.SendWithContext(ctx, ev); err != nil {
 				return err
 			}
+			ping.Reset(pingEvery) // a stream with events needs no ping
 		}
 	}
 }

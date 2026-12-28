@@ -145,6 +145,56 @@ func TestEvents(t *testing.T) {
 	}
 }
 
+// TestEventsPing checks that a quiet stream gets pings, and that events put
+// the next ping off.
+func TestEventsPing(t *testing.T) {
+	defer func(d time.Duration) { pingEvery = d }(pingEvery)
+	pingEvery = 50 * time.Millisecond
+	ctx, cancel := context.WithCancel(AsPerson(context.Background()))
+	defer cancel()
+	svc, _ := newTestService(t)
+
+	stream := &fakeStream{ch: make(chan *gennotes.NoteEvent, 16)}
+	go svc.Events(ctx, nil, stream)
+	next := func() string {
+		t.Helper()
+		select {
+		case ev := <-stream.ch:
+			return ev.Type
+		case <-time.After(2 * time.Second):
+			t.Fatal("no event")
+			return ""
+		}
+	}
+	if got := next(); got != "ready" {
+		t.Fatalf("first event = %q, want ready", got)
+	}
+	for range 2 {
+		if got := next(); got != "ping" {
+			t.Fatalf("event on a quiet stream = %q, want ping", got)
+		}
+	}
+	if _, err := svc.Create(ctx, &gennotes.CreatePayload{ID: ptr("a"), Title: "A"}); err != nil {
+		t.Fatal(err)
+	}
+	for {
+		got := next()
+		if got == "created" {
+			break
+		}
+		if got != "ping" {
+			t.Fatalf("event = %q, want created", got)
+		}
+	}
+	start := time.Now()
+	if got := next(); got != "ping" {
+		t.Fatalf("event after created = %q, want ping", got)
+	}
+	if d := time.Since(start); d < 30*time.Millisecond {
+		t.Errorf("ping came %v after an event, want it put off by about %v", d, pingEvery)
+	}
+}
+
 func TestTrash(t *testing.T) {
 	ctx := AsPerson(context.Background()) // people see the trash
 	svc, _ := newTestService(t)
