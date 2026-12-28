@@ -7464,8 +7464,20 @@ function scheduleReload(event) {
   }, 200);
 }
 
+// A stream can die without closing, such as when a web view stops the
+// network of a hidden window, and then no change comes until a reload. The
+// server sends a ping every 30 seconds on a quiet stream (see pingEvery), so a
+// stream quiet for longer than STALE_AFTER is opened again, which reloads the
+// lists on its ready event. So is one the browser gave up on.
+const STALE_AFTER = 75000;
+let events = null; // the EventSource
+let heard = 0; // when the last event came, by Date.now()
+
 function connect() {
+  events?.close();
   const es = new EventSource("/events");
+  events = es;
+  heard = Date.now();
   const status = $("status");
   // The state is told by the color of the dot and by words, as in the TUI.
   const show = (cls, text, title) => {
@@ -7473,23 +7485,43 @@ function connect() {
     status.querySelector(".status-text").textContent = t(text);
     status.title = t(title);
   };
-  es.addEventListener("open", () => show("ok", "statusLive", "eventsConnected"));
-  es.addEventListener("error", () => show("ng", "statusOffline", "eventsReconnecting"));
-  es.addEventListener("ready", () => scheduleReload());
-  es.addEventListener("notebooks", () => scheduleReload({ type: "notebooks", id: null }));
-  es.addEventListener("private_lost", (e) => {
+  const on = (type, fn) => es.addEventListener(type, (e) => {
+    if (es !== events) return; // a stream given up
+    heard = Date.now();
+    fn(e);
+  });
+  on("open", () => show("ok", "statusLive", "eventsConnected"));
+  es.addEventListener("error", () => {
+    if (es === events) show("ng", "statusOffline", "eventsReconnecting");
+  });
+  on("ping", () => {});
+  on("ready", () => scheduleReload());
+  on("notebooks", () => scheduleReload({ type: "notebooks", id: null }));
+  on("private_lost", (e) => {
     let nb = null;
     try { nb = JSON.parse(e.data).notebook ?? null; } catch (_) { /* no notebook */ }
     if (nb) notePrivateLost(nb);
   });
   for (const type of ["created", "updated", "deleted"]) {
-    es.addEventListener(type, (e) => {
+    on(type, (e) => {
       let id = null;
       try { id = JSON.parse(e.data).id ?? null; } catch (_) { /* no ID */ }
       scheduleReload({ type, id });
     });
   }
 }
+
+// checkEvents opens the event stream again if it was quiet for too long.
+function checkEvents() {
+  if (events && Date.now() - heard > STALE_AFTER) connect();
+}
+setInterval(checkEvents, 15000);
+// Timers of a hidden page are slowed down, so the stream is checked as soon
+// as the page is shown again.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") checkEvents();
+});
+window.addEventListener("focus", checkEvents);
 
 // Passkeys: with auth: passkey, the REST API treats only requests signed in
 // with a passkey as from people, and the others as from AI, which cannot see
