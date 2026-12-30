@@ -646,6 +646,12 @@ a.zenn-article:hover { color: var(--accent); }
 .editor-body .cm-scroller { font: calc(var(--fs-sm) * var(--body-scale, 1))/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .editor-body .cm-content { padding: 12px; caret-color: var(--fg); tab-size: 4; }
 .editor-body .cm-line { padding: 0; }
+/* Long lines wrapped, when chosen (data-wrap, wrapLines in app.js): but for
+   those of code blocks, tables and math, which scroll sideways; the rest of
+   an item of a list or a quote hangs under its text. */
+:root[data-wrap] .editor-body .cm-content.cm-wrappable { white-space: break-spaces; word-break: break-word; overflow-wrap: anywhere; flex-shrink: 1; min-width: 0; }
+:root[data-wrap] .editor-body .cm-wrappable .cm-line.cm-nowrap { white-space: pre; word-break: normal; overflow-wrap: normal; }
+:root[data-wrap] .editor-body .cm-wrappable .cm-line.cm-hang { padding-left: var(--hang); text-indent: calc(-1 * var(--hang)); }
 .editor-body .cm-placeholder { color: var(--fg-muted); }
 .tok-heading { font-weight: 600; color: var(--accent); }
 .tok-strong { font-weight: 600; }

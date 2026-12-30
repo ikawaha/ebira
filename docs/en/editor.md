@@ -11,6 +11,13 @@ tags: [guide, writing]
 | ⌘Z / ⌘⇧Z | Undo / redo |
 | Ctrl+K / Ctrl+Y (macOS) | Cut the rest of the line / paste it |
 
+## Wrapping long lines
+
+Long lines are not wrapped by default: the editor scrolls sideways. Check "Wrap long lines" in Display of the settings to wrap them at the width of the editor (in the desktop app, "Wrap Long Lines in the Editor" in the View menu switches it too). It is kept in this browser.
+
+- Code blocks, tables and blocks of math in `$$` keep their lines, which would be hard to read wrapped, and scroll sideways. Scrolling sideways moves the other lines too.
+- The rest of a wrapped item of a list or a quote lines up with its text, after the bullet.
+
 ## Emoji
 
 Type `:` and two or more letters in the body, such as `:smi`, for emoji. Enter or Tab puts in the emoji itself.

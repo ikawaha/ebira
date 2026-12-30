@@ -33,6 +33,8 @@ type pageState struct {
 	// Filter tells that the search box filters the list, kept in its order,
 	// instead of searching.
 	Filter bool `json:"filter"`
+	// Wrap tells that the editor wraps long lines.
+	Wrap bool `json:"wrap"`
 }
 
 // editMenu fills the edit menu of Windows with the items of the roles of Wails,
@@ -75,7 +77,10 @@ type noteMenu struct {
 	// filter switches the search box between searching and filtering,
 	// checked while it filters.
 	filter *application.MenuItem
-	text   func(string) string
+	// wrap wraps the long lines of the editor or not, checked while it
+	// wraps them.
+	wrap *application.MenuItem
+	text func(string) string
 }
 
 type stateItem struct {
@@ -121,6 +126,9 @@ func (n *noteMenu) update(p pageState) {
 	if n.filter != nil {
 		n.filter.SetChecked(p.Filter)
 	}
+	if n.wrap != nil {
+		n.wrap.SetChecked(p.Wrap)
+	}
 }
 
 // archiveLabel is the label of an item that puts in the archive, or takes out
@@ -156,6 +164,9 @@ func (n *noteMenu) reset() {
 	}
 	if n.filter != nil {
 		n.filter.SetChecked(false)
+	}
+	if n.wrap != nil {
+		n.wrap.SetChecked(false)
 	}
 }
 
@@ -363,6 +374,8 @@ func (s *shell) appMenu() *application.Menu {
 	// The page tells whether it filters, which checks the item.
 	n.filter = view.AddCheckbox("Filter the List", false).OnClick(on(func() { s.call("filter") }))
 	n.add(n.filter, always)
+	n.wrap = view.AddCheckbox("Wrap Long Lines in the Editor", false).OnClick(on(func() { s.call("wrap") }))
+	n.add(n.wrap, always)
 	view.AddSeparator()
 	// The size of the text of notes, as the minus and plus of the settings
 	// menu, rather than a zoom of the whole page.

@@ -62,6 +62,7 @@
   "Delete Permanently…": "完全に削除…",
   "Restore": "元に戻す",
   "Filter the List": "一覧を絞り込む",
+  "Wrap Long Lines in the Editor": "編集欄で長い行を折り返す",
   "Preview Style…": "プレビューのスタイル…",
   "App: %s": "アプリ: %s",
   "Server: %s, API %d": "サーバー: %s、API %d",
