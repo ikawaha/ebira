@@ -3708,7 +3708,12 @@ async function openSettings(focus) {
   // The size of the text of notes is tried at once and kept in this browser
   // when saved; closed otherwise, the page goes back to the size kept.
   let size = bodySize();
-  const dirty = () => changed() || size !== bodySize() || styleChanged();
+  // So is the wrapping of the lines of the editor.
+  const wrap = el("input");
+  wrap.type = "checkbox";
+  wrap.checked = wrapLines();
+  wrap.addEventListener("change", () => showWrapLines(wrap.checked));
+  const dirty = () => changed() || size !== bodySize() || wrap.checked !== wrapLines() || styleChanged();
   // The settings the server reads when it starts: all but those that apply
   // once saved, the language, the theme and those of Zenn.
   const startup = () => {
@@ -3774,6 +3779,7 @@ async function openSettings(focus) {
     }
     if (await save() && await saveStyle()) {
       setBodySize(size);
+      setWrapLines(wrap.checked);
       d.close();
       if (pending) await markRestartPending();
       showToast(t(!pending ? "settingsSavedNow" : cur.restart ? "settingsSaved" : "settingsSavedNoRestart") + styleNote);
@@ -3837,6 +3843,7 @@ async function openSettings(focus) {
       machineRow("lang", t("settingsLang")),
       machineRow("theme", t("settingsTheme")),
       row(t("bodySize"), [el("div", "body-size", sizeDown, sizeReset, sizeUp)], t("settingsBodySizeHint")),
+      row(t("wrapLines"), [el("label", "", wrap, " ", t("wrapLinesLabel"))], t("wrapLinesHint")),
       styleRow,
       row(t("markNames"), [button(t("markNamesMenu"), () => openMarkNames(markNamesSaved))], t("settingsSharedHint"))),
     tab("search",
@@ -3916,6 +3923,7 @@ async function openSettings(focus) {
   };
   d.onclose = () => {
     showBodySize(bodySize());
+    showWrapLines(wrapLines());
     if (style.cur) tryPreviewStyle(null); // the file, as saved or as it was
   };
   d.showModal();
@@ -4673,9 +4681,10 @@ function bodyExtensions(note) {
     }),
     CM.syntaxHighlighting(CM.classHighlighter),
     CM.syntaxHighlighting(markup),
-    // Long lines are not wrapped: the editor scrolls sideways instead.
+    // Long lines are wrapped only when chosen in the settings (wrapLines).
+    wrapExtension(),
     CM.placeholder(t("bodyPlaceholder")),
-    CM.EditorView.contentAttributes.of({ spellcheck: "false", "aria-label": t("bodyPlaceholder") }),
+    CM.EditorView.contentAttributes.of({ spellcheck: "false", "aria-label": t("bodyPlaceholder"), class: "cm-wrappable" }),
     CM.EditorView.domEventHandlers({
       paste(e) {
         if (!hasFiles(e.clipboardData) || !addFiles(e.clipboardData.files)) return false;
@@ -4698,6 +4707,101 @@ function bodyExtensions(note) {
       },
     }),
   ];
+}
+
+// Wrapping the lines of the editor: chosen in the settings and kept in this
+// browser, it sets data-wrap on the html element (see theme.js), and the
+// style wraps the lines of a Markdown body then, but for those of code
+// blocks, tables and blocks of math, which scroll sideways as before.
+// CodeMirror reads the white space of its content when it measures, so no
+// extension of it changes: the lines kept as they are and the hanging indent
+// of items of lists and quotes are marked all the time, and take effect only
+// under data-wrap.
+
+// NOWRAP_NODES are the nodes of the Markdown tree whose lines are not wrapped.
+const NOWRAP_NODES = new Set(["FencedCode", "CodeBlock", "Table"]);
+
+// HANG matches what starts an item of a list or a quote, under which the
+// rest of a wrapped line hangs: quote marks, then a bullet or a number, and a
+// task box.
+const HANG = /^(?:[ \t]*>[ \t]?)*(?:[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)?/;
+
+// columns counts the columns of text of one line, with tabs to stops of 4 as
+// the style sets.
+function columns(text) {
+  let n = 0;
+  for (const c of text) n = c === "\t" ? n + 4 - (n % 4) : n + 1;
+  return n;
+}
+
+// wrapDecorations marks the lines of the body in state: those not wrapped,
+// and those of an item, with the width to hang the rest of them by.
+function wrapDecorations(state) {
+  const { doc } = state;
+  const nowrap = new Set();
+  CM.syntaxTree(state).iterate({
+    enter(n) {
+      if (!NOWRAP_NODES.has(n.name)) return true;
+      const last = doc.lineAt(n.to).number;
+      for (let l = doc.lineAt(n.from).number; l <= last; l++) nowrap.add(l);
+      return false;
+    },
+  });
+  const marks = [];
+  const keep = CM.Decoration.line({ class: "cm-nowrap" });
+  let math = false; // in a block of math, between lines of $$
+  for (let l = 1; l <= doc.lines; l++) {
+    const line = doc.line(l);
+    if (nowrap.has(l)) {
+      marks.push(keep.range(line.from));
+      continue;
+    }
+    const text = line.text.trim();
+    if (math || text.startsWith("$$")) {
+      marks.push(keep.range(line.from));
+      const ends = math ? text.includes("$$") : text.length >= 4 && text.endsWith("$$");
+      math = !ends;
+      continue;
+    }
+    const lead = HANG.exec(line.text)[0];
+    if (lead) {
+      marks.push(CM.Decoration.line({ class: "cm-hang", attributes: { style: `--hang: ${columns(lead)}ch` } }).range(line.from));
+    }
+  }
+  return CM.Decoration.set(marks);
+}
+
+// wrapExtension marks the lines of the body as wrapDecorations does, again
+// when the text or its tree changes.
+function wrapExtension() {
+  return CM.StateField.define({
+    create: wrapDecorations,
+    update(marks, tr) {
+      return tr.docChanged || CM.syntaxTree(tr.state) !== CM.syntaxTree(tr.startState) ? wrapDecorations(tr.state) : marks;
+    },
+    provide: (f) => CM.EditorView.decorations.from(f),
+  });
+}
+
+// wrapLines tells whether the lines of the editor are wrapped, as kept in
+// this browser.
+function wrapLines() {
+  try { return localStorage.getItem("ebira.wrap") === "1"; } catch (_) { return false; }
+}
+
+function setWrapLines(on) {
+  try {
+    if (on) localStorage.setItem("ebira.wrap", "1");
+    else localStorage.removeItem("ebira.wrap");
+  } catch (_) { /* this page only */ }
+  showWrapLines(on);
+}
+
+// showWrapLines wraps the lines of the editor or not, without keeping it.
+function showWrapLines(on) {
+  document.documentElement.toggleAttribute("data-wrap", on);
+  for (const node of document.querySelectorAll(".cm-content")) CM.EditorView.findFromDOM(node)?.requestMeasure();
+  tellState();
 }
 
 // Emoji completion: ":" and two letters or more of a name, such as :smi,
@@ -6282,6 +6386,8 @@ window.ebira = {
     const i = BODY_SIZES.indexOf(bodySize());
     setBodySize(step ? BODY_SIZES[Math.min(Math.max(i + step, 0), BODY_SIZES.length - 1)] : 100);
   },
+  // wrap wraps the long lines of the editor or not, as the settings.
+  wrap: () => setWrapLines(!wrapLines()),
   importFiles: () => $("import-input").click(),
   checkFiles: () => openFilesCheck(),
   serverStats: () => openServerStats(),
@@ -6615,8 +6721,9 @@ let toldState = "";
 // whether it is in the trash, whether it is being edited, whether the notebook
 // shown can be renamed, whether the trash has notes, whether the notes are in
 // git, whether the note and the notebook shown can be put in the archive or
-// taken out, and which, and whether the note can be pinned or unpinned, and
-// which.
+// taken out, and which, whether the note can be pinned or unpinned, and
+// which, whether the search box filters, and whether the editor wraps long
+// lines.
 function tellState() {
   const nb = archivableNotebook();
   const s = JSON.stringify({
@@ -6625,7 +6732,7 @@ function tellState() {
     archivable: canArchiveNote(), archived: !!state.note?.archived_at,
     pinnable: canPin(), pinned: isPinned(state.note),
     notebookArchivable: !!nb && !state.editing, notebookArchived: !!nb?.archived_at,
-    filter: state.filter,
+    filter: state.filter, wrap: wrapLines(),
   });
   if (s === toldState) return;
   toldState = s;

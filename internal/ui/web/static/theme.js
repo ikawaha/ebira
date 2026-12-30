@@ -21,4 +21,6 @@
   let size = NaN;
   try { size = Number(localStorage.getItem("ebira.bodySize")); } catch (_) { /* none */ }
   if (size >= 50 && size <= 300) root.style.setProperty("--body-scale", String(size / 100));
+  // Whether the long lines of the editor are wrapped, in ebira.wrap.
+  try { if (localStorage.getItem("ebira.wrap") === "1") root.setAttribute("data-wrap", ""); } catch (_) { /* none */ }
 })();

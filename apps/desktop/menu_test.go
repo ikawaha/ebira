@@ -50,9 +50,13 @@ func TestArchiveItems(t *testing.T) {
 	n.pin = menu.Add(pinLabel(false))
 	n.add(n.pin, pinnable)
 	n.filter = menu.AddCheckbox("Filter the List", false)
-	n.update(pageState{Filter: true})
+	n.wrap = menu.AddCheckbox("Wrap Long Lines in the Editor", false)
+	n.update(pageState{Filter: true, Wrap: true})
 	if !n.filter.Checked() {
 		t.Error("the filter item is not checked while the page filters")
+	}
+	if !n.wrap.Checked() {
+		t.Error("the wrap item is not checked while the editor wraps")
 	}
 	for _, tt := range []struct {
 		name         string
