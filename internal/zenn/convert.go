@@ -38,8 +38,9 @@ type Converted struct {
 
 var (
 	fenceRe = regexp.MustCompile("^ {0,3}(`{3,}|~{3,})")
-	// linkRe matches a Markdown link or image with an inline destination.
-	linkRe = regexp.MustCompile(`(!?)\[([^\[\]]*)\]\(\s*<?([^()\s<>]+)>?(\s+"[^"]*")?\s*\)`)
+	// linkRe matches a Markdown link or image with an inline destination, and
+	// the size of an image after it, as =250x, which Zenn takes too.
+	linkRe = regexp.MustCompile(`(!?)\[([^\[\]]*)\]\(\s*<?([^()\s<>]+)>?(\s+=\d*x\d*)?(\s+"[^"]*")?\s*\)`)
 	// noteLinkRe matches a link to a note of the web UI.
 	noteLinkRe = regexp.MustCompile(`^(?:https?://[^/\s]+)?/(?:ui/)?#note/([a-z0-9][a-z0-9_-]{0,63})$`)
 	// fileRe matches a reference to a file of a note, as store.FileRefs.
@@ -136,8 +137,8 @@ func closingTicks(s, tick string) int {
 func (c *converter) text(s string) string {
 	s = linkRe.ReplaceAllStringFunc(s, func(m string) string {
 		sm := linkRe.FindStringSubmatch(m)
-		bang, label, dest, title := sm[1], sm[2], sm[3], sm[4]
-		link := func(to string) string { return bang + "[" + label + "](" + to + title + ")" }
+		bang, label, dest, size, title := sm[1], sm[2], sm[3], sm[4], sm[5]
+		link := func(to string) string { return bang + "[" + label + "](" + to + size + title + ")" }
 		if nm := noteLinkRe.FindStringSubmatch(dest); nm != nil {
 			if u := c.articleURL(nm[1]); u != "" {
 				return link(u)

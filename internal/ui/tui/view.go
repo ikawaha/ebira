@@ -68,7 +68,8 @@ func (md *markdown) render(s string, width int) string {
 
 // localImage matches a reference to an image of a note in a body: a path
 // relative to the note file, <id>.assets/<name>.
-var localImage = regexp.MustCompile(`!\[[^\]]*\]\(<?([a-z0-9][a-z0-9_-]{0,63})\.assets/([^)\s>]+)>?\)`)
+// A size after the path, as =300x, is dropped with it.
+var localImage = regexp.MustCompile(`!\[[^\]]*\]\(<?([a-z0-9][a-z0-9_-]{0,63})\.assets/([^)\s>]+)>?(?:\s+=\d*x\d*)?\)`)
 
 // showImages replaces the images of notes in a body, which a terminal cannot
 // show, with their names. Glamour would print the relative path as a link.

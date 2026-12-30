@@ -732,6 +732,10 @@ function fileURL(path) {
   } catch (_) {
     return null;
   }
+  // A file of a new note, kept in the page until the note is saved: an
+  // image shows from its data, another file has no URL yet.
+  const pending = state.editing?.pending;
+  if (pending && m[1] === pending.id) return pending.files.get(name)?.data || null;
   return `${noteURL(m[1])}/files/${encodeURIComponent(name)}`;
 }
 
@@ -798,8 +802,28 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
 // like markup, such as Mermaid's dashed arrow -->.
 const placeholder = (tag, cls, src) => `<${tag} class="${cls}" data-src="${encodeURIComponent(src)}"></${tag}>`;
 
+// escapeAttr escapes text for the value of an attribute in double quotes.
+const escapeAttr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// SIZED_IMAGE matches an image with its size after the path, as Zenn writes
+// it: ![alt](path =300x) for the width, =x200 for the height, or =300x200.
+const SIZED_IMAGE = /^!\[((?:\\.|[^\\\]\n])*)\]\(\s*(?:<([^<>\n]*)>|([^\s()<>]+))\s+=(\d{0,5})x(\d{0,5})\s*\)/;
+
 marked.use({
   extensions: [
+    {
+      name: "sizedImage",
+      level: "inline",
+      start: (src) => src.indexOf("!["),
+      tokenizer(src) {
+        const m = SIZED_IMAGE.exec(src);
+        if (!m || (!m[4] && !m[5])) return;
+        return { type: "sizedImage", raw: m[0], alt: m[1].replace(/\\(.)/g, "$1"), href: m[2] ?? m[3], width: m[4], height: m[5] };
+      },
+      // As marked writes the path of an image.
+      renderer: (tok) => `<img src="${escapeAttr(encodeURI(tok.href).replace(/%25/g, "%"))}" alt="${escapeAttr(tok.alt)}"` +
+        (tok.width ? ` width="${tok.width}"` : "") + (tok.height ? ` height="${tok.height}"` : "") + ">",
+    },
     {
       name: "mathBlock",
       level: "block",
@@ -5075,17 +5099,88 @@ const IMAGE_FILE = /\.(png|jpg|gif|webp)$/;
 // addFiles uploads files to the note being edited and inserts references to
 // them at the cursor: images to show, and links to other files. It returns
 // false when there is no file, so that the paste goes on as usual. A new note
-// has no files until it is saved.
+// keeps them in the page until it is saved (keepFiles).
 function addFiles(files) {
   const ed = state.editing;
   const list = [...files];
   if (!ed || !list.length) return false;
-  if (!ed.note) {
-    editorMessage(t("fileSaveFirst"), true);
-    return true;
-  }
-  uploadFiles(ed, list);
+  if (!ed.note) keepFiles(ed, list);
+  else uploadFiles(ed, list);
   return true;
+}
+
+// insertRefs inserts references to files at the cursor of the editor of ed,
+// each on a line of its own.
+function insertRefs(ed, refs) {
+  if (!refs.length) return;
+  const view = ed.view;
+  const { from, to } = view.state.selection.main;
+  const sep = from > 0 && view.state.sliceDoc(from - 1, from) !== "\n" ? "\n" : "";
+  const insert = sep + refs.join("\n") + "\n";
+  view.dispatch({ changes: { from, to, insert }, selection: { anchor: from + insert.length }, scrollIntoView: true });
+}
+
+// fileRef is the reference of the body to the file name at path: an image to
+// show, or a link to another file.
+function fileRef(name, path, image) {
+  return image ? `![${name.replace(/\.[^.]+$/, "")}](${path})` : `[${name}](${path})`;
+}
+
+// PENDING_IMAGE matches the types of the images the server shows in bodies.
+const PENDING_IMAGE = /^image\/(png|jpeg|gif|webp)$/;
+
+// keepFiles keeps files pasted into a new note in the page, until the note is
+// saved: the body refers to them under an ID of its own (ed.pending.id), the
+// preview of the editor shows the images from their data, and saveNote sends
+// them once the note is made, with the references changed to the paths the
+// server gives.
+async function keepFiles(ed, files) {
+  ed.pending ||= { id: "new-" + Math.random().toString(36).slice(2, 10), files: new Map() };
+  const { pending } = ed;
+  const refs = [];
+  for (const file of files) {
+    // A name the server would keep as it is, unique among those kept.
+    const raw = (file.name || "image.png").normalize("NFC");
+    const dot = raw.lastIndexOf(".");
+    const ext = dot > 0 ? raw.slice(dot).toLowerCase().replace(/[^.a-z0-9]/g, "") : "";
+    const base = (dot > 0 ? raw.slice(0, dot) : raw).replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "file";
+    let name = base + ext;
+    for (let i = 2; pending.files.has(name); i++) name = `${base}-${i}${ext}`;
+    const image = PENDING_IMAGE.test(file.type);
+    const entry = { file, image, data: null };
+    pending.files.set(name, entry);
+    if (image) {
+      entry.data = await new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => resolve(null);
+        r.readAsDataURL(file);
+      });
+    }
+    refs.push(fileRef(name, `${pending.id}.assets/${name}`, image));
+  }
+  if (state.editing !== ed) return;
+  insertRefs(ed, refs);
+  editorMessage(t("fileKept", { n: refs.length }));
+}
+
+// sendPending sends the files kept for the new note id, saved with body, to
+// it, and returns the body with the references to them changed to the paths
+// the server gave, and the errors of those not sent. Files the body no longer
+// refers to are not sent.
+async function sendPending(pending, id, body) {
+  const errors = [];
+  for (const [name, entry] of pending.files) {
+    const path = `${pending.id}.assets/${name}`;
+    if (!body.includes(path)) continue;
+    try {
+      const res = await api(`${noteURL(id)}/files`, { method: "POST", params: { name }, raw: entry.file });
+      body = body.split(path).join(res.path);
+    } catch (e) {
+      errors.push(t("fileFailed", { name, error: e.message }));
+    }
+  }
+  return { body, errors };
 }
 
 async function uploadFiles(ed, files) {
@@ -5096,20 +5191,13 @@ async function uploadFiles(ed, files) {
     const name = file.name || "image.png";
     try {
       const res = await api(`${noteURL(ed.note.id)}/files`, { method: "POST", params: { name }, raw: file });
-      if (IMAGE_FILE.test(res.name)) refs.push(`![${res.name.replace(/\.[^.]+$/, "")}](${res.path})`);
-      else refs.push(`[${res.name}](${res.path})`);
+      refs.push(fileRef(res.name, res.path, IMAGE_FILE.test(res.name)));
     } catch (e) {
       errors.push(t("fileFailed", { name, error: e.message }));
     }
   }
   if (state.editing !== ed) return; // closed meanwhile; the files stay with the note
-  if (refs.length) {
-    const view = ed.view;
-    const { from, to } = view.state.selection.main;
-    const sep = from > 0 && view.state.sliceDoc(from - 1, from) !== "\n" ? "\n" : "";
-    const insert = sep + refs.join("\n") + "\n";
-    view.dispatch({ changes: { from, to, insert }, selection: { anchor: from + insert.length }, scrollIntoView: true });
-  }
+  insertRefs(ed, refs);
   editorMessage(errors.join(" ") || t("fileAdded", { n: refs.length }), errors.length > 0);
 }
 
@@ -5143,6 +5231,36 @@ async function saveNote(overwrite = false) {
   try {
     if (!ed.note) {
       saved = await api("/notes", { method: "POST", body: { id: v.id || undefined, notebook: v.notebook, title: v.title, tags: v.tags, body: v.body } });
+      if (ed.pending) {
+        // The files pasted before the note was made go to it now, and the
+        // body refers to them where the server put them.
+        // The note is made: a failure from here on does not make it again.
+        editorMessage(t("fileUploading", { n: ed.pending.files.size }));
+        const sent = await sendPending(ed.pending, saved.id, v.body);
+        if (sent.body !== v.body) {
+          try {
+            saved = await api(noteURL(saved.id), { method: "PATCH", body: { body: sent.body }, ifMatch: saved.version });
+          } catch (e) {
+            sent.errors.push(t("actionFailed", { error: e.message }));
+          }
+        }
+        if (sent.errors.length) {
+          // The note is made: it is edited again, with what was not sent.
+          saving = false;
+          if (state.editing !== ed) return;
+          endEdit();
+          state.selected = saved.id;
+          refreshAfterWrite();
+          startEdit(saved);
+          // The paths of the files sent, when the note could not take them.
+          const view = state.editing?.view;
+          if (view && view.state.doc.toString() !== sent.body) {
+            view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: sent.body } });
+          }
+          editorMessage(sent.errors.join(" "), true);
+          return;
+        }
+      }
     } else {
       const patch = { title: v.title, tags: v.tags, body: v.body };
       if (bodyLocked(ed.note)) delete patch.body; // not edited here, so not sent

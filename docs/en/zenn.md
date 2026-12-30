@@ -58,6 +58,7 @@ Writing the note again writes the same article again, with the emoji, the type a
 ## What changes in the body
 
 - The images of the note become images of the article. Zenn takes PNG, JPEG, GIF and WebP images of up to 3 MB, so a note with another image cannot be written.
+- The width of an image, as `=300x` after its path, goes to the article as it is ([Images and files](images.md)). Zenn does not take a height.
 - A link to a file that is no image, such as a PDF, becomes its text, as Zenn cannot hold it.
 - A link to another note goes to its article when that note is written as a published article; else it becomes its text.
 - The dialog tells what changed, once written. Code is left as it is.

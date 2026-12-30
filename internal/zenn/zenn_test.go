@@ -89,6 +89,7 @@ func TestFile(t *testing.T) {
 func TestConvert(t *testing.T) {
 	body := strings.Join([]string{
 		"![図](n1234567890ab.assets/fig.png) and ![](./n1234567890ab.assets/%E5%9B%B3.png)",
+		"![小](n1234567890ab.assets/fig.png =250x) ![外](n1234567890ab.assets/doc.pdf =250x)",
 		"[資料](n1234567890ab.assets/doc.pdf) ![](n1234567890ab.assets/doc.pdf)",
 		"[ほか](other123.assets/x.png)",
 		"[公開](/#note/pub123) [下書き](http://localhost:13579/#note/draft1 \"t\")",
@@ -109,6 +110,7 @@ func TestConvert(t *testing.T) {
 	c := Convert(body, "n1234567890ab", "n1234567890ab", isImage, articleURL)
 	want := strings.Join([]string{
 		"![図](/images/n1234567890ab/fig.png) and ![](/images/n1234567890ab/%E5%9B%B3.png)",
+		"![小](/images/n1234567890ab/fig.png =250x) 外",
 		"資料 ",
 		"ほか",
 		"[公開](https://zenn.dev/u/articles/pub123abcdefg) 下書き",

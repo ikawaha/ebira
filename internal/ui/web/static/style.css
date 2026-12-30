@@ -554,6 +554,9 @@ a.zenn-article:hover { color: var(--accent); }
 .body a { color: var(--accent); }
 .body a.attachment::before { content: "\1F4CE\FE0E"; margin-right: 2px; }
 .body img { max-width: 100%; max-height: 70vh; }
+/* An image with its size, as ![alt](path =300x), keeps its proportions
+   when the limits above make it smaller. */
+.body img[width], .body img[height] { object-fit: contain; }
 /* An image drawn smaller than it is opens in the viewer. */
 :is(#preview .body, .editor-preview) img.zoomable { cursor: zoom-in; }
 :is(#preview .body, .editor-preview) input.task:enabled { cursor: pointer; }

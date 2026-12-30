@@ -12,7 +12,21 @@ While editing, paste an image or another file, or drop one onto the editor, to a
 - Images and files are kept in the folder `<note ID>.assets/` next to the note, and move, go to the trash and are deleted with it.
 - The images shown in the body are PNG, JPEG, GIF and WebP. Other files may be of any type. Each may be up to 50 MB.
 - Clicking a link opens a PDF in a new tab, and downloads another file. In the desktop app, any file is saved in the Downloads folder (with a number, as in "name 2", when the name is taken).
-- Save a new note once before adding images or files.
+- A new note takes images and files before it is saved too. They stay in the page, and the preview of the editor shows the images, until the note is saved: then they are added to it, and the references in the body change to where they are. Cancel adds none. A file that cannot be added is told, and the note, made by then, stays open in the editor to add it again.
+
+## Setting the size of an image
+
+Write a space and `=WIDTHxHEIGHT` (in pixels) after the path of an image to show it in that size, as Zenn writes it.
+
+```
+![alt](<note ID>.assets/figure.png =300x)      300 wide, in its proportions
+![alt](<note ID>.assets/figure.png =x200)      200 high
+![alt](<note ID>.assets/figure.png =300x200)   300 wide and 200 high
+```
+
+- It is no larger than the column and 70% of the height of the screen; when it does not fit, it is made smaller in its proportions.
+- This way of writing is ebira's and Zenn's: other places that show Markdown, such as GitHub, do not show it as an image. To have the size there too, write HTML: `<img src="<note ID>.assets/figure.png" width="300">`.
+- Zenn takes the width alone (`=300x`) ([Writing to Zenn](zenn.md)).
 
 ## Viewing large images
 
