@@ -80,7 +80,7 @@
   "saveFailed": "Could not save: {error}",
   "saveTitle": "Save (⌘S / Ctrl+S)",
   "saving": "Saving…",
-  "fileSaveFirst": "Save the note once before adding files",
+  "fileKept": "Kept {n} file(s): they are added when the note is saved",
   "fileUploading": "Adding files ({n})…",
   "fileAdded": "Files added: {n}",
   "fileFailed": "Could not add {name}: {error}",
