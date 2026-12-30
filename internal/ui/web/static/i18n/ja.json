@@ -80,7 +80,7 @@
   "saveFailed": "保存できませんでした: {error}",
   "saveTitle": "保存（⌘S / Ctrl+S）",
   "saving": "保存しています…",
-  "fileSaveFirst": "ファイルは、ノートを一度保存してから追加してください",
+  "fileKept": "ファイルを {n} 件入れました。ノートを保存すると追加します",
   "fileUploading": "ファイルを追加しています（{n} 件）…",
   "fileAdded": "ファイルを {n} 件追加しました",
   "fileFailed": "{name} を追加できませんでした: {error}",

@@ -12,7 +12,7 @@ While editing, paste an image or another file, or drop one onto the editor, to a
 - Images and files are kept in the folder `<note ID>.assets/` next to the note, and move, go to the trash and are deleted with it.
 - The images shown in the body are PNG, JPEG, GIF and WebP. Other files may be of any type. Each may be up to 50 MB.
 - Clicking a link opens a PDF in a new tab, and downloads another file. In the desktop app, any file is saved in the Downloads folder (with a number, as in "name 2", when the name is taken).
-- Save a new note once before adding images or files.
+- A new note takes images and files before it is saved too. They stay in the page, and the preview of the editor shows the images, until the note is saved: then they are added to it, and the references in the body change to where they are. Cancel adds none. A file that cannot be added is told, and the note, made by then, stays open in the editor to add it again.
 
 ## Setting the size of an image
 
