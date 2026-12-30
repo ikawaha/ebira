@@ -798,8 +798,28 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
 // like markup, such as Mermaid's dashed arrow -->.
 const placeholder = (tag, cls, src) => `<${tag} class="${cls}" data-src="${encodeURIComponent(src)}"></${tag}>`;
 
+// escapeAttr escapes text for the value of an attribute in double quotes.
+const escapeAttr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// SIZED_IMAGE matches an image with its size after the path, as Zenn writes
+// it: ![alt](path =300x) for the width, =x200 for the height, or =300x200.
+const SIZED_IMAGE = /^!\[((?:\\.|[^\\\]\n])*)\]\(\s*(?:<([^<>\n]*)>|([^\s()<>]+))\s+=(\d{0,5})x(\d{0,5})\s*\)/;
+
 marked.use({
   extensions: [
+    {
+      name: "sizedImage",
+      level: "inline",
+      start: (src) => src.indexOf("!["),
+      tokenizer(src) {
+        const m = SIZED_IMAGE.exec(src);
+        if (!m || (!m[4] && !m[5])) return;
+        return { type: "sizedImage", raw: m[0], alt: m[1].replace(/\\(.)/g, "$1"), href: m[2] ?? m[3], width: m[4], height: m[5] };
+      },
+      // As marked writes the path of an image.
+      renderer: (tok) => `<img src="${escapeAttr(encodeURI(tok.href).replace(/%25/g, "%"))}" alt="${escapeAttr(tok.alt)}"` +
+        (tok.width ? ` width="${tok.width}"` : "") + (tok.height ? ` height="${tok.height}"` : "") + ">",
+    },
     {
       name: "mathBlock",
       level: "block",

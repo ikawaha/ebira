@@ -9,6 +9,8 @@ func TestShowImages(t *testing.T) {
 		{"![スクショ](n1.assets/スクショ-1.png)", "[image: スクショ-1.png]"},
 		{"![s](n1.assets/%E7%94%BB%E5%83%8F.png)", "[image: 画像.png]"},
 		{"![s](<n1.assets/a.png>)", "[image: a.png]"},
+		{"![s](n1.assets/a.png =300x)", "[image: a.png]"},
+		{"![s](n1.assets/a.png =x200)", "[image: a.png]"},
 		// Other images and links are left to glamour.
 		{"![x](https://example.com/a.png)", "![x](https://example.com/a.png)"},
 		{"[link](n1.assets/a.png)", "[link](n1.assets/a.png)"},

@@ -14,6 +14,20 @@ While editing, paste an image or another file, or drop one onto the editor, to a
 - Clicking a link opens a PDF in a new tab, and downloads another file. In the desktop app, any file is saved in the Downloads folder (with a number, as in "name 2", when the name is taken).
 - Save a new note once before adding images or files.
 
+## Setting the size of an image
+
+Write a space and `=WIDTHxHEIGHT` (in pixels) after the path of an image to show it in that size, as Zenn writes it.
+
+```
+![alt](<note ID>.assets/figure.png =300x)      300 wide, in its proportions
+![alt](<note ID>.assets/figure.png =x200)      200 high
+![alt](<note ID>.assets/figure.png =300x200)   300 wide and 200 high
+```
+
+- It is no larger than the column and 70% of the height of the screen; when it does not fit, it is made smaller in its proportions.
+- This way of writing is ebira's and Zenn's: other places that show Markdown, such as GitHub, do not show it as an image. To have the size there too, write HTML: `<img src="<note ID>.assets/figure.png" width="300">`.
+- Zenn takes the width alone (`=300x`) ([Writing to Zenn](zenn.md)).
+
 ## Viewing large images
 
 Images in the body are shrunk to fit the width of the pane and 70% of the height of the screen (small images are not enlarged). Over an image shrunk this way, the pointer becomes a magnifier; click to open the image in a viewer over the whole window.
